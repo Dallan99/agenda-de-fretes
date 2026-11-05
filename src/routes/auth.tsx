@@ -1,0 +1,126 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Logo } from "@/components/Logo";
+import { BotaoTema } from "@/components/AppHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/auth")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Entrar – Agenda de Fretes ConexVelo" },
+      { name: "description", content: "Acesso da equipe de operação à Agenda de Fretes da ConexVelo." },
+      { property: "og:title", content: "Entrar – Agenda de Fretes ConexVelo" },
+      { property: "og:description", content: "Acesso da equipe de operação à Agenda de Fretes da ConexVelo." },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [modo, setModo] = useState<"entrar" | "cadastrar" | "esqueci">("entrar");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [carregando, setCarregando] = useState(false);
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    setCarregando(true);
+    try {
+      if (modo === "entrar") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+        if (error) throw error;
+        navigate({ to: "/busca" });
+      } else if (modo === "cadastrar") {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: senha,
+          options: { emailRedirectTo: window.location.origin, data: { nome } },
+        });
+        if (error) throw error;
+        if (data.session) navigate({ to: "/busca" });
+        else {
+          toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
+          setModo("entrar");
+        }
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        toast.success("Enviamos um link para redefinir sua senha.");
+        setModo("entrar");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro";
+      toast.error(msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg);
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  return (
+    <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="absolute right-4 top-4">
+        <BotaoTema />
+      </div>
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center gap-3 text-center">
+          <Logo className="scale-125" />
+          <h1 className="mt-4 text-2xl font-semibold">Agenda de Fretes</h1>
+          <p className="text-sm text-muted-foreground">Transportadores e motoristas a um clique.</p>
+        </div>
+        <form onSubmit={enviar} className="space-y-4 rounded-xl border bg-card p-6 shadow-sm">
+          {modo === "cadastrar" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="nome">Nome</Label>
+              <Input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
+            </div>
+          )}
+          <div className="space-y-1.5">
+            <Label htmlFor="email">E-mail</Label>
+            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </div>
+          {modo !== "esqueci" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="senha">Senha</Label>
+              <Input
+                id="senha"
+                type="password"
+                minLength={6}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+              />
+            </div>
+          )}
+          <Button type="submit" disabled={carregando} className="w-full bg-action text-action-foreground hover:bg-action/90">
+            {modo === "entrar" ? "Entrar" : modo === "cadastrar" ? "Criar conta" : "Enviar link"}
+          </Button>
+          <div className="flex justify-between text-sm">
+            {modo === "entrar" ? (
+              <>
+                <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setModo("esqueci")}>
+                  Esqueci a senha
+                </button>
+                <button type="button" className="font-medium text-brand" onClick={() => setModo("cadastrar")}>
+                  Criar conta
+                </button>
+              </>
+            ) : (
+              <button type="button" className="font-medium text-brand" onClick={() => setModo("entrar")}>
+                Voltar para entrar
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
