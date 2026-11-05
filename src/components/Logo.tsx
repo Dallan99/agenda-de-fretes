@@ -1,24 +1,30 @@
 import { cn } from "@/lib/utils";
 
-export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
+const ALT = "ConexVelo Transportes e Logística";
+
+/**
+ * Logo oficial da ConexVelo (arquivos em /public).
+ * - padrão: versão horizontal (símbolo + nome), para o cabeçalho
+ * - compact: só o símbolo, para telas pequenas
+ * - vertical: versão empilhada, para a tela de login
+ * No tema escuro o logo fica sobre uma plaquinha branca, porque o azul-marinho some no fundo escuro.
+ */
+export function Logo({
+  className,
+  compact = false,
+  vertical = false,
+}: {
+  className?: string;
+  compact?: boolean;
+  vertical?: boolean;
+}) {
+  const src = compact ? "/logo-icone.png" : vertical ? "/logo-conexvelo.png" : "/logo-horizontal.png";
+  const tamanho = compact ? "h-9 w-9" : vertical ? "h-28 w-auto" : "h-10 w-auto";
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
-      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden="true">
-        <rect width="40" height="40" rx="9" className="fill-primary" />
-        <path d="M9 26 L20 10 L24 16 L17 26 Z" className="fill-primary-foreground" />
-        <path d="M21 26 L27 17 L33 26 Z" className="fill-action" />
-        <rect x="8" y="29" width="25" height="2.5" rx="1.25" className="fill-action" />
-      </svg>
-      {!compact && (
-        <div className="leading-tight">
-          <div className="font-display text-lg font-bold tracking-tight text-brand">
-            Conex<span className="text-action">Velo</span>
-          </div>
-          <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Transportes e Logística
-          </div>
-        </div>
-      )}
+    <div className={cn("flex items-center", className)}>
+      <span className="inline-flex rounded-md dark:bg-white dark:px-2 dark:py-1">
+        <img src={src} alt={ALT} className={cn("block select-none", tamanho)} draggable={false} />
+      </span>
     </div>
   );
 }

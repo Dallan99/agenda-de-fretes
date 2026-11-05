@@ -72,7 +72,7 @@ function AuthPage() {
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <Logo className="scale-125" />
+          <Logo vertical />
           <h1 className="mt-4 text-2xl font-semibold">Agenda de Fretes</h1>
           <p className="text-sm text-muted-foreground">Transportadores e motoristas a um clique.</p>
         </div>

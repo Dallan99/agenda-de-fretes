@@ -36,27 +36,40 @@ export async function baixarExcel(contatos: Contato[], titulo: string, mensagem:
 const NAVY: [number, number, number] = [10, 51, 94];
 const LARANJA: [number, number, number] = [244, 122, 31];
 
+async function carregarLogo(): Promise<string | null> {
+  try {
+    const r = await fetch("/logo-horizontal.png");
+    if (!r.ok) return null;
+    const blob = await r.blob();
+    return await new Promise<string>((ok, erro) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result));
+      fr.onerror = () => erro(fr.error);
+      fr.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function baixarPDF(contatos: Contato[], titulo: string) {
   const { jsPDF } = await import("jspdf");
   const { default: autoTable } = await import("jspdf-autotable");
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const w = doc.internal.pageSize.getWidth();
 
-  // logo
-  doc.setFillColor(...NAVY);
-  doc.roundedRect(12, 10, 12, 12, 2, 2, "F");
-  doc.setFillColor(...LARANJA);
-  doc.rect(14, 19, 8, 1, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.setTextColor(...NAVY);
-  doc.text("Conex", 27, 17);
-  doc.setTextColor(...LARANJA);
-  doc.text("Velo", 27 + doc.getTextWidth("Conex"), 17);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.setTextColor(100, 110, 125);
-  doc.text("TRANSPORTES E LOGÍSTICA", 27, 21.5);
+  // logo oficial (public/logo-horizontal.png, proporção 560x82)
+  const logo = await carregarLogo();
+  if (logo) {
+    doc.addImage(logo, "PNG", 12, 10, 68, 10);
+  } else {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(...NAVY);
+    doc.text("Conex", 12, 17);
+    doc.setTextColor(...LARANJA);
+    doc.text("Velo", 12 + doc.getTextWidth("Conex"), 17);
+  }
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
@@ -120,13 +133,13 @@ export function imprimir(contatos: Contato[], titulo: string) {
 @page{size:A4 landscape;margin:12mm}
 body{font-family:Arial,sans-serif;color:#0F1F33;font-size:11px}
 header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F47A1F;padding-bottom:8px;margin-bottom:10px}
-.logo{font-size:20px;font-weight:bold;color:#0A335E}.logo span{color:#F47A1F}.sub{font-size:9px;letter-spacing:2px;color:#667}
+.logo img{height:40px;width:auto;display:block}
 h1{font-size:16px;margin:0;text-align:right}.meta{font-size:10px;color:#556;text-align:right}
 table{width:100%;border-collapse:collapse}th{background:#0A335E;color:#fff;text-align:left;padding:5px}
 td{padding:4px 5px;border-bottom:1px solid #dde}tr:nth-child(even) td{background:#F3F5F8}
 th,td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style></head><body>
-<header><div><div class="logo">Conex<span>Velo</span></div><div class="sub">TRANSPORTES E LOGÍSTICA</div></div>
+<header><div class="logo"><img src="${window.location.origin}/logo-horizontal.png" alt="ConexVelo Transportes e Logística"></div>
 <div><h1>${esc(titulo)}</h1><div class="meta">Gerado em ${new Date().toLocaleString("pt-BR")} • ${contatos.length} contatos</div></div></header>
 <table><thead><tr><th>Nome</th><th>Telefone</th><th>Empresa</th><th>UF</th><th>Região</th><th>Modal</th><th>Observação</th></tr></thead><tbody>${rows}</tbody></table>
 <script>window.onload=function(){window.print()}</script></body></html>`);

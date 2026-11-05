@@ -57,12 +57,29 @@ export function ufPorDDD(ddd: string): string | null {
   return DDD_UF[ddd] ?? null;
 }
 
-/** Normaliza para "55" + DDD + número. Retorna null quando não dá para montar um número válido. */
+/**
+ * Normaliza para "55" + DDD + número. Retorna null quando não dá para montar um número válido.
+ * Também resolve formatos comuns em agendas antigas:
+ * - código de operadora: "021 (11) 98765-4321", "+55 (021 11) 98765-4321"
+ * - 55 repetido: "+555511944691004"
+ * Números estrangeiros com "+" (ex.: "+353 87 984 9245") são mantidos só com os dígitos.
+ */
 export function normalizarTelefone(entrada: string | number | null | undefined): string | null {
   if (entrada === null || entrada === undefined) return null;
-  let d = String(entrada).replace(/\D/g, "");
+  const bruto = String(entrada).trim();
+  let d = bruto.replace(/\D/g, "");
   if (!d) return null;
+  const internacional = bruto.startsWith("+") || d.startsWith("00");
   if (d.startsWith("00")) d = d.slice(2);
+  if (internacional && !d.startsWith("55")) {
+    return d.length >= 8 && d.length <= 15 ? d : null;
+  }
+  if (d.startsWith("55") && d.length > 13) {
+    // tira o 55 (repetido ou seguido de 0 + operadora) e trata o resto como número nacional
+    let resto = d.slice(2);
+    while (resto.startsWith("55") && resto.length > 11) resto = resto.slice(2);
+    d = resto.length === 12 || resto.length === 13 ? "0" + resto : resto;
+  }
   if (d.startsWith("55") && (d.length === 12 || d.length === 13)) {
     return DDD_UF[d.slice(2, 4)] ? d : null;
   }
@@ -77,17 +94,21 @@ export function normalizarTelefone(entrada: string | number | null | undefined):
   return null;
 }
 
+export function ehBrasileiro(tel: string | null | undefined): boolean {
+  return !!tel && tel.startsWith("55") && (tel.length === 12 || tel.length === 13);
+}
+
 export function formatarTelefone(tel: string | null | undefined): string {
   if (!tel) return "";
   const d = tel.replace(/\D/g, "");
-  const local = d.startsWith("55") && d.length >= 12 ? d.slice(2) : d;
+  if (!ehBrasileiro(d)) return d ? `+${d}` : tel;
+  const local = d.slice(2);
   if (local.length === 11) return `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`;
-  if (local.length === 10) return `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
-  return tel;
+  return `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
 }
 
 export function ufDoTelefone(tel: string | null): string | null {
-  if (!tel || tel.length < 4) return null;
+  if (!ehBrasileiro(tel)) return null;
   return ufPorDDD(tel.slice(2, 4));
 }
 
@@ -96,14 +117,14 @@ export function semAcento(s: string | null | undefined): string {
 }
 
 const PALAVRAS_MODAL: [Modal, string[]][] = [
-  ["Carreta", ["carreta", "carretas", "carreteiro", "carreteira"]],
-  ["Truck", ["truck", "trucado", "truk"]],
+  ["Carreta", ["carreta", "carretas", "carreteiro", "carreteira", "cavalo", "conjunto"]],
+  ["Truck", ["truck", "trucks", "trucado", "truk", "bitruck", "bi-truck"]],
   ["Toco", ["toco"]],
   ["VUC", ["vuc"]],
-  ["Van/Utilitário", ["van", "vans", "fiorino", "kombi", "utilitario", "ducato", "sprinter", "furgao"]],
-  ["Moto", ["moto", "motoboy", "motoqueiro"]],
-  ["Baú", ["bau"]],
-  ["Refrigerado", ["refrigerado", "refrigerada", "frigorifico", "reefer"]],
+  ["Van/Utilitário", ["van", "vans", "fiorino", "kombi", "utilitario", "utilitarios", "ducato", "sprinter", "furgao", "hr", "iveco", "master", "bongo"]],
+  ["Moto", ["moto", "motos", "motoboy", "motoqueiro", "motoca"]],
+  ["Baú", ["bau", "baus"]],
+  ["Refrigerado", ["refrigerado", "refrigerada", "refrigerados", "frigorifico", "reefer", "refri"]],
   ["Munck", ["munck", "munk"]],
   ["Sider", ["sider"]],
   ["Bitrem", ["bitrem", "bi-trem"]],
