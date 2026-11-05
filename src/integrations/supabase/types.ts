@@ -14,16 +14,150 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      contatos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          cidade_regiao: string | null
+          criado_em: string
+          criado_por: string | null
+          empresa: string | null
+          id: string
+          modais: string[]
+          nome: string
+          observacao: string | null
+          telefone: string | null
+          uf: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cidade_regiao?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          empresa?: string | null
+          id?: string
+          modais?: string[]
+          nome: string
+          observacao?: string | null
+          telefone?: string | null
+          uf?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cidade_regiao?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          empresa?: string | null
+          id?: string
+          modais?: string[]
+          nome?: string
+          observacao?: string | null
+          telefone?: string | null
+          uf?: string | null
+        }
+        Relationships: []
+      }
+      mensagens_usuario: {
+        Row: {
+          atualizado_em: string
+          texto: string
+          user_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          texto?: string
+          user_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      modelos_mensagem: {
+        Row: {
+          criado_em: string
+          id: string
+          nome: string
+          texto: string
+          user_id: string
+        }
+        Insert: {
+          criado_em?: string
+          id?: string
+          nome: string
+          texto: string
+          user_id?: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          nome?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          nome: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id: string
+          nome?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          nome?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "operador"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +284,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "operador"],
+    },
   },
 } as const
