@@ -73,8 +73,8 @@ export function ContatoDialog({ aberto, onFechar, contato, todos }: Props) {
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
-    if (!nome.trim()) return toast.error("Informe o nome.");
-    if (telefone.trim() && !telNorm) return toast.error("Telefone inválido. Informe com DDD.");
+    if (!nome.trim()) { toast.error("Informe o nome."); return; }
+    if (telefone.trim() && !telNorm) { toast.error("Telefone inválido. Informe com DDD."); return; }
     setSalvando(true);
     const dados = {
       nome: nome.trim(),
@@ -89,7 +89,7 @@ export function ContatoDialog({ aberto, onFechar, contato, todos }: Props) {
       ? await supabase.from("contatos").update(dados).eq("id", contato.id)
       : await supabase.from("contatos").insert(dados);
     setSalvando(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(contato ? "Contato atualizado." : "Contato adicionado.");
     qc.invalidateQueries({ queryKey: ["contatos"] });
     onFechar();
@@ -98,7 +98,7 @@ export function ContatoDialog({ aberto, onFechar, contato, todos }: Props) {
   async function excluir() {
     if (!contato) return;
     const { error } = await supabase.from("contatos").update({ ativo: false }).eq("id", contato.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Contato excluído.");
     qc.invalidateQueries({ queryKey: ["contatos"] });
     setConfirmarExclusao(false);

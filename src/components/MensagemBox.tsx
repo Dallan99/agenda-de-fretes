@@ -49,9 +49,9 @@ export function MensagemBox({ texto, setTexto }: { texto: string; setTexto: (t: 
   });
 
   async function salvarModelo() {
-    if (!nomeModelo.trim() || !texto.trim()) return toast.error("Dê um nome e escreva a mensagem.");
+    if (!nomeModelo.trim() || !texto.trim()) { toast.error("Dê um nome e escreva a mensagem."); return; }
     const { error } = await supabase.from("modelos_mensagem").insert({ nome: nomeModelo.trim(), texto });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setNomeModelo("");
     toast.success("Modelo salvo.");
     qc.invalidateQueries({ queryKey: ["modelos"] });

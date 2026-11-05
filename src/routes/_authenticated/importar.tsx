@@ -68,7 +68,8 @@ function Importar() {
     const XLSX = await import("xlsx");
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array" });
-    const ws = wb.Sheets[wb.SheetNames[0]];
+    const ws = wb.Sheets[wb.SheetNames[0] ?? ""];
+    if (!ws) return;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "", raw: false });
     const cab = (rows[0] ?? []).map((c) => String(c ?? "").trim());
     setCabecalhos(cab);
@@ -85,7 +86,7 @@ function Importar() {
   const linhas = useMemo<Linha[]>(() => {
     const porTel = new Map(existentes.filter((c) => c.telefone).map((c) => [c.telefone!, c]));
     const vistos = new Set<string>();
-    const pega = (r: unknown[], k: Chave) => (mapa[k] >= 0 ? String(r[mapa[k]] ?? "").trim() : "");
+    const pega = (r: unknown[], k: Chave) => ((mapa[k] ?? -1) >= 0 ? String(r[mapa[k]!] ?? "").trim() : "");
     return dados.map((r, i) => {
       const nome = pega(r, "nome");
       const telBruto = pega(r, "telefone");

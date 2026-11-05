@@ -77,7 +77,7 @@ function Busca() {
   const contagemModal = useMemo(() => {
     const m: Record<string, number> = { __sem: 0 };
     for (const c of baseModal) {
-      if (!c.modais?.length) m.__sem++;
+      if (!c.modais?.length) m['__sem'] = (m['__sem'] ?? 0) + 1;
       for (const x of c.modais ?? []) m[x] = (m[x] ?? 0) + 1;
     }
     return m;
@@ -117,7 +117,7 @@ function Busca() {
   }
 
   function abrirWhats(c: Contato) {
-    if (!c.telefone) return toast.error("Contato sem telefone.");
+    if (!c.telefone) { toast.error("Contato sem telefone."); return; }
     window.open(linkWhatsApp(c.telefone, mensagem, isCelular()), "_blank", "noopener");
   }
 
@@ -195,7 +195,7 @@ function Busca() {
               semModal ? "border-action bg-action text-action-foreground" : "hover:border-action",
             )}
           >
-            Sem modal <span className="ml-0.5 text-xs opacity-80">{contagemModal.__sem}</span>
+            Sem modal <span className="ml-0.5 text-xs opacity-80">{contagemModal['__sem']}</span>
           </button>
           {temFiltro && (
             <button
