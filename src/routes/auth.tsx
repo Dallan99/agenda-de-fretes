@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/Logo";
 import { BotaoTema } from "@/components/AppHeader";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { cadastroAberto } from "@/lib/usuarios.functions";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -28,6 +29,14 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
+  // "Criar conta" só aparece enquanto o sistema não tem Administrador (o primeiro vira Master).
+  // Depois disso, novos usuários são criados pelo Master/Administrador na tela Usuários.
+  const [podeCadastrar, setPodeCadastrar] = useState(false);
+  useEffect(() => {
+    cadastroAberto()
+      .then((r) => setPodeCadastrar(r.aberto))
+      .catch(() => setPodeCadastrar(false));
+  }, []);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -59,7 +68,13 @@ function AuthPage() {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro";
-      toast.error(msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg);
+      toast.error(
+        msg.includes("Invalid login")
+          ? "E-mail ou senha incorretos."
+          : /banned/i.test(msg)
+            ? "Seu acesso está bloqueado. Fale com o administrador."
+            : msg,
+      );
     } finally {
       setCarregando(false);
     }
@@ -109,9 +124,13 @@ function AuthPage() {
                 <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setModo("esqueci")}>
                   Esqueci a senha
                 </button>
-                <button type="button" className="font-medium text-brand" onClick={() => setModo("cadastrar")}>
-                  Criar conta
-                </button>
+                {podeCadastrar ? (
+                  <button type="button" className="font-medium text-brand" onClick={() => setModo("cadastrar")}>
+                    Criar conta
+                  </button>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Sem acesso? Peça ao administrador.</span>
+                )}
               </>
             ) : (
               <button type="button" className="font-medium text-brand" onClick={() => setModo("entrar")}>

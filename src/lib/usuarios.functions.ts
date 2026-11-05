@@ -1,0 +1,232 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+/**
+ * Gestão de usuários e tipos de acesso.
+ * Tudo roda no servidor com a chave de serviço do Supabase; cada função
+ * confere primeiro se quem chamou é Administrador.
+ *
+ * Níveis de acesso:
+ * - Master: o primeiro Administrador do sistema (o dono). Não pode ser bloqueado nem rebaixado,
+ *   e é o único que cria, promove, rebaixa ou bloqueia Administradores.
+ * - Administrador: gerencia Operadores, importa planilhas e exclui contatos.
+ * - Operador: busca, cadastra e edita contatos.
+ */
+
+export type Papel = "admin" | "operador";
+export type Nivel = "master" | Papel;
+
+export type Usuario = {
+  id: string;
+  nome: string;
+  email: string;
+  papel: Papel;
+  nivel: Nivel;
+  bloqueado: boolean;
+  confirmado: boolean;
+  criadoEm: string;
+  ultimoAcesso: string | null;
+};
+
+const BLOQUEIO = "876000h"; // ~100 anos
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function exigirAdmin(userId: string) {
+  const sb = await admin();
+  const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+  if (error) throw new Error("Não foi possível conferir o seu acesso.");
+  if (!data?.length) throw new Error("Somente administradores podem gerenciar usuários.");
+  return sb;
+}
+
+/** O Master é o Administrador mais antigo (quem criou a primeira conta). */
+async function idMaster(sb: Awaited<ReturnType<typeof admin>>): Promise<string | null> {
+  const { data } = await sb.from("user_roles").select("user_id").eq("role", "admin");
+  let master: string | null = null;
+  let maisAntigo = Infinity;
+  for (const r of data ?? []) {
+    const { data: u } = await sb.auth.admin.getUserById(r.user_id);
+    const t = u?.user?.created_at ? new Date(u.user.created_at).getTime() : Infinity;
+    if (t < maisAntigo) {
+      maisAntigo = t;
+      master = r.user_id;
+    }
+  }
+  return master;
+}
+
+async function papelAtual(sb: Awaited<ReturnType<typeof admin>>, userId: string): Promise<Papel> {
+  const { data } = await sb.from("user_roles").select("role").eq("user_id", userId);
+  return data?.some((r) => r.role === "admin") ? "admin" : "operador";
+}
+
+/**
+ * Regras sobre quem pode mexer em quem:
+ * - ninguém mexe no acesso do Master (ele mesmo pode trocar o próprio nome e senha);
+ * - só o Master mexe em Administradores.
+ */
+async function conferirAlvo(
+  sb: Awaited<ReturnType<typeof admin>>,
+  quem: string,
+  alvo: string,
+  { proprioPermitido = false }: { proprioPermitido?: boolean } = {},
+) {
+  const master = await idMaster(sb);
+  if (alvo === master && !(proprioPermitido && quem === master)) {
+    throw new Error("O usuário Master não pode ser alterado por outros usuários.");
+  }
+  if (quem !== master && quem !== alvo && (await papelAtual(sb, alvo)) === "admin") {
+    throw new Error("Somente o Master pode alterar Administradores.");
+  }
+  return master;
+}
+
+async function definirPapel(sb: Awaited<ReturnType<typeof admin>>, userId: string, papel: Papel) {
+  const { error: e1 } = await sb.from("user_roles").delete().eq("user_id", userId);
+  if (e1) throw new Error("Não foi possível alterar o tipo de acesso.");
+  const { error: e2 } = await sb.from("user_roles").insert({ user_id: userId, role: papel });
+  if (e2) throw new Error("Não foi possível alterar o tipo de acesso.");
+}
+
+export type ListaUsuarios = { usuarios: Usuario[]; meuId: string; souMaster: boolean };
+
+export const listarUsuarios = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<ListaUsuarios> => {
+    const sb = await exigirAdmin(context.userId);
+    const master = await idMaster(sb);
+    const { data, error } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (error) throw new Error("Não foi possível carregar os usuários.");
+    const [{ data: roles }, { data: perfis }] = await Promise.all([
+      sb.from("user_roles").select("user_id, role"),
+      sb.from("profiles").select("id, nome"),
+    ]);
+    const papelDe = new Map<string, Papel>();
+    for (const r of roles ?? []) {
+      if (r.role === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, r.role);
+    }
+    const nomeDe = new Map((perfis ?? []).map((p) => [p.id, p.nome ?? ""]));
+    const usuarios = data.users
+      .map((u): Usuario => ({
+        id: u.id,
+        nome: nomeDe.get(u.id) || (u.user_metadata?.nome as string | undefined) || u.email?.split("@")[0] || "—",
+        email: u.email ?? "",
+        papel: papelDe.get(u.id) ?? "operador",
+        nivel: u.id === master ? "master" : (papelDe.get(u.id) ?? "operador"),
+        bloqueado: !!u.banned_until && new Date(u.banned_until).getTime() > Date.now(),
+        confirmado: !!u.email_confirmed_at,
+        criadoEm: u.created_at,
+        ultimoAcesso: u.last_sign_in_at ?? null,
+      }))
+      .sort((a, b) => {
+        const ordem = { master: 0, admin: 1, operador: 2 };
+        return ordem[a.nivel] - ordem[b.nivel] || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
+      });
+    return { usuarios, meuId: context.userId, souMaster: context.userId === master };
+  });
+
+const novoUsuarioSchema = z.object({
+  nome: z.string().trim().min(2, "Informe o nome."),
+  email: z.string().trim().toLowerCase().email("E-mail inválido."),
+  senha: z.string().min(6, "A senha precisa ter pelo menos 6 caracteres."),
+  papel: z.enum(["admin", "operador"]),
+});
+
+export const criarUsuario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: z.input<typeof novoUsuarioSchema>) => novoUsuarioSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const sb = await exigirAdmin(context.userId);
+    if (data.papel === "admin" && (await idMaster(sb)) !== context.userId) {
+      throw new Error("Somente o Master pode criar Administradores.");
+    }
+    const { data: criado, error } = await sb.auth.admin.createUser({
+      email: data.email,
+      password: data.senha,
+      email_confirm: true,
+      user_metadata: { nome: data.nome },
+    });
+    if (error || !criado.user) {
+      const msg = error?.message ?? "";
+      if (/already|registered|exists/i.test(msg)) throw new Error("Já existe um usuário com esse e-mail.");
+      if (/password/i.test(msg)) throw new Error("Senha fraca. Use pelo menos 6 caracteres, misturando letras e números.");
+      throw new Error("Não foi possível criar o usuário.");
+    }
+    const id = criado.user.id;
+    await sb.from("profiles").upsert({ id, nome: data.nome, email: data.email });
+    await definirPapel(sb, id, data.papel);
+    return { id };
+  });
+
+export const alterarPapel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; papel: Papel }) =>
+    z.object({ userId: z.string().uuid(), papel: z.enum(["admin", "operador"]) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await exigirAdmin(context.userId);
+    const master = await conferirAlvo(sb, context.userId, data.userId);
+    if (data.papel === "admin" && context.userId !== master) {
+      throw new Error("Somente o Master pode promover a Administrador.");
+    }
+    await definirPapel(sb, data.userId, data.papel);
+    return { ok: true };
+  });
+
+export const bloquearUsuario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; bloquear: boolean }) =>
+    z.object({ userId: z.string().uuid(), bloquear: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await exigirAdmin(context.userId);
+    if (data.bloquear && data.userId === context.userId) throw new Error("Você não pode bloquear a si mesmo.");
+    await conferirAlvo(sb, context.userId, data.userId);
+    const { error } = await sb.auth.admin.updateUserById(data.userId, {
+      ban_duration: data.bloquear ? BLOQUEIO : "none",
+    });
+    if (error) throw new Error("Não foi possível alterar o bloqueio.");
+    return { ok: true };
+  });
+
+export const redefinirSenha = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; senha: string }) =>
+    z.object({ userId: z.string().uuid(), senha: z.string().min(6, "A senha precisa ter pelo menos 6 caracteres.") }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await exigirAdmin(context.userId);
+    await conferirAlvo(sb, context.userId, data.userId, { proprioPermitido: true });
+    const { error } = await sb.auth.admin.updateUserById(data.userId, { password: data.senha });
+    if (error) throw new Error("Não foi possível trocar a senha.");
+    return { ok: true };
+  });
+
+export const renomearUsuario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; nome: string }) =>
+    z.object({ userId: z.string().uuid(), nome: z.string().trim().min(2, "Informe o nome.") }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await exigirAdmin(context.userId);
+    await conferirAlvo(sb, context.userId, data.userId, { proprioPermitido: true });
+    const { error } = await sb.from("profiles").update({ nome: data.nome }).eq("id", data.userId);
+    if (error) throw new Error("Não foi possível salvar o nome.");
+    return { ok: true };
+  });
+
+/** Usado na tela de login: o cadastro aberto só existe enquanto não há nenhum Administrador. */
+export const cadastroAberto = createServerFn({ method: "GET" }).handler(async () => {
+  try {
+    const sb = await admin();
+    const { count } = await sb.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "admin");
+    return { aberto: (count ?? 0) === 0 };
+  } catch {
+    return { aberto: true };
+  }
+});

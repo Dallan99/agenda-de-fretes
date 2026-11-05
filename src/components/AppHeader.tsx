@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, LogOut, Moon, Search, Sun, Upload } from "lucide-react";
+import { BarChart3, LogOut, Moon, Search, Sun, Upload, UserCog } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,12 @@ export function AppHeader() {
   const itens = [
     { to: "/busca" as const, label: "Busca", icon: Search },
     { to: "/painel" as const, label: "Painel", icon: BarChart3 },
-    ...(isAdmin ? [{ to: "/importar" as const, label: "Importar", icon: Upload }] : []),
+    ...(isAdmin
+      ? [
+          { to: "/importar" as const, label: "Importar", icon: Upload },
+          { to: "/usuarios" as const, label: "Usuários", icon: UserCog },
+        ]
+      : []),
   ];
 
   return (
