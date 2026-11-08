@@ -16,7 +16,7 @@ describe("anúncio WhatsApp", () => {
     tipo_veiculo: "Truck", qtd_veiculos: 1, data_carregamento: "2026-11-10", hora_carregamento: "08:00:00",
     valor_transportador: 3800, tipo_carga: null, condicoes_carregamento: null, condicoes_pagamento: null,
   };
-  it("não mostra o valor cobrado do cliente", () => {
+  it("mostra rota e data de carregamento", () => {
     const t = textoAnuncio([f], "(11) 99999-0000");
     expect(t).toContain("Campinas/SP ➜ Uberlândia/MG");
     expect(t).toContain("10/11/2026 às 08:00");
