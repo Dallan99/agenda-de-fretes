@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  BarChart3, Building2, ClipboardList, LayoutDashboard, Megaphone, Search, Upload, UserCog,
+  BarChart3, Building2, ClipboardList, Search, Upload, UserCog,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
@@ -9,7 +9,7 @@ import {
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/lib/auth";
 
-type Item = { to: "/visao-geral" | "/fretes" | "/mural" | "/clientes" | "/busca" | "/painel" | "/importar" | "/usuarios"; label: string; icon: typeof Search };
+type Item = { to: "/fretes" | "/clientes" | "/busca" | "/painel" | "/importar" | "/usuarios"; label: string; icon: typeof Search };
 
 export function AppSidebar() {
   const { isAdmin } = useAuth();
@@ -17,12 +17,10 @@ export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
 
   const grupos: { titulo: string; itens: Item[] }[] = [
-    { titulo: "Gestão", itens: [{ to: "/visao-geral", label: "Visão Geral", icon: LayoutDashboard }] },
     {
       titulo: "Comercial",
       itens: [
         { to: "/fretes", label: "Fretes", icon: ClipboardList },
-        { to: "/mural", label: "Mural de Fretes", icon: Megaphone },
         { to: "/clientes", label: "Clientes", icon: Building2 },
       ],
     },
@@ -40,7 +38,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b">
-        <Link to="/visao-geral" className="flex h-12 items-center px-1">
+        <Link to="/fretes" className="flex h-12 items-center px-1">
           {state === "collapsed" ? <Logo compact /> : <Logo />}
         </Link>
       </SidebarHeader>
