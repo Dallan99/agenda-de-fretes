@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      clientes: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          cidade: string | null
+          cnpj: string | null
+          condicoes_comerciais: string | null
+          contato_nome: string | null
+          criado_em: string
+          criado_por: string | null
+          email: string | null
+          endereco: string | null
+          id: string
+          nome_fantasia: string | null
+          prazo_pagamento_dias: number
+          razao_social: string
+          telefone: string | null
+          uf: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          cidade?: string | null
+          cnpj?: string | null
+          condicoes_comerciais?: string | null
+          contato_nome?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          prazo_pagamento_dias?: number
+          razao_social: string
+          telefone?: string | null
+          uf?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          cidade?: string | null
+          cnpj?: string | null
+          condicoes_comerciais?: string | null
+          contato_nome?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          prazo_pagamento_dias?: number
+          razao_social?: string
+          telefone?: string | null
+          uf?: string | null
+        }
+        Relationships: []
+      }
       contatos: {
         Row: {
           ativo: boolean
@@ -59,6 +116,134 @@ export type Database = {
           observacao?: string | null
           telefone?: string | null
           uf?: string | null
+        }
+        Relationships: []
+      }
+      fretes: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cliente_id: string | null
+          codigo: string
+          condicoes_carregamento: string | null
+          condicoes_pagamento: string | null
+          criado_em: string
+          criado_por: string | null
+          data_carregamento: string | null
+          destino: string
+          destino_uf: string | null
+          distancia_km: number | null
+          endereco_carregamento: string | null
+          endereco_entrega: string | null
+          hora_carregamento: string | null
+          id: string
+          margem: number | null
+          observacoes: string | null
+          origem: string
+          origem_uf: string | null
+          qtd_veiculos: number
+          responsavel_id: string | null
+          status: string
+          tipo_carga: string | null
+          tipo_veiculo: string
+          valor_cliente: number
+          valor_transportador: number
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_carregamento?: string | null
+          destino: string
+          destino_uf?: string | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string
+          margem?: number | null
+          observacoes?: string | null
+          origem: string
+          origem_uf?: string | null
+          qtd_veiculos?: number
+          responsavel_id?: string | null
+          status?: string
+          tipo_carga?: string | null
+          tipo_veiculo: string
+          valor_cliente?: number
+          valor_transportador?: number
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_carregamento?: string | null
+          destino?: string
+          destino_uf?: string | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string
+          margem?: number | null
+          observacoes?: string | null
+          origem?: string
+          origem_uf?: string | null
+          qtd_veiculos?: number
+          responsavel_id?: string | null
+          status?: string
+          tipo_carga?: string | null
+          tipo_veiculo?: string
+          valor_cliente?: number
+          valor_transportador?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historico_alteracoes: {
+        Row: {
+          acao: string
+          criado_em: string
+          dados: Json | null
+          id: number
+          registro_id: string
+          tabela: string
+          usuario_id: string | null
+        }
+        Insert: {
+          acao: string
+          criado_em?: string
+          dados?: Json | null
+          id?: never
+          registro_id: string
+          tabela: string
+          usuario_id?: string | null
+        }
+        Update: {
+          acao?: string
+          criado_em?: string
+          dados?: Json | null
+          id?: never
+          registro_id?: string
+          tabela?: string
+          usuario_id?: string | null
         }
         Relationships: []
       }
@@ -148,6 +333,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      frete_publico: {
+        Args: { _id: string }
+        Returns: {
+          codigo: string
+          condicoes_carregamento: string
+          condicoes_pagamento: string
+          data_carregamento: string
+          destino: string
+          destino_uf: string
+          hora_carregamento: string
+          origem: string
+          origem_uf: string
+          qtd_veiculos: number
+          status: string
+          tipo_carga: string
+          tipo_veiculo: string
+          valor_transportador: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -157,7 +361,13 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "operador"
+      app_role:
+        | "admin"
+        | "operador"
+        | "diretoria"
+        | "comercial"
+        | "operacional"
+        | "financeiro"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -285,7 +495,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "operador"],
+      app_role: [
+        "admin",
+        "operador",
+        "diretoria",
+        "comercial",
+        "operacional",
+        "financeiro",
+      ],
     },
   },
 } as const
