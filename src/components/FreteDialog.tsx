@@ -34,7 +34,7 @@ export function FreteDialog({ frete, onFechar }: { frete: Partial<Frete>; onFech
   const set = (k: keyof Frete, v: unknown) => setF((p) => ({ ...p, [k]: v }));
   const setRota = (i: number, k: keyof Rota, v: string) => setRotas((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
 
-  async function salvar() {
+  async function salvar(): Promise<unknown> {
     if (!f.tipo_veiculo) return toast.error("Escolha o tipo de veículo.");
     for (const [i, r] of rotas.entries()) {
       if (!r.origem.trim() || !r.destino.trim()) return toast.error(`Rota ${i + 1}: informe origem e destino.`);
@@ -57,7 +57,7 @@ export function FreteDialog({ frete, onFechar }: { frete: Partial<Frete>; onFech
     setSalvando(true);
     const { error } = novo
       ? await supabase.from("fretes").insert(linhas)
-      : await supabase.from("fretes").update(linhas[0]).eq("id", frete.id!);
+      : await supabase.from("fretes").update(linhas[0]!).eq("id", frete.id!);
     setSalvando(false);
     if (error) return toast.error(error.message);
     toast.success(novo && linhas.length > 1 ? `${linhas.length} fretes cadastrados.` : "Frete salvo.");
