@@ -1,12 +1,11 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, LogOut, Moon, Search, Sun, Upload, UserCog } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
 
 export function useTema() {
   const [escuro, setEscuro] = useState(false);
@@ -43,40 +42,12 @@ export function AppHeader() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const itens = [
-    { to: "/busca" as const, label: "Busca", icon: Search },
-    { to: "/painel" as const, label: "Painel", icon: BarChart3 },
-    ...(isAdmin
-      ? [
-          { to: "/importar" as const, label: "Importar", icon: Upload },
-          { to: "/usuarios" as const, label: "Usuários", icon: UserCog },
-        ]
-      : []),
-  ];
-
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
-        <Link to="/busca" className="shrink-0">
-          <Logo className="hidden sm:flex" />
-          <Logo compact className="sm:hidden" />
-        </Link>
-        <nav className="flex flex-1 items-center gap-1">
-          {itens.map((i) => (
-            <Link
-              key={i.to}
-              to={i.to}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-              )}
-              activeProps={{ className: "bg-secondary text-secondary-foreground" }}
-            >
-              <i.icon className="h-4 w-4" />
-              <span className="hidden md:inline">{i.label}</span>
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden text-right text-xs leading-tight lg:block">
+      <div className="flex h-14 items-center gap-3 px-3">
+        <SidebarTrigger />
+        <div className="flex-1" />
+        <div className="hidden text-right text-xs leading-tight sm:block">
           <div className="font-medium">{nome}</div>
           <div className="text-muted-foreground">{isAdmin ? "Administrador" : "Operador"}</div>
         </div>
