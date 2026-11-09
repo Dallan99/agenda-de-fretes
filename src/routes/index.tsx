@@ -22,7 +22,7 @@ function VisaoGeral(){
    supabase.from("fretes").select("id",{count:"exact",head:true}).eq("status","contratado"),
    supabase.from("clientes").select("id",{count:"exact",head:true}).eq("ativo",true),
    supabase.from("contatos").select("id",{count:"exact",head:true}),
-   supabase.from("user_roles").select("role"),
+   supabase.from("user_roles").select("role,user_id"),
    supabase.from("profiles").select("id"),
   ]);
   const erro=[disponivel,negociacao,contratado,clientes,contatos,roles,profiles].find(x=>x.error)?.error;if(erro)throw erro;
@@ -42,6 +42,6 @@ function VisaoGeral(){
   </section>
   {resumo.isError&&<div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os indicadores. Atualize a página ou tente novamente.</div>}
   <section><div className="mb-3 flex items-center justify-between"><h2 className="text-xl">INDICADORES DA OPERAÇÃO</h2>{resumo.isFetching&&<span className="text-xs text-muted-foreground">Atualizando…</span>}</div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{cards.map(c=><Link key={c.label} to={c.to as any} className="rounded-xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{c.label}</span><span className="rounded-lg bg-muted p-2"><c.icon className="h-4 w-4 text-brand"/></span></div><p className="mt-4 text-3xl font-bold tabular-nums">{resumo.isLoading?"—":(c.value??0).toLocaleString("pt-BR")}</p></Link>)}</div></section>
-  <section className="rounded-xl border bg-card p-5"><div className="mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-brand"/><h2 className="text-xl">USUÁRIOS POR PERFIL</h2></div><div className="grid gap-3 grid-cols-2 md:grid-cols-5">{perfis.map(([label,key])=><div key={key} className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{resumo.isLoading?"—":(resumo.data?.porPerfil[key]??0)}</p></div>)}</div><p className="mt-3 text-xs text-muted-foreground">Contagem de perfis vinculados a cadastros de usuários. Usuários bloqueados não podem ser distinguidos por esta consulta do frontend.</p></section>
+  <section className="rounded-xl border bg-card p-5"><div className="mb-4 flex items-center gap-2"><Users className="h-5 w-5 text-brand"/><h2 className="text-xl">USUÁRIOS CADASTRADOS POR PERFIL</h2></div><div className="grid gap-3 grid-cols-2 md:grid-cols-5">{perfis.map(([label,key])=><div key={key} className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{resumo.isLoading?"—":(resumo.data?.porPerfil[key]??0)}</p></div>)}</div><p className="mt-3 text-xs text-muted-foreground">Contagem de usuários cadastrados por perfil. O status de bloqueio é administrado no módulo de usuários.</p></section>
  </main>;
 }
