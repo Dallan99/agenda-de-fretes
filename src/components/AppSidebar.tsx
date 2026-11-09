@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Activity, BarChart3, BookOpen, Building2, CarFront, ChevronRight, CircleDollarSign, ClipboardList, Contact, FileText, LayoutDashboard, LogOut, MapPinned, Search, Settings, Truck, Upload, UserCog, Users, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Building2, CarFront, ChevronRight, CircleDollarSign, ClipboardList, Contact, FileText, LayoutDashboard, LogOut, MapPinned, Settings, Truck, Upload, UserCog, Users, type LucideIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
