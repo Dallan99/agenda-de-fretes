@@ -108,7 +108,8 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     ]);
     const papelDe = new Map<string, Papel>();
     for (const r of roles ?? []) {
-      if (r.role === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, r.role);
+      const papel: Papel = r.role === "admin" ? "admin" : "operador";
+      if (papel === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, papel);
     }
     const nomeDe = new Map((perfis ?? []).map((p) => [p.id, p.nome ?? ""]));
     const usuarios = data.users
