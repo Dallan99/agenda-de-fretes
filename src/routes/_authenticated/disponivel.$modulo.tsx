@@ -1,0 +1,5 @@
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { Construction } from "lucide-react";
+export const Route=createFileRoute("/_authenticated/disponivel/$modulo")({component:ModuloIndisponivel});
+const labels:Record<string,string>={"mural-de-fretes":"Mural de Fretes",transportadores:"Transportadores",motoristas:"Motoristas",veiculos:"Veículos",viagens:"Viagens",financeiro:"Financeiro",documentos:"Documentos",relatorios:"Relatórios",configuracoes:"Configurações"};
+function ModuloIndisponivel(){const {modulo}=useParams({from:"/_authenticated/disponivel/$modulo"});return <main className="flex flex-1 items-center justify-center bg-background p-6"><section className="max-w-lg rounded-2xl border border-dashed bg-card px-8 py-12 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-muted"><Construction className="h-7 w-7 text-muted-foreground"/></div><h1 className="text-2xl">{labels[modulo]??"Módulo"}</h1><p className="mt-2 text-sm text-muted-foreground">Disponível em uma próxima etapa.</p></section></main>}
