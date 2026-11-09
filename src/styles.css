@@ -18,6 +18,8 @@
  --color-sidebar-primary:var(--sidebar-primary);--color-sidebar-primary-foreground:var(--sidebar-primary-foreground);
  --color-sidebar-accent:var(--sidebar-accent);--color-sidebar-accent-foreground:var(--sidebar-accent-foreground);
  --color-sidebar-border:var(--sidebar-border);--color-sidebar-ring:var(--sidebar-ring);
+ --color-chart-1:var(--chart-1);--color-chart-2:var(--chart-2);--color-chart-3:var(--chart-3);--color-chart-4:var(--chart-4);--color-chart-5:var(--chart-5);
+ --radius-2xl:calc(var(--radius) + 8px);--radius-3xl:calc(var(--radius) + 12px);--radius-4xl:calc(var(--radius) + 16px);--color-ring-offset-background:var(--background);
  --radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);
 }
 :root{
@@ -27,6 +29,7 @@
  --muted:oklch(.94 .008 255);--muted-foreground:oklch(.5 .03 255);--accent:oklch(.94 .03 60);--accent-foreground:oklch(.35 .08 50);
  --action:oklch(.68 .2 48);--action-foreground:oklch(1 0 0);--whatsapp:oklch(.6 .16 150);--whatsapp-foreground:oklch(1 0 0);
  --destructive:oklch(.577 .245 27.325);--destructive-foreground:oklch(.984 .003 247.858);--border:oklch(.9 .012 255);--input:oklch(.88 .012 255);--ring:oklch(.68 .2 48);
+ --chart-1:oklch(.29 .09 250);--chart-2:oklch(.68 .2 48);--chart-3:oklch(.55 .1 240);--chart-4:oklch(.8 .12 70);--chart-5:oklch(.6 .16 150);
  --sidebar:oklch(.29 .09 250);--sidebar-foreground:oklch(.98 .005 255);--sidebar-primary:oklch(.68 .2 48);--sidebar-primary-foreground:oklch(1 0 0);
  --sidebar-accent:oklch(.68 .2 48);--sidebar-accent-foreground:oklch(1 0 0);--sidebar-border:oklch(1 0 0 / 12%);--sidebar-ring:oklch(.68 .2 48);
 }
@@ -37,6 +40,7 @@
  --muted:oklch(.27 .035 255);--muted-foreground:oklch(.72 .03 255);--accent:oklch(.32 .06 50);--accent-foreground:oklch(.92 .06 60);
  --action:oklch(.72 .17 52);--action-foreground:oklch(.15 .03 255);--whatsapp:oklch(.62 .15 150);--whatsapp-foreground:oklch(1 0 0);
  --destructive:oklch(.704 .191 22.216);--destructive-foreground:oklch(.984 .003 247.858);--border:oklch(1 0 0 / 12%);--input:oklch(1 0 0 / 16%);--ring:oklch(.72 .17 52);
+ --chart-1:oklch(.7 .1 245);--chart-2:oklch(.72 .17 52);--chart-3:oklch(.6 .1 240);--chart-4:oklch(.8 .12 70);--chart-5:oklch(.62 .15 150);
  --sidebar:oklch(.24 .075 250);--sidebar-foreground:oklch(.98 .005 255);--sidebar-primary:oklch(.68 .2 48);--sidebar-primary-foreground:oklch(1 0 0);
  --sidebar-accent:oklch(.68 .2 48);--sidebar-accent-foreground:oklch(1 0 0);--sidebar-border:oklch(1 0 0 / 12%);--sidebar-ring:oklch(.72 .17 52);
 }
