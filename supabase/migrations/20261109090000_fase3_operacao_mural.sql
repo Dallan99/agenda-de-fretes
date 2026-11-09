@@ -150,7 +150,7 @@ CREATE TRIGGER veiculos_historico BEFORE INSERT OR UPDATE OR DELETE ON public.ve
 
 -- Documentos e publicações não possuem colunas atualizado_em/atualizado_por.
 CREATE OR REPLACE FUNCTION public.registrar_historico_fase3_simples()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE registro uuid;
 BEGIN
   registro := CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END;
@@ -158,7 +158,7 @@ BEGIN
   VALUES (TG_TABLE_NAME, registro, TG_OP, CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END, auth.uid());
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
-END $;
+END $$;
 CREATE TRIGGER documentos_historico BEFORE INSERT OR UPDATE OR DELETE ON public.documentos FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3_simples();
 CREATE TRIGGER mural_historico BEFORE INSERT OR UPDATE OR DELETE ON public.fretes_mural FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3_simples();
 
