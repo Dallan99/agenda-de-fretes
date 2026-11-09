@@ -11,7 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as MuralPublicoRouteImport } from './routes/mural.$slug'\nimport { Route as AuthRouteImport } from './routes/auth'
+import { Route as MuralPublicoRouteImport } from './routes/mural.$slug'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBuscaRouteImport } from './routes/_authenticated/busca'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
@@ -30,7 +31,12 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MuralPublicoRoute = MuralPublicoRouteImport.update({\n  id: '/mural/$slug',\n  path: '/mural/$slug',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst AuthRoute = AuthRouteImport.update({
+const MuralPublicoRoute = MuralPublicoRouteImport.update({
+  id: '/mural/$slug',
+  path: '/mural/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
@@ -78,7 +84,8 @@ const AuthenticatedDisponivelModuloRoute = AuthenticatedDisponivelModuloRouteImp
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/mural/$slug': typeof MuralPublicoRoute\n  '/mural/$slug': typeof MuralPublicoRoute\n  '/mural/$slug': typeof MuralPublicoRoute\n  '/auth': typeof AuthRoute
+  '/mural/$slug': typeof MuralPublicoRoute
+  '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mural/$slug': typeof MuralPublicoRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/mural/$slug': typeof MuralPublicoRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/busca': typeof AuthenticatedBuscaRoute
@@ -116,6 +125,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/mural/$slug'
+    | '/mural/$slug'
     | '/auth'
     | '/reset-password'
     | '/busca'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/mural/$slug'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
@@ -153,7 +165,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  MuralPublicoRoute: typeof MuralPublicoRoute\n  AuthRoute: typeof AuthRoute
+  MuralPublicoRoute: typeof MuralPublicoRoute
+  AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mural/$slug': {
+      id: '/mural/$slug'
+      path: '/mural/$slug'
+      fullPath: '/mural/$slug'
+      preLoaderRoute: typeof MuralPublicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -265,7 +285,8 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  MuralPublicoRoute: MuralPublicoRoute,\n  AuthRoute: AuthRoute,
+  MuralPublicoRoute: MuralPublicoRoute,
+  AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
