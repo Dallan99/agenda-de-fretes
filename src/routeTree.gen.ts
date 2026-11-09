@@ -104,6 +104,7 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/fretes': typeof AuthenticatedFretesRoute
+  '/_authenticated/fretes': typeof AuthenticatedFretesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +128,7 @@ export interface FileRouteTypes {
     | '/importar'
     | '/painel'
     | '/usuarios'
+    | '/fretes'
   id:
     | '__root__'
     | '/'
@@ -138,6 +140,7 @@ export interface FileRouteTypes {
     | '/_authenticated/importar'
     | '/_authenticated/painel'
     | '/_authenticated/usuarios'
+    | '/_authenticated/fretes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
