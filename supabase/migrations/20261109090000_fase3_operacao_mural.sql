@@ -12,7 +12,7 @@
 -- DROP POLICY IF EXISTS "Equipe envia documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe lê documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe apaga documentos do mural" ON storage.objects;
--- DELETE FROM storage.buckets WHERE id = 'conexvelo-documentos';
+-- DELETE FROM public.historico_alteracoes WHERE tabela IN ('transportadores','motoristas','veiculos','documentos','fretes_mural');\n-- DELETE FROM storage.objects WHERE bucket_id = 'conexvelo-documentos';\n-- DELETE FROM storage.buckets WHERE id = 'conexvelo-documentos';
 -- DROP TABLE IF EXISTS public.fretes_mural;
 -- DROP TABLE IF EXISTS public.documentos;
 -- DROP TABLE IF EXISTS public.veiculos;
@@ -92,7 +92,7 @@ CREATE INDEX IF NOT EXISTS documentos_entidade_idx ON public.documentos(entidade
 CREATE TABLE IF NOT EXISTS public.fretes_mural (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   frete_id uuid NOT NULL UNIQUE REFERENCES public.fretes(id) ON DELETE CASCADE,
-  slug text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(12), 'hex'),
+  slug text NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text, '-', ''),
   telefone_contato text,
   logo_url text,
   ativo boolean NOT NULL DEFAULT true,
