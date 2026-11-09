@@ -1,10 +1,12 @@
 -- FASE 3 — Operação e Mural de Fretes (somente aditiva)
 -- REVERSÃO (executar manualmente, após exportar os dados criados nesta fase):
 -- DROP FUNCTION IF EXISTS public.frete_mural_publico(text);
+-- DROP TRIGGER IF EXISTS mural_historico ON public.fretes_mural;
 -- DROP TRIGGER IF EXISTS documentos_historico ON public.documentos;
 -- DROP TRIGGER IF EXISTS veiculos_historico ON public.veiculos;
 -- DROP TRIGGER IF EXISTS motoristas_historico ON public.motoristas;
 -- DROP TRIGGER IF EXISTS transportadores_historico ON public.transportadores;
+-- DROP FUNCTION IF EXISTS public.registrar_historico_fase3_simples();
 -- DROP FUNCTION IF EXISTS public.registrar_historico_fase3();
 -- DROP POLICY IF EXISTS "Leitura pública do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe envia documentos do mural" ON storage.objects;
@@ -144,6 +146,20 @@ END $$;
 CREATE TRIGGER transportadores_historico BEFORE INSERT OR UPDATE OR DELETE ON public.transportadores FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
 CREATE TRIGGER motoristas_historico BEFORE INSERT OR UPDATE OR DELETE ON public.motoristas FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
 CREATE TRIGGER veiculos_historico BEFORE INSERT OR UPDATE OR DELETE ON public.veiculos FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
+
+-- Documentos e publicações não possuem colunas atualizado_em/atualizado_por.
+CREATE OR REPLACE FUNCTION public.registrar_historico_fase3_simples()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $
+DECLARE registro uuid;
+BEGIN
+  registro := CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END;
+  INSERT INTO public.historico_alteracoes(tabela, registro_id, acao, dados, usuario_id)
+  VALUES (TG_TABLE_NAME, registro, TG_OP, CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END, auth.uid());
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END $;
+CREATE TRIGGER documentos_historico BEFORE INSERT OR UPDATE OR DELETE ON public.documentos FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3_simples();
+CREATE TRIGGER mural_historico BEFORE INSERT OR UPDATE OR DELETE ON public.fretes_mural FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3_simples();
 
 CREATE OR REPLACE FUNCTION public.frete_mural_publico(_slug text)
 RETURNS TABLE (
