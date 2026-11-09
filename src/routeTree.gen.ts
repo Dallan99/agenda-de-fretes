@@ -126,7 +126,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mural/$slug'
-    | '/mural/$slug'
     | '/auth'
     | '/reset-password'
     | '/busca'
@@ -138,6 +137,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/mural/$slug'
     | '/auth'
     | '/reset-password'
     | '/busca'
