@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AuthRouteImport } from './routes/auth'
+import { Route as MuralPublicoRouteImport } from './routes/mural.$slug'\nimport { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBuscaRouteImport } from './routes/_authenticated/busca'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
@@ -30,7 +30,7 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
+const MuralPublicoRoute = MuralPublicoRouteImport.update({\n  id: '/mural/$slug',\n  path: '/mural/$slug',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
@@ -78,7 +78,7 @@ const AuthenticatedDisponivelModuloRoute = AuthenticatedDisponivelModuloRouteImp
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
+  '/mural/$slug': typeof MuralPublicoRoute\n  '/mural/$slug': typeof MuralPublicoRoute\n  '/mural/$slug': typeof MuralPublicoRoute\n  '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
@@ -153,7 +153,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AuthRoute: typeof AuthRoute
+  MuralPublicoRoute: typeof MuralPublicoRoute\n  AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -265,7 +265,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,
+  MuralPublicoRoute: MuralPublicoRoute,\n  AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
