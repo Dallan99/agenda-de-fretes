@@ -12,7 +12,9 @@
 -- DROP POLICY IF EXISTS "Equipe envia documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe lê documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe apaga documentos do mural" ON storage.objects;
--- DELETE FROM public.historico_alteracoes WHERE tabela IN ('transportadores','motoristas','veiculos','documentos','fretes_mural');\n-- DELETE FROM storage.objects WHERE bucket_id = 'conexvelo-documentos';\n-- DELETE FROM storage.buckets WHERE id = 'conexvelo-documentos';
+-- DELETE FROM public.historico_alteracoes WHERE tabela IN ('transportadores','motoristas','veiculos','documentos','fretes_mural');
+-- DELETE FROM storage.objects WHERE bucket_id = 'conexvelo-documentos';
+-- DELETE FROM storage.buckets WHERE id = 'conexvelo-documentos';
 -- DROP TABLE IF EXISTS public.fretes_mural;
 -- DROP TABLE IF EXISTS public.documentos;
 -- DROP TABLE IF EXISTS public.veiculos;
