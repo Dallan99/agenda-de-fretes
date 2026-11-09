@@ -41,25 +41,20 @@ export const Route = createFileRoute("/_authenticated/usuarios")({
   component: Usuarios,
 });
 
-const NIVEIS = [
-  {
-    nivel: "master",
-    nome: "Master",
-    texto: "Dono do sistema. Faz tudo, inclusive criar e gerenciar Administradores. Não pode ser bloqueado.",
-  },
-  {
-    nivel: "admin",
-    nome: "Administrador",
-    texto: "Cria e gerencia Operadores, importa planilhas e exclui contatos.",
-  },
-  {
-    nivel: "operador",
-    nome: "Operador",
-    texto: "Busca, cadastra e edita contatos e chama no WhatsApp. Não exclui nem importa.",
-  },
-] as const;
+const NIVEIS: { nivel: "master" | Papel; nome: string; texto: string }[] = [
+  { nivel: "master", nome: "Master", texto: "Dono do sistema. Faz tudo, inclusive gerenciar Administradores. Não pode ser bloqueado." },
+  { nivel: "admin", nome: "Administrador", texto: "Gerencia usuários, configurações, importações e acessos." },
+  { nivel: "diretoria", nome: "Diretoria", texto: "Acesso gerencial e acompanhamento dos indicadores." },
+  { nivel: "comercial", nome: "Comercial", texto: "Gestão de clientes, fretes e negociações." },
+  { nivel: "operacional", nome: "Operacional", texto: "Acompanhamento e execução das rotinas operacionais." },
+  { nivel: "financeiro", nome: "Financeiro", texto: "Acompanhamento dos valores e informações financeiras." },
+];
 
-const NOME_NIVEL = { master: "Master", admin: "Administrador", operador: "Operador" } as const;
+const NOME_NIVEL: Record<Nivel, string> = {
+  master: "Master", admin: "Administrador", diretoria: "Diretoria",
+  comercial: "Comercial", operacional: "Operacional", financeiro: "Financeiro",
+};
+
 
 function erroMsg(e: unknown) {
   if (e instanceof Error) {
@@ -220,7 +215,10 @@ function Usuarios() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="operador">Operador</SelectItem>
+                        <SelectItem value="diretoria">Diretoria</SelectItem>
+                        <SelectItem value="comercial">Comercial</SelectItem>
+                        <SelectItem value="operacional">Operacional</SelectItem>
+                        <SelectItem value="financeiro">Financeiro</SelectItem>
                         <SelectItem value="admin" disabled={!souMaster}>
                           Administrador
                         </SelectItem>
@@ -297,7 +295,7 @@ function Usuarios() {
   );
 }
 
-function IconeNivel({ nivel }: { nivel: "master" | "admin" | "operador" }) {
+function IconeNivel({ nivel }: { nivel: Nivel }) {
   if (nivel === "master") return <Crown className="h-4 w-4 text-action" />;
   if (nivel === "admin") return <ShieldCheck className="h-4 w-4 text-brand" />;
   return <Users className="h-4 w-4 text-muted-foreground" />;
@@ -317,7 +315,7 @@ function NovoUsuario({
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState(gerarSenha);
-  const [papel, setPapel] = useState<Papel>("operador");
+  const [papel, setPapel] = useState<Papel>("operacional");
   const [salvando, setSalvando] = useState(false);
   const [criado, setCriado] = useState<{ email: string; senha: string } | null>(null);
 
@@ -325,7 +323,7 @@ function NovoUsuario({
     setNome("");
     setEmail("");
     setSenha(gerarSenha());
-    setPapel("operador");
+    setPapel("operacional");
     setCriado(null);
     onFechar();
   }
@@ -406,7 +404,10 @@ function NovoUsuario({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="operador">Operador</SelectItem>
+                  <SelectItem value="diretoria">Diretoria</SelectItem>
+                  <SelectItem value="comercial">Comercial</SelectItem>
+                  <SelectItem value="operacional">Operacional</SelectItem>
+                  <SelectItem value="financeiro">Financeiro</SelectItem>
                   <SelectItem value="admin" disabled={!souMaster}>
                     Administrador{souMaster ? "" : " (só o Master pode criar)"}
                   </SelectItem>
