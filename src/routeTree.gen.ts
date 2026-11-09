@@ -80,7 +80,6 @@ export interface FileRoutesByFullPath {
   '/painel': typeof AuthenticatedPainelRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/fretes': typeof AuthenticatedFretesRoute
-  '/fretes': typeof AuthenticatedFretesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +90,7 @@ export interface FileRoutesByTo {
   '/importar': typeof AuthenticatedImportarRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
+  '/fretes': typeof AuthenticatedFretesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
