@@ -328,8 +328,6 @@ export type Database = {
         }
         Relationships: []
       }
-    }
-    Tables: {
       transportadores: {
         Row: { id:string; tipo_pessoa:string; documento:string; razao_social:string; nome_fantasia:string|null; contato_id:string|null; telefone:string|null; email:string|null; endereco:string|null; cidade:string|null; uf:string|null; ativo:boolean; criado_por:string|null; criado_em:string; atualizado_por:string|null; atualizado_em:string }
         Insert: { id?:string; tipo_pessoa?:string; documento:string; razao_social:string; nome_fantasia?:string|null; contato_id?:string|null; telefone?:string|null; email?:string|null; endereco?:string|null; cidade?:string|null; uf?:string|null; ativo?:boolean; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
@@ -360,7 +358,8 @@ export type Database = {
         Update: { id?:string; frete_id?:string; slug?:string; telefone_contato?:string|null; logo_url?:string|null; ativo?:boolean; publicado_em?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
         Relationships: [{ foreignKeyName:"fretes_mural_frete_id_fkey"; columns:["frete_id"]; isOneToOne:true; referencedRelation:"fretes"; referencedColumns:["id"] }]
       }
-    }\n    Views: {
+    }
+    Views: {
       [_ in never]: never
     }
     Functions: {
