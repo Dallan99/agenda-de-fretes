@@ -19,6 +19,7 @@ import { Route as AuthenticatedImportarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as AuthenticatedFretesRouteImport } from './routes/_authenticated/fretes'
+import { Route as AuthenticatedDisponivelModuloRouteImport } from './routes/_authenticated/disponivel.$modulo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +70,11 @@ const AuthenticatedFretesRoute = AuthenticatedFretesRouteImport.update({
   path: '/fretes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDisponivelModuloRoute = AuthenticatedDisponivelModuloRouteImport.update({
+  id: '/disponivel/$modulo',
+  path: '/disponivel/$modulo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -104,6 +110,7 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/fretes': typeof AuthenticatedFretesRoute
+  '/_authenticated/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,6 +147,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel'
     | '/_authenticated/usuarios'
     | '/_authenticated/fretes'
+    | '/_authenticated/disponivel/$modulo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFretesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/disponivel/$modulo': {
+      id: '/_authenticated/disponivel/$modulo'
+      path: '/disponivel/$modulo'
+      fullPath: '/disponivel/$modulo'
+      preLoaderRoute: typeof AuthenticatedDisponivelModuloRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -231,6 +246,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
   AuthenticatedFretesRoute: typeof AuthenticatedFretesRoute
+  AuthenticatedDisponivelModuloRoute: typeof AuthenticatedDisponivelModuloRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -240,6 +256,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
   AuthenticatedFretesRoute: AuthenticatedFretesRoute,
+  AuthenticatedDisponivelModuloRoute: AuthenticatedDisponivelModuloRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
