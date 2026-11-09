@@ -14,7 +14,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * - Operador: busca, cadastra e edita contatos.
  */
 
-export type Papel = "admin" | "operador";
+export type Papel = "admin" | "diretoria" | "comercial" | "operacional" | "financeiro";
 export type Nivel = "master" | Papel;
 
 export type Usuario = {
@@ -62,7 +62,8 @@ async function idMaster(sb: Awaited<ReturnType<typeof admin>>): Promise<string |
 
 async function papelAtual(sb: Awaited<ReturnType<typeof admin>>, userId: string): Promise<Papel> {
   const { data } = await sb.from("user_roles").select("role").eq("user_id", userId);
-  return data?.some((r) => r.role === "admin") ? "admin" : "operador";
+  const papel = data?.find((r) => r.role === "admin")?.role ?? data?.[0]?.role ?? "operacional";
+  return papel === "operador" ? "operacional" : (papel as Papel);
 }
 
 /**
@@ -108,7 +109,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     ]);
     const papelDe = new Map<string, Papel>();
     for (const r of roles ?? []) {
-      const papel: Papel = r.role === "admin" ? "admin" : "operador";
+      const papel: Papel = r.role === "operador" ? "operacional" : (r.role as Papel);
       if (papel === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, papel);
     }
     const nomeDe = new Map((perfis ?? []).map((p) => [p.id, p.nome ?? ""]));
@@ -125,7 +126,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
         ultimoAcesso: u.last_sign_in_at ?? null,
       }))
       .sort((a, b) => {
-        const ordem = { master: 0, admin: 1, operador: 2 };
+        const ordem: Record<Nivel, number> = { master: 0, admin: 1, diretoria: 2, comercial: 3, operacional: 4, financeiro: 5 };
         return ordem[a.nivel] - ordem[b.nivel] || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
       });
     return { usuarios, meuId: context.userId, souMaster: context.userId === master };
@@ -135,7 +136,7 @@ const novoUsuarioSchema = z.object({
   nome: z.string().trim().min(2, "Informe o nome."),
   email: z.string().trim().toLowerCase().email("E-mail inválido."),
   senha: z.string().min(6, "A senha precisa ter pelo menos 6 caracteres."),
-  papel: z.enum(["admin", "operador"]),
+  papel: z.enum(["admin", "diretoria", "comercial", "operacional", "financeiro"]),
 });
 
 export const criarUsuario = createServerFn({ method: "POST" })
@@ -167,7 +168,7 @@ export const criarUsuario = createServerFn({ method: "POST" })
 export const alterarPapel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string; papel: Papel }) =>
-    z.object({ userId: z.string().uuid(), papel: z.enum(["admin", "operador"]) }).parse(d),
+    z.object({ userId: z.string().uuid(), papel: z.enum(["admin", "diretoria", "comercial", "operacional", "financeiro"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const sb = await exigirAdmin(context.userId);
