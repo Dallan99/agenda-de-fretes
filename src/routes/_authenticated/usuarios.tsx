@@ -27,6 +27,7 @@ import {
   listarUsuarios,
   redefinirSenha,
   renomearUsuario,
+  type Nivel,
   type Papel,
   type Usuario,
 } from "@/lib/usuarios.functions";
