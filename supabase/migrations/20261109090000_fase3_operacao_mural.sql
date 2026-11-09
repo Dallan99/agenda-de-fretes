@@ -8,7 +8,6 @@
 -- DROP TRIGGER IF EXISTS transportadores_historico ON public.transportadores;
 -- DROP FUNCTION IF EXISTS public.registrar_historico_fase3_simples();
 -- DROP FUNCTION IF EXISTS public.registrar_historico_fase3();
--- DROP POLICY IF EXISTS "Leitura pública do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe envia documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe lê documentos do mural" ON storage.objects;
 -- DROP POLICY IF EXISTS "Equipe apaga documentos do mural" ON storage.objects;
