@@ -329,7 +329,38 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: {
+    Tables: {
+      transportadores: {
+        Row: { id:string; tipo_pessoa:string; documento:string; razao_social:string; nome_fantasia:string|null; contato_id:string|null; telefone:string|null; email:string|null; endereco:string|null; cidade:string|null; uf:string|null; ativo:boolean; criado_por:string|null; criado_em:string; atualizado_por:string|null; atualizado_em:string }
+        Insert: { id?:string; tipo_pessoa?:string; documento:string; razao_social:string; nome_fantasia?:string|null; contato_id?:string|null; telefone?:string|null; email?:string|null; endereco?:string|null; cidade?:string|null; uf?:string|null; ativo?:boolean; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Update: { id?:string; tipo_pessoa?:string; documento?:string; razao_social?:string; nome_fantasia?:string|null; contato_id?:string|null; telefone?:string|null; email?:string|null; endereco?:string|null; cidade?:string|null; uf?:string|null; ativo?:boolean; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Relationships: []
+      }
+      motoristas: {
+        Row: { id:string; nome:string; cpf:string; cnh:string; categoria_cnh:string; validade_cnh:string; transportador_id:string|null; telefone:string|null; status:string; criado_por:string|null; criado_em:string; atualizado_por:string|null; atualizado_em:string }
+        Insert: { id?:string; nome:string; cpf:string; cnh:string; categoria_cnh:string; validade_cnh:string; transportador_id?:string|null; telefone?:string|null; status?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Update: { id?:string; nome?:string; cpf?:string; cnh?:string; categoria_cnh?:string; validade_cnh?:string; transportador_id?:string|null; telefone?:string|null; status?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Relationships: [{ foreignKeyName:"motoristas_transportador_id_fkey"; columns:["transportador_id"]; isOneToOne:false; referencedRelation:"transportadores"; referencedColumns:["id"] }]
+      }
+      veiculos: {
+        Row: { id:string; placa:string; renavam:string|null; modelo:string; tipo_veiculo:string; capacidade_kg:number|null; ano:number|null; transportador_id:string|null; status:string; criado_por:string|null; criado_em:string; atualizado_por:string|null; atualizado_em:string }
+        Insert: { id?:string; placa:string; renavam?:string|null; modelo:string; tipo_veiculo:string; capacidade_kg?:number|null; ano?:number|null; transportador_id?:string|null; status?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Update: { id?:string; placa?:string; renavam?:string|null; modelo?:string; tipo_veiculo?:string; capacidade_kg?:number|null; ano?:number|null; transportador_id?:string|null; status?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Relationships: [{ foreignKeyName:"veiculos_transportador_id_fkey"; columns:["transportador_id"]; isOneToOne:false; referencedRelation:"transportadores"; referencedColumns:["id"] }]
+      }
+      documentos: {
+        Row: { id:string; entidade_tipo:string; entidade_id:string; nome:string; storage_path:string; validade:string|null; enviado_por:string|null; criado_em:string }
+        Insert: { id?:string; entidade_tipo:string; entidade_id:string; nome:string; storage_path:string; validade?:string|null; enviado_por?:string|null; criado_em?:string }
+        Update: { id?:string; entidade_tipo?:string; entidade_id?:string; nome?:string; storage_path?:string; validade?:string|null; enviado_por?:string|null; criado_em?:string }
+        Relationships: []
+      }
+      fretes_mural: {
+        Row: { id:string; frete_id:string; slug:string; telefone_contato:string|null; logo_url:string|null; ativo:boolean; publicado_em:string; criado_por:string|null; criado_em:string; atualizado_por:string|null; atualizado_em:string }
+        Insert: { id?:string; frete_id:string; slug?:string; telefone_contato?:string|null; logo_url?:string|null; ativo?:boolean; publicado_em?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Update: { id?:string; frete_id?:string; slug?:string; telefone_contato?:string|null; logo_url?:string|null; ativo?:boolean; publicado_em?:string; criado_por?:string|null; criado_em?:string; atualizado_por?:string|null; atualizado_em?:string }
+        Relationships: [{ foreignKeyName:"fretes_mural_frete_id_fkey"; columns:["frete_id"]; isOneToOne:true; referencedRelation:"fretes"; referencedColumns:["id"] }]
+      }
+    }\n    Views: {
       [_ in never]: never
     }
     Functions: {
