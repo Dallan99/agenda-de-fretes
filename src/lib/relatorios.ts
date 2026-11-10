@@ -50,7 +50,7 @@ export async function baixarExcelRelatorio(r: Relatorio) {
 
 async function carregarLogo(): Promise<string | null> {
   try {
-    const resp = await fetch("/logo-horizontal.png");
+    const resp = await fetch("/logo-one-horizontal.png");
     if (!resp.ok) return null;
     const blob = await resp.blob();
     return await new Promise<string>((ok, erro) => {

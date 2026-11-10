@@ -84,7 +84,7 @@ function AuthPage() {
     <main className="relative grid min-h-screen overflow-hidden bg-sidebar lg:grid-cols-[1.1fr_0.9fr]">
       <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{backgroundImage:"repeating-linear-gradient(135deg, transparent 0px, transparent 13px, white 14px, transparent 15px)"}}/>
       <section className="relative z-10 flex flex-col justify-between px-7 py-8 text-white md:px-14 md:py-12 lg:min-h-screen">
-        <div className="flex items-center"><span className="rounded-xl bg-white px-3 py-2"><Logo/></span></div>
+        <div className="flex items-center"><span className="rounded-xl bg-white px-4 py-3"><Logo largura="w-[280px] sm:w-[380px]"/></span></div>
         <div className="my-12 max-w-2xl">
           <div className="mb-6 inline-block -rotate-2 bg-action px-4 py-2 text-xs font-extrabold tracking-[0.18em] text-white shadow">SISTEMA DE GESTÃO LOGÍSTICA</div>
           <h1 className="max-w-2xl text-5xl font-extrabold italic leading-[0.95] text-white sm:text-6xl xl:text-7xl">CONTROLE TOTAL DA OPERAÇÃO, DO FRETE AO RESULTADO.</h1>

@@ -38,7 +38,7 @@ const LARANJA: [number, number, number] = [244, 122, 31];
 
 async function carregarLogo(): Promise<string | null> {
   try {
-    const r = await fetch("/logo-horizontal.png");
+    const r = await fetch("/logo-one-horizontal.png");
     if (!r.ok) return null;
     const blob = await r.blob();
     return await new Promise<string>((ok, erro) => {
@@ -58,7 +58,7 @@ export async function baixarPDF(contatos: Contato[], titulo: string) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const w = doc.internal.pageSize.getWidth();
 
-  // logo oficial (public/logo-horizontal.png, proporção 560x82)
+  // logo oficial (public/logo-one-horizontal.png, proporção 560x82)
   const logo = await carregarLogo();
   if (logo) {
     doc.addImage(logo, "PNG", 12, 10, 68, 10);
@@ -139,7 +139,7 @@ table{width:100%;border-collapse:collapse}th{background:#0A335E;color:#fff;text-
 td{padding:4px 5px;border-bottom:1px solid #dde}tr:nth-child(even) td{background:#F3F5F8}
 th,td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style></head><body>
-<header><div class="logo"><img src="${window.location.origin}/logo-horizontal.png" alt="ConexVelo Transportes e Logística"></div>
+<header><div class="logo"><img src="${window.location.origin}/logo-one-horizontal.png" alt="ConexVelo Transportes e Logística"></div>
 <div><h1>${esc(titulo)}</h1><div class="meta">Gerado em ${new Date().toLocaleString("pt-BR")} • ${contatos.length} contatos</div></div></header>
 <table><thead><tr><th>Nome</th><th>Telefone</th><th>Empresa</th><th>UF</th><th>Região</th><th>Modal</th><th>Observação</th></tr></thead><tbody>${rows}</tbody></table>
 <script>window.onload=function(){window.print()}</script></body></html>`);
