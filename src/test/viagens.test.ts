@@ -40,3 +40,12 @@ describe("regras de viagem", () => {
     expect(somarDias("2026-01-30", 30)).toBe("2026-03-01");
   });
 });
+
+import { normalizarOperacoes } from "@/components/OperacoesAptas";
+
+describe("operações aptas", () => {
+  it("remove vazios e repetidos, mantendo a primeira grafia", () => {
+    expect(normalizarOperacoes(["Mercado Livre", " shopee ", "", "Shopee", "Amazon"])).toEqual(["Mercado Livre", "shopee", "Amazon"]);
+    expect(normalizarOperacoes(null)).toEqual([]);
+  });
+});

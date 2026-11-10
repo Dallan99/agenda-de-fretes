@@ -262,6 +262,12 @@ export const despesasQuery = {
   retry: tentarDeNovo,
 };
 
+/** " · apto Mercado Livre, Shopee" para mostrar nas listas de escolha. */
+function rotuloOperacoes(ops: string[] | null | undefined) {
+  const lista = (ops ?? []).map((o) => String(o).trim()).filter(Boolean);
+  return lista.length ? ` · apto ${lista.join(", ")}` : "";
+}
+
 export type Opcao = { id: string; nome: string; transportador_id?: string | null };
 
 export const transportadoresOpcoesQuery = {
@@ -279,10 +285,11 @@ export const transportadoresOpcoesQuery = {
 export const motoristasOpcoesQuery = {
   queryKey: ["opcoes-motoristas"],
   queryFn: async (): Promise<Opcao[]> => {
-    const { data, error } = await db.from("motoristas").select("id,nome,transportador_id,status").neq("status", "inativo").order("nome");
+    // select("*") para incluir operacoes_aptas quando a coluna existir, sem quebrar antes disso.
+    const { data, error } = await db.from("motoristas").select("*").neq("status", "inativo").order("nome");
     if (error) throw error;
-    return (data ?? []).map((m: { id: string; nome: string; transportador_id: string | null }) => ({
-      id: m.id, nome: m.nome, transportador_id: m.transportador_id,
+    return (data ?? []).map((m: { id: string; nome: string; transportador_id: string | null; operacoes_aptas?: string[] | null }) => ({
+      id: m.id, nome: m.nome + rotuloOperacoes(m.operacoes_aptas), transportador_id: m.transportador_id,
     }));
   },
   staleTime: 60_000,
@@ -291,10 +298,10 @@ export const motoristasOpcoesQuery = {
 export const veiculosOpcoesQuery = {
   queryKey: ["opcoes-veiculos"],
   queryFn: async (): Promise<Opcao[]> => {
-    const { data, error } = await db.from("veiculos").select("id,placa,modelo,tipo_veiculo,transportador_id,status").neq("status", "inativo").order("placa");
+    const { data, error } = await db.from("veiculos").select("*").neq("status", "inativo").order("placa");
     if (error) throw error;
-    return (data ?? []).map((v: { id: string; placa: string; modelo: string; tipo_veiculo: string; transportador_id: string | null }) => ({
-      id: v.id, nome: `${v.placa} · ${v.tipo_veiculo} ${v.modelo}`, transportador_id: v.transportador_id,
+    return (data ?? []).map((v: { id: string; placa: string; modelo: string; tipo_veiculo: string; transportador_id: string | null; operacoes_aptas?: string[] | null }) => ({
+      id: v.id, nome: `${v.placa} · ${v.tipo_veiculo} ${v.modelo}` + rotuloOperacoes(v.operacoes_aptas), transportador_id: v.transportador_id,
     }));
   },
   staleTime: 60_000,
