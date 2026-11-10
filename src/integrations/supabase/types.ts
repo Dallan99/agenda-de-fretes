@@ -119,6 +119,39 @@ export type Database = {
         }
         Relationships: []
       }
+      documentos: {
+        Row: {
+          criado_em: string
+          entidade_id: string
+          entidade_tipo: string
+          enviado_por: string | null
+          id: string
+          nome: string
+          storage_path: string
+          validade: string | null
+        }
+        Insert: {
+          criado_em?: string
+          entidade_id: string
+          entidade_tipo: string
+          enviado_por?: string | null
+          id?: string
+          nome: string
+          storage_path: string
+          validade?: string | null
+        }
+        Update: {
+          criado_em?: string
+          entidade_id?: string
+          entidade_tipo?: string
+          enviado_por?: string | null
+          id?: string
+          nome?: string
+          storage_path?: string
+          validade?: string | null
+        }
+        Relationships: []
+      }
       fretes: {
         Row: {
           atualizado_em: string
@@ -217,6 +250,56 @@ export type Database = {
           },
         ]
       }
+      fretes_mural: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          frete_id: string
+          id: string
+          logo_url: string | null
+          publicado_em: string
+          slug: string
+          telefone_contato: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          frete_id: string
+          id?: string
+          logo_url?: string | null
+          publicado_em?: string
+          slug?: string
+          telefone_contato?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          frete_id?: string
+          id?: string
+          logo_url?: string | null
+          publicado_em?: string
+          slug?: string
+          telefone_contato?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_mural_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: true
+            referencedRelation: "fretes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       historico_alteracoes: {
         Row: {
           acao: string
@@ -289,6 +372,62 @@ export type Database = {
         }
         Relationships: []
       }
+      motoristas: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          categoria_cnh: string
+          cnh: string
+          cpf: string
+          criado_em: string
+          criado_por: string | null
+          id: string
+          nome: string
+          status: string
+          telefone: string | null
+          transportador_id: string | null
+          validade_cnh: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          categoria_cnh: string
+          cnh: string
+          cpf: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          nome: string
+          status?: string
+          telefone?: string | null
+          transportador_id?: string | null
+          validade_cnh: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          categoria_cnh?: string
+          cnh?: string
+          cpf?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          nome?: string
+          status?: string
+          telefone?: string | null
+          transportador_id?: string | null
+          validade_cnh?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "motoristas_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -310,6 +449,71 @@ export type Database = {
         }
         Relationships: []
       }
+      transportadores: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          cidade: string | null
+          contato_id: string | null
+          criado_em: string
+          criado_por: string | null
+          documento: string
+          email: string | null
+          endereco: string | null
+          id: string
+          nome_fantasia: string | null
+          razao_social: string
+          telefone: string | null
+          tipo_pessoa: string
+          uf: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cidade?: string | null
+          contato_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          documento: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          razao_social: string
+          telefone?: string | null
+          tipo_pessoa?: string
+          uf?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cidade?: string | null
+          contato_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          documento?: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          razao_social?: string
+          telefone?: string | null
+          tipo_pessoa?: string
+          uf?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transportadores_contato_id_fkey"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "contatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -328,11 +532,87 @@ export type Database = {
         }
         Relationships: []
       }
+      veiculos: {
+        Row: {
+          ano: number | null
+          atualizado_em: string
+          atualizado_por: string | null
+          capacidade_kg: number | null
+          criado_em: string
+          criado_por: string | null
+          id: string
+          modelo: string
+          placa: string
+          renavam: string | null
+          status: string
+          tipo_veiculo: string
+          transportador_id: string | null
+        }
+        Insert: {
+          ano?: number | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          capacidade_kg?: number | null
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          modelo: string
+          placa: string
+          renavam?: string | null
+          status?: string
+          tipo_veiculo: string
+          transportador_id?: string | null
+        }
+        Update: {
+          ano?: number | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          capacidade_kg?: number | null
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          modelo?: string
+          placa?: string
+          renavam?: string | null
+          status?: string
+          tipo_veiculo?: string
+          transportador_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "veiculos_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      frete_mural_publico: {
+        Args: { _slug: string }
+        Returns: {
+          codigo: string
+          condicoes_carregamento: string
+          condicoes_pagamento: string
+          data_carregamento: string
+          destino: string
+          destino_uf: string
+          hora_carregamento: string
+          logo_url: string
+          origem: string
+          origem_uf: string
+          qtd_veiculos: number
+          telefone_contato: string
+          tipo_carga: string
+          tipo_veiculo: string
+          valor_transportador: number
+        }[]
+      }
       frete_publico: {
         Args: { _id: string }
         Returns: {
