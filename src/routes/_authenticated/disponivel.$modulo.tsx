@@ -14,7 +14,7 @@ import { brl, dataBR, fretesQuery } from "@/lib/fretes";
 
 export const Route = createFileRoute("/_authenticated/disponivel/$modulo")({ component: Modulo });
 type Modulo = "transportadores" | "motoristas" | "veiculos" | "mural-de-fretes";
-type Registro = Record<string, any>;
+type Registro = any;
 const cfg = {
  transportadores:{titulo:"Transportadores",tabela:"transportadores",campos:[["tipo_pessoa","Tipo de pessoa","select","pj"],["documento","CPF/CNPJ","text",""],["razao_social","Nome / razão social","text",""],["nome_fantasia","Nome fantasia","text",""],["telefone","Telefone","tel",""],["email","E-mail","email",""],["endereco","Endereço","text",""],["cidade","Cidade","text",""],["uf","UF","text",""]]},
  motoristas:{titulo:"Motoristas",tabela:"motoristas",campos:[["nome","Nome completo","text",""],["cpf","CPF","text",""],["cnh","Número da CNH","text",""],["categoria_cnh","Categoria CNH","text",""],["validade_cnh","Validade CNH","date",""],["telefone","Telefone","tel",""],["transportador_id","Transportador vinculado (opcional)","text",""],["status","Status","text","ativo"]]},
