@@ -239,6 +239,9 @@ export const rota = (v: Pick<Viagem, "origem" | "origem_uf" | "destino" | "desti
   `${v.origem}${v.origem_uf ? "/" + v.origem_uf : ""} → ${v.destino}${v.destino_uf ? "/" + v.destino_uf : ""}`;
 
 // ---------- Consultas ----------
+/** Não insiste quando a tabela ainda não existe; nos demais erros tenta de novo até 2 vezes. */
+export const tentarDeNovo = (falhas: number, erro: unknown) => !faltaTabela(erro) && falhas < 2;
+
 export async function listar<T>(tabela: string, ordem = "criado_em", asc = false): Promise<T[]> {
   const { data, error } = await db.from(tabela).select("*").order(ordem, { ascending: asc }).limit(5000);
   if (error) throw error;
@@ -249,12 +252,14 @@ export const viagensQuery = {
   queryKey: ["viagens"],
   queryFn: () => listar<Viagem>("viagens"),
   staleTime: 15_000,
+  retry: tentarDeNovo,
 };
 
 export const despesasQuery = {
   queryKey: ["despesas_viagem"],
   queryFn: () => listar<Despesa>("despesas_viagem", "data"),
   staleTime: 15_000,
+  retry: tentarDeNovo,
 };
 
 export type Opcao = { id: string; nome: string; transportador_id?: string | null };

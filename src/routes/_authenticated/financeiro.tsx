@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { brl, clientesQuery, dataBR, nomeCliente } from "@/lib/fretes";
 import {
   agruparResultado, calcularResultado, db, despesasQuery, exportarExcel, faltaTabela, listar, mensagemErro, nomePorId,
-  rota, STATUS_PAGAR, STATUS_RECEBER, transportadoresOpcoesQuery, vencida, viagensQuery,
+  rota, STATUS_PAGAR, STATUS_RECEBER, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQuery,
   type ContaPagar, type ContaReceber, type Viagem,
 } from "@/lib/viagens";
 
@@ -44,8 +44,8 @@ function Financeiro() {
   const lancar = ["admin", "financeiro"].includes(perfil);
   const aprovar = ["admin", "diretoria"].includes(perfil);
 
-  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true) });
-  const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true) });
+  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), retry: tentarDeNovo });
+  const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), retry: tentarDeNovo });
   const viagens = useQuery(viagensQuery);
   const despesas = useQuery(despesasQuery);
   const { data: clientes = [] } = useQuery(clientesQuery);
@@ -69,6 +69,7 @@ function Financeiro() {
     return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Acesso restrito." /><p className="text-sm text-muted-foreground">Seu perfil não tem acesso ao módulo Financeiro.</p></main>;
   if (erro && faltaTabela(erro)) return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, a pagar e resultado." /><AguardandoAtivacao /></main>;
 
+  const carregando = receber.isLoading || pagar.isLoading || viagens.isLoading;
   const contasReceber = receber.data ?? [];
   const contasPagar = pagar.data ?? [];
   const rotuloViagem = (id: string) => {
@@ -134,8 +135,6 @@ function Financeiro() {
     );
   }
 
-  const carregando = receber.isLoading || pagar.isLoading || viagens.isLoading;
-
   return (
     <main className="space-y-4 p-4 md:p-6">
       <CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, contas a pagar e resultado operacional." />
@@ -162,7 +161,9 @@ function Financeiro() {
             <Pendencias titulo="Viagens entregues sem cobrança" viagens={semCobranca} rotulo={(v) => `${v.numero} · ${nomeClienteId(v.cliente_id)} · ${brl(v.valor_cliente)}`}
               acao={(v) => <Button size="sm" variant="outline" onClick={() => setGerar({ tipo: "receber", viagem: v })}><Receipt className="h-4 w-4" /> Gerar cobrança</Button>} />
           )}
-          {contasReceber.length === 0 ? (
+          {carregando ? (
+            <div className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">Carregando…</div>
+          ) : contasReceber.length === 0 ? (
             <EstadoVazio icone={<Receipt className="h-7 w-7" />} titulo="Nenhuma conta a receber" texto="As cobranças são geradas a partir das viagens entregues." />
           ) : (
             <Tabela cabecalho={["Vencimento", "Cliente", "Viagem", "Valor", "Status", ""]}>
@@ -197,7 +198,9 @@ function Financeiro() {
           <p className="text-xs text-muted-foreground">
             Fluxo: o Financeiro lança → a Diretoria aprova → o Financeiro registra o pagamento com comprovante. Cada viagem só pode ter um pagamento ativo.
           </p>
-          {contasPagar.length === 0 ? (
+          {carregando ? (
+            <div className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">Carregando…</div>
+          ) : contasPagar.length === 0 ? (
             <EstadoVazio icone={<Wallet className="h-7 w-7" />} titulo="Nenhuma conta a pagar" texto="Os pagamentos aos transportadores são lançados a partir das viagens." />
           ) : (
             <Tabela cabecalho={["Previsto", "Transportador", "Viagem", "Valor", "Status", ""]}>
@@ -242,7 +245,9 @@ function Financeiro() {
             <Indicador rotulo="Margem" valor={`${total.margemPct}%`} destaque={total.resultado < 0 ? "negativo" : undefined} />
           </section>
           <p className="text-xs text-muted-foreground">Resultado = receita do frete − pagamento ao transportador − despesas adicionais. Considera viagens não canceladas, pela data de entrega (ou programação).</p>
-          {viagensResultado.length === 0 ? (
+          {carregando ? (
+            <div className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">Carregando…</div>
+          ) : viagensResultado.length === 0 ? (
             <EstadoVazio icone={<Wallet className="h-7 w-7" />} titulo="Sem viagens no período" texto="Escolha outro período ou cadastre viagens para ver o resultado." />
           ) : (
             <div className="grid gap-4 xl:grid-cols-3">

@@ -17,7 +17,7 @@ import { brl, clientesQuery, dataBR, fretesQuery, nomeCliente } from "@/lib/fret
 import {
   atrasada, calcularResultado, CATEGORIAS_DESPESA, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
   motoristasOpcoesQuery, nomePorId, PROXIMOS_STATUS, rota, STATUS_PAGAR, STATUS_RECEBER, STATUS_VIAGEM,
-  STATUS_VIAGEM_CLASSE, transportadoresOpcoesQuery, veiculosOpcoesQuery,
+  STATUS_VIAGEM_CLASSE, tentarDeNovo, transportadoresOpcoesQuery, veiculosOpcoesQuery,
   type ContaPagar, type ContaReceber, type Despesa, type StatusViagem, type Viagem, type ViagemEvento,
 } from "@/lib/viagens";
 
@@ -44,6 +44,7 @@ function DetalheViagem() {
       if (error) throw error;
       return data as Viagem | null;
     },
+    retry: tentarDeNovo,
   });
   const eventos = useQuery({
     queryKey: ["viagem", id, "eventos"],
