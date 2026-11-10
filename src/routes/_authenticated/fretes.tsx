@@ -1,11 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Search, Truck } from "lucide-react";
+import { MapPinned, Plus, Search, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { FreteDialog } from "@/components/FreteDialog";
+import { ViagemDialog } from "@/components/ViagemDialog";
+import { useAuth } from "@/lib/auth";
 import { fretesQuery, clientesQuery, brl, dataBR, horaBR, STATUS_FRETE, nomeCliente, type Frete, type StatusFrete } from "@/lib/fretes";
 import { semAcento } from "@/lib/telefone";
 
@@ -31,6 +33,10 @@ function Fretes() {
   const [busca, setBusca] = useState("");
   const [status, setStatus] = useState<"todos" | StatusFrete>("todos");
   const [editando, setEditando] = useState<Partial<Frete> | null>(null);
+  const [viagemDoFrete, setViagemDoFrete] = useState<string | null>(null);
+  const { perfil } = useAuth();
+  const navigate = useNavigate();
+  const criaViagem = ["admin", "operacional"].includes(perfil);
   const clientesPorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
 
   const lista = useMemo(() => {
@@ -101,7 +107,7 @@ function Fretes() {
                     <td className="px-3 py-3">{f.data_carregamento ? dataBR(f.data_carregamento) : "—"}{f.hora_carregamento ? ` · ${horaBR(f.hora_carregamento)}` : ""}</td>
                     <td className="px-3 py-3"><Badge className={statusClass[f.status as StatusFrete] ?? ""}>{STATUS_FRETE[f.status as StatusFrete] ?? f.status}</Badge></td>
                     <td className="px-3 py-3 text-right tabular-nums">{brl(f.valor_transportador)}</td>
-                    <td className="px-3 py-3 text-right"><Button size="sm" variant="outline" onClick={() => setEditando(f)}>Editar</Button></td>
+                    <td className="px-3 py-3 text-right"><div className="flex justify-end gap-1">{criaViagem && !["concluido", "cancelado"].includes(f.status) && <Button size="sm" variant="ghost" title="Criar viagem para este frete" onClick={() => setViagemDoFrete(f.id)}><MapPinned className="h-4 w-4" /> Viagem</Button>}<Button size="sm" variant="outline" onClick={() => setEditando(f)}>Editar</Button></div></td>
                   </tr>
                 ))}
               </tbody>
@@ -110,6 +116,15 @@ function Fretes() {
         </section>
       )}
       {editando && <FreteDialog frete={editando} onFechar={() => setEditando(null)} />}
+      {viagemDoFrete && (
+        <ViagemDialog
+          freteId={viagemDoFrete}
+          onFechar={(id) => {
+            setViagemDoFrete(null);
+            if (id) navigate({ to: "/viagens/$id", params: { id } });
+          }}
+        />
+      )}
     </main>
   );
 }
