@@ -367,7 +367,7 @@ function Relatorios() {
   return (
     <main className="space-y-5 p-4 md:p-6">
       <CabecalhoPagina titulo="Relatórios" subtitulo="Relatórios gerenciais com dados reais, em Excel ou PDF.">
-        <select aria-label="Período" className={`${selectClasse} w-48`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
+        <select aria-label="Período" className={`${selectClasse} sm:w-48`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
           {Object.entries(PERIODOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </CabecalhoPagina>

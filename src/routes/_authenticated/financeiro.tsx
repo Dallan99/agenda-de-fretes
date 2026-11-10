@@ -228,7 +228,7 @@ function Financeiro() {
         {/* ---------------- RESULTADO ---------------- */}
         <TabsContent value="resultado" className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <select aria-label="Período" className={`${selectClasse} w-56`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
+            <select aria-label="Período" className={`${selectClasse} sm:w-56`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
               <option value="mes">Este mês</option>
               <option value="mes_anterior">Mês anterior</option>
               <option value="90">Últimos 90 dias</option>

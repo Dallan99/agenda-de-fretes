@@ -278,11 +278,11 @@ function VisaoGeral() {
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl">FRETES EM NÚMEROS</h2>
           <div className="flex-1" />
-          <select aria-label="Filtrar por cliente" className={`${selectClasse} w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
+          <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
             <option value="">Todos os clientes</option>
             {clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
           </select>
-          <select aria-label="Período do gráfico" className={`${selectClasse} w-44`} value={meses} onChange={(e) => setMeses(Number(e.target.value) as Meses)}>
+          <select aria-label="Período do gráfico" className={`${selectClasse} sm:w-44`} value={meses} onChange={(e) => setMeses(Number(e.target.value) as Meses)}>
             <option value={3}>Últimos 3 meses</option>
             <option value={6}>Últimos 6 meses</option>
             <option value={12}>Últimos 12 meses</option>
@@ -290,7 +290,7 @@ function VisaoGeral() {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-3">
-          <section className="rounded-xl border bg-card p-5 xl:col-span-2">
+          <section className="rounded-xl border bg-card p-5 xl:col-span-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base">FATURAMENTO PREVISTO POR MÊS</h3>
               <p className="text-sm text-muted-foreground">
