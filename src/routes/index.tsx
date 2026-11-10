@@ -28,7 +28,7 @@ function VisaoGeral(){
   const erro=[disponivel,negociacao,contratado,clientes,contatos,roles,profiles].find(x=>x.error)?.error;if(erro)throw erro;
   const ativos=new Set((profiles.data??[]).map(x=>x.id));
   const porPerfil:Record<string,number>={admin:0,diretoria:0,comercial:0,operacional:0,financeiro:0};
-  for(const r of roles.data??[]){if(!ativos.has((r as {user_id:string}).user_id))continue;const role=(r as {role:string}).role==="operador"?"operacional":(r as {role:string}).role;if(role in porPerfil)porPerfil[role]++;}
+  for(const r of roles.data??[]){if(!ativos.has((r as {user_id:string}).user_id))continue;const role=(r as {role:string}).role==="operador"?"operacional":(r as {role:string}).role;if(role in porPerfil)porPerfil[role]=(porPerfil[role]??0)+1;}
   return {disponivel:disponivel.count??0,negociacao:negociacao.count??0,contratado:contratado.count??0,clientes:clientes.count??0,contatos:contatos.count??0,porPerfil};
  },staleTime:30000});
  const cards=[{label:"Fretes disponíveis",value:resumo.data?.disponivel,icon:ClipboardList,to:"/fretes"},{label:"Em negociação",value:resumo.data?.negociacao,icon:TrendingUp,to:"/fretes"},{label:"Fretes contratados",value:resumo.data?.contratado,icon:ClipboardList,to:"/fretes"},{label:"Clientes ativos",value:resumo.data?.clientes,icon:Building2,to:"/clientes"},{label:"Contatos cadastrados",value:resumo.data?.contatos,icon:Contact,to:"/busca"}];

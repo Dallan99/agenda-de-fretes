@@ -109,7 +109,7 @@ export function formatarTelefone(tel: string | null | undefined): string {
 
 export function ufDoTelefone(tel: string | null): string | null {
   if (!ehBrasileiro(tel)) return null;
-  return ufPorDDD(tel.slice(2, 4));
+  return ufPorDDD((tel ?? "").slice(2, 4));
 }
 
 export function semAcento(s: string | null | undefined): string {
