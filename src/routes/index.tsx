@@ -34,7 +34,7 @@ type Meses = 3 | 6 | 12;
 const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 function VisaoGeral() {
-  const { nome, perfil, isAdmin } = useAuth();
+  const { nome, perfil, isAdmin, loading: carregandoPerfil } = useAuth();
   const agora = new Date().getHours();
   const saudacao = agora < 12 ? "Bom dia" : agora < 18 ? "Boa tarde" : "Boa noite";
   const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
@@ -216,7 +216,7 @@ function VisaoGeral() {
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <h1 className="text-3xl">VISÃO GERAL</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{saudacao}, {nome || "equipe"}. Perfil: {nomePerfil(perfil)}.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{carregandoPerfil ? "\u00a0" : `${saudacao}, ${nome || "equipe"}. Perfil: ${nomePerfil(perfil)}.`}</p>
         </div>
         <div className="flex-1" />
         <Button variant="secondary" onClick={copiarResumo} disabled={fretes.isLoading}><Copy className="h-4 w-4" /> Copiar resumo do dia</Button>
