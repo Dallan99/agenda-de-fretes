@@ -13,6 +13,7 @@ import {
   brl, calcularMargem, clientesQuery, nomeCliente, STATUS_FRETE, TIPOS_VEICULO, type Frete,
 } from "@/lib/fretes";
 import { UFS } from "@/lib/telefone";
+import { lerPreferencias } from "@/lib/preferencias";
 
 type Rota = { origem: string; origem_uf: string; destino: string; destino_uf: string; valor_transportador: string; valor_cliente: string };
 const rotaVazia = (): Rota => ({ origem: "", origem_uf: "", destino: "", destino_uf: "", valor_transportador: "", valor_cliente: "" });
@@ -22,7 +23,9 @@ export function FreteDialog({ frete, onFechar }: { frete: Partial<Frete>; onFech
   const qc = useQueryClient();
   const { data: clientes = [] } = useQuery(clientesQuery);
   const novo = !frete.id;
-  const [f, setF] = useState<Partial<Frete>>(frete);
+  const [f, setF] = useState<Partial<Frete>>(() =>
+    frete.id || frete.condicoes_pagamento ? frete : { ...frete, condicoes_pagamento: lerPreferencias().condicoesPagamentoPadrao || null },
+  );
   const [rotas, setRotas] = useState<Rota[]>([
     {
       origem: frete.origem ?? "", origem_uf: frete.origem_uf ?? "", destino: frete.destino ?? "",

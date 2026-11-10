@@ -80,8 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Agenda de Fretes – ConexVelo" },
-      { name: "description", content: "Agenda de transportadores e motoristas da ConexVelo Transportes e Logística." },
+      { title: "ConexVelo ONE | Gestão de Transportes e Logística" },
+      { name: "description", content: "ConexVelo ONE: fretes, transportadores, viagens, financeiro e indicadores da ConexVelo Transportes e Logística." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

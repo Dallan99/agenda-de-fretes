@@ -10,7 +10,7 @@ import { selectClasse } from "@/components/fase4";
 import { brl, calcularMargem, clientesQuery, dataBR, fretesQuery, nomeCliente } from "@/lib/fretes";
 import {
   db, deInputDataHora, mensagemErro, motoristasOpcoesQuery, paraInputDataHora,
-  transportadoresOpcoesQuery, veiculosOpcoesQuery, type Viagem,
+  transportadoresOpcoesQuery, veiculosOpcoesQuery, type Opcao, type Viagem,
 } from "@/lib/viagens";
 
 type Props = { viagem?: Viagem; freteId?: string; onFechar: (idCriado?: string) => void };
@@ -64,7 +64,7 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
   }
 
   // Motoristas e veículos do transportador escolhido aparecem primeiro; os sem vínculo também são aceitos.
-  const filtrar = <T extends { transportador_id?: string | null }>(lista: T[] | undefined) =>
+  const filtrar = (lista: Opcao[] | undefined) =>
     (lista ?? []).filter((o) => !form.transportador_id || !o.transportador_id || o.transportador_id === form.transportador_id);
 
   const margem = calcularMargem(Number(form.valor_cliente) || 0, Number(form.valor_transportador) || 0);
