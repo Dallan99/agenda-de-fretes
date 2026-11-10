@@ -34,7 +34,7 @@ export function FreteDialog({ frete, onFechar }: { frete: Partial<Frete>; onFech
   const set = (k: keyof Frete, v: unknown) => setF((p) => ({ ...p, [k]: v }));
   const setRota = (i: number, k: keyof Rota, v: string) => setRotas((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
 
-  async function salvar(): Promise<unknown> {
+  async function salvar(): Promise<any> {
     if (!f.tipo_veiculo) return toast.error("Escolha o tipo de veículo.");
     for (const [i, r] of rotas.entries()) {
       if (!r.origem.trim() || !r.destino.trim()) return toast.error(`Rota ${i + 1}: informe origem e destino.`);

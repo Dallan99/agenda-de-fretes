@@ -116,7 +116,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     const usuarios = data.users
       .map((u): Usuario => ({
         id: u.id,
-        nome: nomeDe.get(u.id) || (u.user_metadata?.nome as string | undefined) || u.email?.split("@")[0] || "—",
+        nome: nomeDe.get(u.id) || (u.user_metadata?.["nome"] as string | undefined) || u.email?.split("@")[0] || "—",
         email: u.email ?? "",
         papel: papelDe.get(u.id) ?? "operacional",
         nivel: u.id === master ? "master" : (papelDe.get(u.id) ?? "operacional"),

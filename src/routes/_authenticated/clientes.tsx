@@ -95,7 +95,7 @@ function ClienteDialog({ cliente, onFechar }: { cliente: Partial<Cliente>; onFec
   const [salvando, setSalvando] = useState(false);
   const set = (k: keyof Cliente, v: string | number | null) => setF((p) => ({ ...p, [k]: v }));
 
-  async function salvar(): Promise<unknown> {
+  async function salvar(): Promise<any> {
     if (!f.razao_social?.trim()) return toast.error("Informe a razão social.");
     const cnpj = f.cnpj?.replace(/\D/g, "") || null;
     if (cnpj && cnpj.length !== 14 && cnpj.length !== 11) return toast.error("CNPJ/CPF inválido.");
