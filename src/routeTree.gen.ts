@@ -11,15 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as MuralPublicoRouteImport } from './routes/mural.$slug'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBuscaRouteImport } from './routes/_authenticated/busca'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
+import { Route as AuthenticatedFretesRouteImport } from './routes/_authenticated/fretes'
 import { Route as AuthenticatedImportarRouteImport } from './routes/_authenticated/importar'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
-import { Route as AuthenticatedFretesRouteImport } from './routes/_authenticated/fretes'
+import { Route as MuralSlugRouteImport } from './routes/mural.$slug'
 import { Route as AuthenticatedDisponivelModuloRouteImport } from './routes/_authenticated/disponivel.$modulo'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,11 +29,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MuralPublicoRoute = MuralPublicoRouteImport.update({
-  id: '/mural/$slug',
-  path: '/mural/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -56,6 +51,11 @@ const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFretesRoute = AuthenticatedFretesRouteImport.update({
+  id: '/fretes',
+  path: '/fretes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedImportarRoute = AuthenticatedImportarRouteImport.update({
   id: '/importar',
   path: '/importar',
@@ -71,103 +71,108 @@ const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedFretesRoute = AuthenticatedFretesRouteImport.update({
-  id: '/fretes',
-  path: '/fretes',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const MuralSlugRoute = MuralSlugRouteImport.update({
+  id: '/mural/$slug',
+  path: '/mural/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDisponivelModuloRoute = AuthenticatedDisponivelModuloRouteImport.update({
-  id: '/disponivel/$modulo',
-  path: '/disponivel/$modulo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedDisponivelModuloRoute =
+  AuthenticatedDisponivelModuloRouteImport.update({
+    id: '/disponivel/$modulo',
+    path: '/disponivel/$modulo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/mural/$slug': typeof MuralPublicoRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/fretes': typeof AuthenticatedFretesRoute
   '/importar': typeof AuthenticatedImportarRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
-  '/fretes': typeof AuthenticatedFretesRoute
+  '/mural/$slug': typeof MuralSlugRoute
+  '/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/mural/$slug': typeof MuralPublicoRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/fretes': typeof AuthenticatedFretesRoute
   '/importar': typeof AuthenticatedImportarRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
-  '/fretes': typeof AuthenticatedFretesRoute
+  '/mural/$slug': typeof MuralSlugRoute
+  '/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/mural/$slug': typeof MuralPublicoRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/busca': typeof AuthenticatedBuscaRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
+  '/_authenticated/fretes': typeof AuthenticatedFretesRoute
   '/_authenticated/importar': typeof AuthenticatedImportarRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
-  '/_authenticated/fretes': typeof AuthenticatedFretesRoute
+  '/mural/$slug': typeof MuralSlugRoute
   '/_authenticated/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/mural/$slug'
     | '/auth'
     | '/reset-password'
     | '/busca'
     | '/clientes'
+    | '/fretes'
     | '/importar'
     | '/painel'
     | '/usuarios'
-    | '/fretes'
+    | '/mural/$slug'
+    | '/disponivel/$modulo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/mural/$slug'
     | '/auth'
     | '/reset-password'
     | '/busca'
     | '/clientes'
+    | '/fretes'
     | '/importar'
     | '/painel'
     | '/usuarios'
-    | '/fretes'
+    | '/mural/$slug'
+    | '/disponivel/$modulo'
   id:
     | '__root__'
     | '/'
-    | '/mural/$slug'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
     | '/_authenticated/busca'
     | '/_authenticated/clientes'
+    | '/_authenticated/fretes'
     | '/_authenticated/importar'
     | '/_authenticated/painel'
     | '/_authenticated/usuarios'
-    | '/_authenticated/fretes'
+    | '/mural/$slug'
     | '/_authenticated/disponivel/$modulo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  MuralPublicoRoute: typeof MuralPublicoRoute
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  MuralSlugRoute: typeof MuralSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -184,13 +189,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mural/$slug': {
-      id: '/mural/$slug'
-      path: '/mural/$slug'
-      fullPath: '/mural/$slug'
-      preLoaderRoute: typeof MuralPublicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -221,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fretes': {
+      id: '/_authenticated/fretes'
+      path: '/fretes'
+      fullPath: '/fretes'
+      preLoaderRoute: typeof AuthenticatedFretesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/importar': {
       id: '/_authenticated/importar'
       path: '/importar'
@@ -242,12 +247,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/fretes': {
-      id: '/_authenticated/fretes'
-      path: '/fretes'
-      fullPath: '/fretes'
-      preLoaderRoute: typeof AuthenticatedFretesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/mural/$slug': {
+      id: '/mural/$slug'
+      path: '/mural/$slug'
+      fullPath: '/mural/$slug'
+      preLoaderRoute: typeof MuralSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/disponivel/$modulo': {
       id: '/_authenticated/disponivel/$modulo'
@@ -262,20 +267,20 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBuscaRoute: typeof AuthenticatedBuscaRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
+  AuthenticatedFretesRoute: typeof AuthenticatedFretesRoute
   AuthenticatedImportarRoute: typeof AuthenticatedImportarRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
-  AuthenticatedFretesRoute: typeof AuthenticatedFretesRoute
   AuthenticatedDisponivelModuloRoute: typeof AuthenticatedDisponivelModuloRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBuscaRoute: AuthenticatedBuscaRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
+  AuthenticatedFretesRoute: AuthenticatedFretesRoute,
   AuthenticatedImportarRoute: AuthenticatedImportarRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
-  AuthenticatedFretesRoute: AuthenticatedFretesRoute,
   AuthenticatedDisponivelModuloRoute: AuthenticatedDisponivelModuloRoute,
 }
 
@@ -285,9 +290,9 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  MuralPublicoRoute: MuralPublicoRoute,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  MuralSlugRoute: MuralSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
