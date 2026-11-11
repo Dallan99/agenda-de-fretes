@@ -49,3 +49,12 @@ describe("operações aptas", () => {
     expect(normalizarOperacoes(null)).toEqual([]);
   });
 });
+
+import { personalizar } from "@/components/EnvioEmLote";
+
+describe("mensagem em lote", () => {
+  it("troca {nome} pelo primeiro nome", () => {
+    expect(personalizar("Olá {nome}, temos frete!", "ANTONIO POLETE")).toBe("Olá Antonio, temos frete!");
+    expect(personalizar("Sem nome", "Ali")).toBe("Sem nome");
+  });
+});

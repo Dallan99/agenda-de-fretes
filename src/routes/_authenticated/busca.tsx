@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Copy, FileSpreadsheet, FileText, Pencil, Plus, Printer, Search, X } from "lucide-react";
+import { Copy, FileSpreadsheet, FileText, Pencil, Plus, Printer, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ContatoDialog } from "@/components/ContatoDialog";
 import { MensagemBox, useMensagem } from "@/components/MensagemBox";
+import { EnvioEmLoteDialog } from "@/components/EnvioEmLote";
 import { contatosQuery, descricaoFiltro, isCelular, type Contato } from "@/lib/contatos";
 import { baixarExcel, baixarPDF, copiarNumeros, imprimir } from "@/lib/exportar";
 import { formatarTelefone, linkWhatsApp, MODAIS, semAcento } from "@/lib/telefone";
@@ -46,6 +47,7 @@ function Busca() {
   const [semModal, setSemModal] = useState(false);
   const [limite, setLimite] = useState(POR_PAGINA);
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
+  const [envioLote, setEnvioLote] = useState(false);
   const [editando, setEditando] = useState<Contato | null>(null);
   const [dialogAberto, setDialogAberto] = useState(false);
 
@@ -231,6 +233,18 @@ function Busca() {
               </button>
             </Badge>
           )}
+          <Button
+            size="sm"
+            className="bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
+            onClick={() => {
+              if (!selecionados.size) return toast.error("Marque os contatos que vão receber a mensagem.");
+              if (!mensagem.trim()) return toast.error("Escreva a mensagem na caixa acima antes de enviar.");
+              setEnvioLote(true);
+            }}
+            title="Abre o WhatsApp de cada contato selecionado com a mesma mensagem"
+          >
+            <Send className="h-4 w-4" /> Enviar para selecionados{selecionados.size ? ` (${selecionados.size})` : ""}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => baixarExcel(alvoAcoes, titulo, mensagem)} disabled={!alvoAcoes.length}>
             <FileSpreadsheet className="h-4 w-4" /> Excel
           </Button>
@@ -373,6 +387,13 @@ function Busca() {
       )}
 
       <ContatoDialog aberto={dialogAberto} onFechar={() => setDialogAberto(false)} contato={editando} todos={todos} />
+          {envioLote && (
+        <EnvioEmLoteDialog
+          contatos={todos.filter((c) => selecionados.has(c.id))}
+          mensagem={mensagem}
+          onFechar={() => setEnvioLote(false)}
+        />
+      )}
     </main>
   );
 }
