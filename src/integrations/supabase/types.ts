@@ -994,6 +994,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: never; Returns: boolean }
       tem_papel: { Args: { _papeis: string[] }; Returns: boolean }
     }
     Enums: {
