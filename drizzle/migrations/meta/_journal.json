@@ -29,6 +29,13 @@
       "when": 1794485409650,
       "tag": "0003_restrict_open_policies_to_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794486475214,
+      "tag": "0004_restrict_fretes_mural_select",
+      "breakpoints": true
     }
   ]
 }
