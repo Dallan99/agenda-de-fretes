@@ -139,7 +139,7 @@ function Financeiro() {
     <main className="space-y-4 p-4 md:p-6">
       <CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, contas a pagar e resultado operacional." />
 
-      {erro && <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os dados. {mensagemErro(erro)}</div>}
+      {!!erro && <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os dados. {mensagemErro(erro)}</div>}
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="A receber em aberto" valor={carregando ? "—" : brl(totalAReceber)} />
