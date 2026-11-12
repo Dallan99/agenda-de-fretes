@@ -71,6 +71,147 @@ export type Database = {
         }
         Relationships: []
       }
+      contas_pagar: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          atualizado_em: string
+          atualizado_por: string | null
+          comprovante_path: string | null
+          criado_em: string
+          criado_por: string | null
+          data_prevista: string
+          forma_pagamento: string | null
+          id: string
+          observacoes: string | null
+          pagamento_registrado_por: string | null
+          pago_em: string | null
+          status: string
+          transportador_id: string | null
+          valor: number
+          viagem_id: string
+        }
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          comprovante_path?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_prevista: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          pagamento_registrado_por?: string | null
+          pago_em?: string | null
+          status?: string
+          transportador_id?: string | null
+          valor: number
+          viagem_id: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          comprovante_path?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_prevista?: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          pagamento_registrado_por?: string | null
+          pago_em?: string | null
+          status?: string
+          transportador_id?: string | null
+          valor?: number
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_pagar_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contas_receber: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cliente_id: string | null
+          criado_em: string
+          criado_por: string | null
+          faturado_em: string | null
+          forma_recebimento: string | null
+          id: string
+          observacoes: string | null
+          recebido_em: string | null
+          status: string
+          valor: number
+          vencimento: string
+          viagem_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          faturado_em?: string | null
+          forma_recebimento?: string | null
+          id?: string
+          observacoes?: string | null
+          recebido_em?: string | null
+          status?: string
+          valor: number
+          vencimento: string
+          viagem_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          faturado_em?: string | null
+          forma_recebimento?: string | null
+          id?: string
+          observacoes?: string | null
+          recebido_em?: string | null
+          status?: string
+          valor?: number
+          vencimento?: string
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_receber_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contatos: {
         Row: {
           ativo: boolean
@@ -118,6 +259,47 @@ export type Database = {
           uf?: string | null
         }
         Relationships: []
+      }
+      despesas_viagem: {
+        Row: {
+          categoria: string
+          criado_em: string
+          criado_por: string | null
+          data: string
+          descricao: string
+          id: string
+          valor: number
+          viagem_id: string
+        }
+        Insert: {
+          categoria?: string
+          criado_em?: string
+          criado_por?: string | null
+          data?: string
+          descricao: string
+          id?: string
+          valor: number
+          viagem_id: string
+        }
+        Update: {
+          categoria?: string
+          criado_em?: string
+          criado_por?: string | null
+          data?: string
+          descricao?: string
+          id?: string
+          valor?: number
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "despesas_viagem_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       documentos: {
         Row: {
@@ -383,6 +565,7 @@ export type Database = {
           criado_por: string | null
           id: string
           nome: string
+          operacoes_aptas: string[]
           status: string
           telefone: string | null
           transportador_id: string | null
@@ -398,6 +581,7 @@ export type Database = {
           criado_por?: string | null
           id?: string
           nome: string
+          operacoes_aptas?: string[]
           status?: string
           telefone?: string | null
           transportador_id?: string | null
@@ -413,6 +597,7 @@ export type Database = {
           criado_por?: string | null
           id?: string
           nome?: string
+          operacoes_aptas?: string[]
           status?: string
           telefone?: string | null
           transportador_id?: string | null
@@ -542,6 +727,7 @@ export type Database = {
           criado_por: string | null
           id: string
           modelo: string
+          operacoes_aptas: string[]
           placa: string
           renavam: string | null
           status: string
@@ -557,6 +743,7 @@ export type Database = {
           criado_por?: string | null
           id?: string
           modelo: string
+          operacoes_aptas?: string[]
           placa: string
           renavam?: string | null
           status?: string
@@ -572,6 +759,7 @@ export type Database = {
           criado_por?: string | null
           id?: string
           modelo?: string
+          operacoes_aptas?: string[]
           placa?: string
           renavam?: string | null
           status?: string
@@ -584,6 +772,173 @@ export type Database = {
             columns: ["transportador_id"]
             isOneToOne: false
             referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagem_eventos: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          descricao: string | null
+          gravidade: string | null
+          id: string
+          ocorrido_em: string
+          resolvida: boolean
+          status: string | null
+          tipo: string
+          titulo: string
+          viagem_id: string
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          gravidade?: string | null
+          id?: string
+          ocorrido_em?: string
+          resolvida?: boolean
+          status?: string | null
+          tipo: string
+          titulo: string
+          viagem_id: string
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          gravidade?: string | null
+          id?: string
+          ocorrido_em?: string
+          resolvida?: boolean
+          status?: string | null
+          tipo?: string
+          titulo?: string
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagem_eventos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagens: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          carregamento_em: string | null
+          cliente_id: string | null
+          criado_em: string
+          criado_por: string | null
+          destino: string
+          destino_uf: string | null
+          entrega_em: string | null
+          frete_id: string
+          id: string
+          motorista_id: string | null
+          numero: string
+          observacoes: string | null
+          origem: string
+          origem_uf: string | null
+          previsao_chegada: string | null
+          programado_para: string | null
+          saida_em: string | null
+          status: string
+          transportador_id: string | null
+          valor_cliente: number
+          valor_transportador: number
+          veiculo_id: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          destino: string
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id: string
+          id?: string
+          motorista_id?: string | null
+          numero?: string
+          observacoes?: string | null
+          origem: string
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string
+          transportador_id?: string | null
+          valor_cliente?: number
+          valor_transportador?: number
+          veiculo_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          destino?: string
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id?: string
+          id?: string
+          motorista_id?: string | null
+          numero?: string
+          observacoes?: string | null
+          origem?: string
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string
+          transportador_id?: string | null
+          valor_cliente?: number
+          valor_transportador?: number
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
             referencedColumns: ["id"]
           },
         ]
@@ -639,6 +994,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: never; Returns: boolean }
+      tem_papel: { Args: { _papeis: string[] }; Returns: boolean }
     }
     Enums: {
       app_role:

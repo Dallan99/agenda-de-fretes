@@ -15,12 +15,18 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBuscaRouteImport } from './routes/_authenticated/busca'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedDocumentosRouteImport } from './routes/_authenticated/documentos'
+import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedFretesRouteImport } from './routes/_authenticated/fretes'
 import { Route as AuthenticatedImportarRouteImport } from './routes/_authenticated/importar'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as MuralSlugRouteImport } from './routes/mural.$slug'
 import { Route as AuthenticatedDisponivelModuloRouteImport } from './routes/_authenticated/disponivel.$modulo'
+import { Route as AuthenticatedViagensIndexRouteImport } from './routes/_authenticated/viagens.index'
+import { Route as AuthenticatedViagensIdRouteImport } from './routes/_authenticated/viagens.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,6 +57,22 @@ const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDocumentosRoute = AuthenticatedDocumentosRouteImport.update({
+  id: '/documentos',
+  path: '/documentos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedFretesRoute = AuthenticatedFretesRouteImport.update({
   id: '/fretes',
   path: '/fretes',
@@ -64,6 +86,11 @@ const AuthenticatedImportarRoute = AuthenticatedImportarRouteImport.update({
 const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   id: '/painel',
   path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
@@ -82,6 +109,17 @@ const AuthenticatedDisponivelModuloRoute =
     path: '/disponivel/$modulo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedViagensIndexRoute =
+  AuthenticatedViagensIndexRouteImport.update({
+    id: '/viagens/',
+    path: '/viagens/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedViagensIdRoute = AuthenticatedViagensIdRouteImport.update({
+  id: '/viagens/$id',
+  path: '/viagens/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,12 +127,18 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/documentos': typeof AuthenticatedDocumentosRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/fretes': typeof AuthenticatedFretesRoute
   '/importar': typeof AuthenticatedImportarRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/mural/$slug': typeof MuralSlugRoute
   '/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
+  '/viagens/$id': typeof AuthenticatedViagensIdRoute
+  '/viagens/': typeof AuthenticatedViagensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,12 +146,18 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/busca': typeof AuthenticatedBuscaRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/documentos': typeof AuthenticatedDocumentosRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/fretes': typeof AuthenticatedFretesRoute
   '/importar': typeof AuthenticatedImportarRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/mural/$slug': typeof MuralSlugRoute
   '/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
+  '/viagens/$id': typeof AuthenticatedViagensIdRoute
+  '/viagens': typeof AuthenticatedViagensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,12 +167,18 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/busca': typeof AuthenticatedBuscaRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/documentos': typeof AuthenticatedDocumentosRoute
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/fretes': typeof AuthenticatedFretesRoute
   '/_authenticated/importar': typeof AuthenticatedImportarRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/mural/$slug': typeof MuralSlugRoute
   '/_authenticated/disponivel/$modulo': typeof AuthenticatedDisponivelModuloRoute
+  '/_authenticated/viagens/$id': typeof AuthenticatedViagensIdRoute
+  '/_authenticated/viagens/': typeof AuthenticatedViagensIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,12 +188,18 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/busca'
     | '/clientes'
+    | '/configuracoes'
+    | '/documentos'
+    | '/financeiro'
     | '/fretes'
     | '/importar'
     | '/painel'
+    | '/relatorios'
     | '/usuarios'
     | '/mural/$slug'
     | '/disponivel/$modulo'
+    | '/viagens/$id'
+    | '/viagens/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,12 +207,18 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/busca'
     | '/clientes'
+    | '/configuracoes'
+    | '/documentos'
+    | '/financeiro'
     | '/fretes'
     | '/importar'
     | '/painel'
+    | '/relatorios'
     | '/usuarios'
     | '/mural/$slug'
     | '/disponivel/$modulo'
+    | '/viagens/$id'
+    | '/viagens'
   id:
     | '__root__'
     | '/'
@@ -159,12 +227,18 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/busca'
     | '/_authenticated/clientes'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/documentos'
+    | '/_authenticated/financeiro'
     | '/_authenticated/fretes'
     | '/_authenticated/importar'
     | '/_authenticated/painel'
+    | '/_authenticated/relatorios'
     | '/_authenticated/usuarios'
     | '/mural/$slug'
     | '/_authenticated/disponivel/$modulo'
+    | '/_authenticated/viagens/$id'
+    | '/_authenticated/viagens/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -219,6 +293,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/documentos': {
+      id: '/_authenticated/documentos'
+      path: '/documentos'
+      fullPath: '/documentos'
+      preLoaderRoute: typeof AuthenticatedDocumentosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro': {
+      id: '/_authenticated/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AuthenticatedFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/fretes': {
       id: '/_authenticated/fretes'
       path: '/fretes'
@@ -238,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/usuarios': {
@@ -261,27 +363,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDisponivelModuloRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/viagens/': {
+      id: '/_authenticated/viagens/'
+      path: '/viagens'
+      fullPath: '/viagens/'
+      preLoaderRoute: typeof AuthenticatedViagensIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/viagens/$id': {
+      id: '/_authenticated/viagens/$id'
+      path: '/viagens/$id'
+      fullPath: '/viagens/$id'
+      preLoaderRoute: typeof AuthenticatedViagensIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBuscaRoute: typeof AuthenticatedBuscaRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedDocumentosRoute: typeof AuthenticatedDocumentosRoute
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedFretesRoute: typeof AuthenticatedFretesRoute
   AuthenticatedImportarRoute: typeof AuthenticatedImportarRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
   AuthenticatedDisponivelModuloRoute: typeof AuthenticatedDisponivelModuloRoute
+  AuthenticatedViagensIdRoute: typeof AuthenticatedViagensIdRoute
+  AuthenticatedViagensIndexRoute: typeof AuthenticatedViagensIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBuscaRoute: AuthenticatedBuscaRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedDocumentosRoute: AuthenticatedDocumentosRoute,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedFretesRoute: AuthenticatedFretesRoute,
   AuthenticatedImportarRoute: AuthenticatedImportarRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
   AuthenticatedDisponivelModuloRoute: AuthenticatedDisponivelModuloRoute,
+  AuthenticatedViagensIdRoute: AuthenticatedViagensIdRoute,
+  AuthenticatedViagensIndexRoute: AuthenticatedViagensIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
