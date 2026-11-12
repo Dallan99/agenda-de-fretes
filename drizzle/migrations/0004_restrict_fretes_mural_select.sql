@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "fretes_mural leitura autenticada" ON public.fretes_mural;
+CREATE POLICY "fretes_mural leitura equipe" ON public.fretes_mural FOR SELECT TO authenticated USING (public.is_staff());
