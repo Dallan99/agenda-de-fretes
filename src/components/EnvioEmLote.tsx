@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, ExternalLink, Send, SkipForward } from "lucide-react";
+import { CheckCircle2, ExternalLink, ImageIcon, Send, Share2, SkipForward } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { linkWhatsApp } from "@/lib/telefone";
 import { isCelular } from "@/lib/contatos";
+import { compartilharImagem, copiarImagem, podeCompartilharArquivo } from "@/lib/imagemWhats";
 import { cn } from "@/lib/utils";
 
 type ContatoEnvio = { id: string; nome: string; telefone: string | null };
@@ -22,7 +23,9 @@ export function personalizar(mensagem: string, nome: string) {
  * em sequência com a mensagem pronta; a pessoa só confere e aperta "enviar".
  * (Envio 100% automático exige a API oficial do WhatsApp Business.)
  */
-export function EnvioEmLoteDialog({ contatos, mensagem, onFechar }: { contatos: ContatoEnvio[]; mensagem: string; onFechar: () => void }) {
+export function EnvioEmLoteDialog({ contatos, mensagem, imagem = null, onFechar }: { contatos: ContatoEnvio[]; mensagem: string; imagem?: File | null; onFechar: () => void }) {
+  const celular = isCelular();
+  const compartilhar = !!imagem && celular && podeCompartilharArquivo(imagem);
   const validos = useMemo(() => contatos.filter((c) => c.telefone), [contatos]);
   const semTelefone = contatos.length - validos.length;
   const [situacao, setSituacao] = useState<Record<string, Situacao>>({});
@@ -31,7 +34,11 @@ export function EnvioEmLoteDialog({ contatos, mensagem, onFechar }: { contatos: 
   const feitos = validos.filter((c) => situacao[c.id] && situacao[c.id] !== "pendente").length;
 
   function abrir(c: ContatoEnvio) {
-    const janela = window.open(linkWhatsApp(c.telefone!, personalizar(mensagem, c.nome), isCelular()), "whatsapp-envio");
+    // Copia a imagem antes de abrir a conversa (no computador cola-se com Ctrl+V).
+    if (imagem && !celular) {
+      copiarImagem(imagem).then((ok) => { if (!ok) toast.error("Não foi possível copiar a imagem. Anexe-a manualmente no WhatsApp."); });
+    }
+    const janela = window.open(linkWhatsApp(c.telefone!, personalizar(mensagem, c.nome), celular), "whatsapp-envio");
     if (!janela) {
       toast.error("O navegador bloqueou a janela. Permita pop-ups para este site e tente de novo.");
       return;
@@ -59,6 +66,21 @@ export function EnvioEmLoteDialog({ contatos, mensagem, onFechar }: { contatos: 
           <p className="whitespace-pre-wrap">{validos[0] ? personalizar(mensagem, validos[0].nome) : mensagem}</p>
         </div>
 
+        {imagem && !celular && (
+          <p className="flex items-start gap-2 rounded-lg border border-whatsapp/40 bg-whatsapp/5 p-3 text-sm">
+            <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-whatsapp" />
+            <span>Com imagem: a cada <b>Abrir próximo</b> a imagem já fica copiada. Na conversa, aperte <b>Ctrl+V</b> — o texto vira a legenda — e envie.</span>
+          </p>
+        )}
+        {compartilhar && (
+          <div className="space-y-2 rounded-lg border border-whatsapp/40 bg-whatsapp/5 p-3 text-sm">
+            <p>No celular, a imagem vai pelo <b>Compartilhar</b>: escolha o WhatsApp e marque os contatos lá dentro (até 5 por vez). Repita até terminar.</p>
+            <Button className="bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90" onClick={() => compartilharImagem(imagem!, personalizar(mensagem, "").replace(/\s+,/g, ","))}>
+              <Share2 className="h-4 w-4" /> Compartilhar imagem e mensagem
+            </Button>
+            <p className="text-xs text-muted-foreground">A lista abaixo abre a conversa de cada contato só com o texto.</p>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-whatsapp transition-all" style={{ width: `${validos.length ? (feitos / validos.length) * 100 : 0}%` }} />

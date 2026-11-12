@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy, FileSpreadsheet, FileText, Pencil, Plus, Printer, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ContatoDialog } from "@/components/ContatoDialog";
 import { MensagemBox, useMensagem } from "@/components/MensagemBox";
 import { EnvioEmLoteDialog } from "@/components/EnvioEmLote";
+import { compartilharImagem, copiarImagem, retirarEnvio } from "@/lib/imagemWhats";
 import { contatosQuery, descricaoFiltro, isCelular, type Contato } from "@/lib/contatos";
 import { baixarExcel, baixarPDF, copiarNumeros, imprimir } from "@/lib/exportar";
 import { formatarTelefone, linkWhatsApp, MODAIS, semAcento } from "@/lib/telefone";
@@ -40,7 +41,13 @@ function WhatsIcon() {
 
 function Busca() {
   const { data: todos = [], isLoading } = useQuery(contatosQuery);
-  const { texto: mensagem, setTexto: setMensagem } = useMensagem();
+  // Vindo do Mural de Fretes: já traz a arte do anúncio e o texto.
+  const [doMural] = useState(() => retirarEnvio());
+  const { texto: mensagem, setTexto: setMensagem } = useMensagem(doMural?.texto || undefined);
+  const [imagem, setImagem] = useState<File | null>(doMural?.imagem ?? null);
+  useEffect(() => {
+    if (doMural) toast.success("Anúncio do Mural carregado. Marque os contatos e clique em Enviar para selecionados.");
+  }, [doMural]);
   const [busca, setBusca] = useState("");
   const [uf, setUf] = useState<string | null>(null);
   const [modais, setModais] = useState<string[]>([]);
@@ -120,6 +127,18 @@ function Busca() {
 
   function abrirWhats(c: Contato) {
     if (!c.telefone) { toast.error("Contato sem telefone."); return; }
+    if (imagem && isCelular()) {
+      // No celular o link não leva imagem: abre o Compartilhar (a pessoa escolhe o contato no WhatsApp).
+      compartilharImagem(imagem, mensagem).then((r) => {
+        if (r === "sem_suporte") window.open(linkWhatsApp(c.telefone!, mensagem, true), "_blank", "noopener");
+      });
+      return;
+    }
+    if (imagem) {
+      copiarImagem(imagem).then((ok) =>
+        ok ? toast.success("Imagem copiada: na conversa, aperte Ctrl+V e envie.") : toast.error("Não foi possível copiar a imagem; envie só o texto ou anexe manualmente."),
+      );
+    }
     window.open(linkWhatsApp(c.telefone, mensagem, isCelular()), "_blank", "noopener");
   }
 
@@ -216,7 +235,7 @@ function Busca() {
         </div>
       </section>
 
-      <MensagemBox texto={mensagem} setTexto={setMensagem} />
+      <MensagemBox texto={mensagem} setTexto={setMensagem} imagem={imagem} setImagem={setImagem} />
 
       <section className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <h1 className="text-xl font-semibold sm:text-2xl">
@@ -391,6 +410,7 @@ function Busca() {
         <EnvioEmLoteDialog
           contatos={todos.filter((c) => selecionados.has(c.id))}
           mensagem={mensagem}
+          imagem={imagem}
           onFechar={() => setEnvioLote(false)}
         />
       )}

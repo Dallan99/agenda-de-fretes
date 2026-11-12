@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, MessageSquareText, Save, Trash2 } from "lucide-react";
+import { ChevronDown, ImagePlus, MessageSquareText, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,14 +9,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export function useMensagem() {
+export function useMensagem(textoInicial?: string) {
   const { session } = useAuth();
   const uid = session?.user.id;
-  const [texto, setTexto] = useState("");
-  const carregado = useRef(false);
+  const [texto, setTexto] = useState(textoInicial ?? "");
+  // Com texto inicial (ex.: vindo do Mural) não sobrescrevemos com o texto salvo.
+  const carregado = useRef(!!textoInicial);
 
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || carregado.current) return;
     supabase
       .from("mensagens_usuario")
       .select("texto")
@@ -39,8 +40,13 @@ export function useMensagem() {
   return { texto, setTexto };
 }
 
-export function MensagemBox({ texto, setTexto }: { texto: string; setTexto: (t: string) => void }) {
+export function MensagemBox({
+  texto, setTexto, imagem, setImagem,
+}: { texto: string; setTexto: (t: string) => void; imagem?: File | null; setImagem?: (f: File | null) => void }) {
   const qc = useQueryClient();
+  const entradaImagem = useRef<HTMLInputElement>(null);
+  const previa = useMemo(() => (imagem ? URL.createObjectURL(imagem) : ""), [imagem]);
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
   const [aberto, setAberto] = useState(true);
   const [nomeModelo, setNomeModelo] = useState("");
   const { data: modelos = [] } = useQuery({
@@ -110,6 +116,39 @@ export function MensagemBox({ texto, setTexto }: { texto: string; setTexto: (t: 
               </Button>
             </div>
           </div>
+          {setImagem && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3">
+              <input
+                ref={entradaImagem}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  if (f && f.size > 8 * 1024 * 1024) { toast.error("Imagem muito grande (máx. 8 MB)."); return; }
+                  setImagem(f);
+                  e.target.value = "";
+                }}
+              />
+              {imagem ? (
+                <>
+                  <img src={previa} alt="Imagem que vai junto da mensagem" className="h-16 w-auto max-w-[140px] rounded border object-contain" />
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="truncate font-medium">{imagem.name}</p>
+                    <p className="text-muted-foreground">No computador: ao abrir a conversa a imagem já vai copiada — aperte <b>Ctrl+V</b> e envie. No celular: o botão abre o Compartilhar com imagem e texto.</p>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => setImagem(null)}><X className="h-3.5 w-3.5" /> Remover</Button>
+                </>
+              ) : (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => entradaImagem.current?.click()}>
+                    <ImagePlus className="h-3.5 w-3.5" /> Anexar imagem
+                  </Button>
+                  <span className="text-xs text-muted-foreground">Opcional: anúncio do frete, foto da carga etc. (PNG ou JPG)</span>
+                </>
+              )}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">O texto é salvo automaticamente e vai preenchido em cada conversa.</p>
         </div>
       )}
