@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 /**
  * Imagem junto da mensagem do WhatsApp.
  * O link oficial (wa.me) só leva texto. Então:
@@ -59,4 +61,24 @@ export function retirarEnvio() {
   const p = pendente;
   if (p) setTimeout(() => { if (pendente === p) pendente = null; }, 1500);
   return p;
+}
+
+// ---- Imagem como link (vai junto no texto, sem colar) ----
+
+const VALIDADE_LINK = 60 * 60 * 24 * 60; // 60 dias
+
+/** Envia a imagem para o armazenamento e devolve um link para colocar na mensagem. */
+export async function publicarImagem(arquivo: File): Promise<string> {
+  const ext = (arquivo.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const caminho = `whatsapp/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+  const up = await supabase.storage.from("conexvelo-documentos").upload(caminho, arquivo, { contentType: arquivo.type || "image/png" });
+  if (up.error) throw up.error;
+  const { data, error } = await supabase.storage.from("conexvelo-documentos").createSignedUrl(caminho, VALIDADE_LINK);
+  if (error || !data?.signedUrl) throw error ?? new Error("Não foi possível gerar o link da imagem.");
+  return data.signedUrl;
+}
+
+/** Junta o link da imagem ao fim da mensagem. */
+export function comLinkDaImagem(texto: string, link: string | null) {
+  return link ? `${texto.trim()}\n\n${link}` : texto;
 }

@@ -41,8 +41,11 @@ export function useMensagem(textoInicial?: string) {
 }
 
 export function MensagemBox({
-  texto, setTexto, imagem, setImagem,
-}: { texto: string; setTexto: (t: string) => void; imagem?: File | null; setImagem?: (f: File | null) => void }) {
+  texto, setTexto, imagem, setImagem, modoImagem = "link", setModoImagem, estadoImagem = "nenhum",
+}: {
+  texto: string; setTexto: (t: string) => void; imagem?: File | null; setImagem?: (f: File | null) => void;
+  modoImagem?: "link" | "colar"; setModoImagem?: (m: "link" | "colar") => void; estadoImagem?: "nenhum" | "preparando" | "pronta";
+}) {
   const qc = useQueryClient();
   const entradaImagem = useRef<HTMLInputElement>(null);
   const previa = useMemo(() => (imagem ? URL.createObjectURL(imagem) : ""), [imagem]);
@@ -133,9 +136,22 @@ export function MensagemBox({
               {imagem ? (
                 <>
                   <img src={previa} alt="Imagem que vai junto da mensagem" className="h-16 w-auto max-w-[140px] rounded border object-contain" />
-                  <div className="min-w-0 flex-1 text-xs">
+                  <div className="min-w-0 flex-1 space-y-1.5 text-xs">
                     <p className="truncate font-medium">{imagem.name}</p>
-                    <p className="text-muted-foreground">No computador: ao abrir a conversa a imagem já vai copiada — aperte <b>Ctrl+V</b> e envie. No celular: o botão abre o Compartilhar com imagem e texto.</p>
+                    {setModoImagem && (
+                      <div className="flex flex-col gap-1">
+                        <label className="flex cursor-pointer items-start gap-2">
+                          <input type="radio" name="modo-imagem" className="mt-0.5 accent-[var(--action)]" checked={modoImagem === "link"} onChange={() => setModoImagem("link")} />
+                          <span><b>Clicar e enviar</b> — a imagem vai como link no fim da mensagem (o WhatsApp mostra a prévia).
+                            {modoImagem === "link" && (estadoImagem === "preparando" ? <span className="ml-1 text-amber-600">Preparando…</span> : estadoImagem === "pronta" ? <span className="ml-1 text-emerald-600">Pronta ✓</span> : null)}
+                          </span>
+                        </label>
+                        <label className="flex cursor-pointer items-start gap-2">
+                          <input type="radio" name="modo-imagem" className="mt-0.5 accent-[var(--action)]" checked={modoImagem === "colar"} onChange={() => setModoImagem("colar")} />
+                          <span><b>Imagem dentro da conversa</b> — no computador a imagem vai copiada (aperte <b>Ctrl+V</b>); no celular abre o Compartilhar.</span>
+                        </label>
+                      </div>
+                    )}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => setImagem(null)}><X className="h-3.5 w-3.5" /> Remover</Button>
                 </>

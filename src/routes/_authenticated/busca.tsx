@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ContatoDialog } from "@/components/ContatoDialog";
 import { MensagemBox, useMensagem } from "@/components/MensagemBox";
 import { EnvioEmLoteDialog } from "@/components/EnvioEmLote";
-import { compartilharImagem, copiarImagem, retirarEnvio } from "@/lib/imagemWhats";
+import { comLinkDaImagem, compartilharImagem, copiarImagem, publicarImagem, retirarEnvio } from "@/lib/imagemWhats";
 import { contatosQuery, descricaoFiltro, isCelular, type Contato } from "@/lib/contatos";
 import { baixarExcel, baixarPDF, copiarNumeros, imprimir } from "@/lib/exportar";
 import { formatarTelefone, linkWhatsApp, MODAIS, semAcento } from "@/lib/telefone";
@@ -45,6 +45,27 @@ function Busca() {
   const [doMural] = useState(() => retirarEnvio());
   const { texto: mensagem, setTexto: setMensagem } = useMensagem(doMural?.texto || undefined);
   const [imagem, setImagem] = useState<File | null>(doMural?.imagem ?? null);
+  // Padrão: a imagem vai como link no fim do texto (clicou, foi). Alternativa: copiar e colar (Ctrl+V).
+  const [modoImagem, setModoImagem] = useState<"link" | "colar">("link");
+  const [linkImagem, setLinkImagem] = useState<string | null>(null);
+  const [preparandoImagem, setPreparandoImagem] = useState(false);
+  useEffect(() => {
+    setLinkImagem(null);
+    if (!imagem || modoImagem !== "link") return;
+    let cancelado = false;
+    setPreparandoImagem(true);
+    publicarImagem(imagem)
+      .then((url) => { if (!cancelado) setLinkImagem(url); })
+      .catch(() => {
+        if (cancelado) return;
+        toast.error("Não foi possível preparar o link da imagem. Use a opção copiar e colar.");
+        setModoImagem("colar");
+      })
+      .finally(() => { if (!cancelado) setPreparandoImagem(false); });
+    return () => { cancelado = true; };
+  }, [imagem, modoImagem]);
+  const textoEnvio = modoImagem === "link" ? comLinkDaImagem(mensagem, linkImagem) : mensagem;
+  const imagemParaColar = modoImagem === "colar" ? imagem : null;
   useEffect(() => {
     if (doMural) toast.success("Anúncio do Mural carregado. Marque os contatos e clique em Enviar para selecionados.");
   }, [doMural]);
@@ -128,19 +149,20 @@ function Busca() {
 
   function abrirWhats(c: Contato) {
     if (!c.telefone) { toast.error("Contato sem telefone."); return; }
-    if (imagem && isCelular()) {
+    if (imagemParaColar && isCelular()) {
       // No celular o link não leva imagem: abre o Compartilhar (a pessoa escolhe o contato no WhatsApp).
-      compartilharImagem(imagem, mensagem).then((r) => {
-        if (r === "sem_suporte") window.open(linkWhatsApp(c.telefone!, mensagem, true), "_blank", "noopener");
+      compartilharImagem(imagemParaColar, mensagem).then((r) => {
+        if (r === "sem_suporte") window.open(linkWhatsApp(c.telefone!, textoEnvio, true), "_blank", "noopener");
       });
       return;
     }
-    if (imagem) {
-      copiarImagem(imagem).then((ok) =>
+    if (imagemParaColar) {
+      copiarImagem(imagemParaColar).then((ok) =>
         ok ? toast.success("Imagem copiada: na conversa, aperte Ctrl+V e envie.") : toast.error("Não foi possível copiar a imagem; envie só o texto ou anexe manualmente."),
       );
     }
-    window.open(linkWhatsApp(c.telefone, mensagem, isCelular()), "_blank", "noopener");
+    if (preparandoImagem) { toast.info("Aguarde: preparando o link da imagem…"); return; }
+    window.open(linkWhatsApp(c.telefone, textoEnvio, isCelular()), "_blank", "noopener");
   }
 
   const temFiltro = busca || uf || modais.length || semModal;
@@ -236,7 +258,7 @@ function Busca() {
         </div>
       </section>
 
-      <MensagemBox texto={mensagem} setTexto={setMensagem} imagem={imagem} setImagem={setImagem} />
+      <MensagemBox texto={mensagem} setTexto={setMensagem} imagem={imagem} setImagem={setImagem} modoImagem={modoImagem} setModoImagem={setModoImagem} estadoImagem={preparandoImagem ? "preparando" : linkImagem ? "pronta" : "nenhum"} />
 
       <section className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <h1 className="text-xl font-semibold sm:text-2xl">
@@ -259,6 +281,7 @@ function Busca() {
             onClick={() => {
               if (!selecionados.size) return toast.error("Marque os contatos que vão receber a mensagem.");
               if (!mensagem.trim()) return toast.error("Escreva a mensagem na caixa acima antes de enviar.");
+              if (preparandoImagem) return toast.info("Aguarde: preparando o link da imagem…");
               setEnvioLote(true);
             }}
             title="Abre o WhatsApp de cada contato selecionado com a mesma mensagem"
@@ -417,8 +440,8 @@ function Busca() {
           {envioLote && (
         <EnvioEmLoteDialog
           contatos={todos.filter((c) => selecionados.has(c.id))}
-          mensagem={mensagem}
-          imagem={imagem}
+          mensagem={textoEnvio}
+          imagem={imagemParaColar}
           onFechar={() => setEnvioLote(false)}
         />
       )}
