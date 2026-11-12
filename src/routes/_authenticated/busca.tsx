@@ -115,12 +115,13 @@ function Busca() {
     });
   }
 
-  const todosVisiveisSel = visiveis.length > 0 && visiveis.every((c) => selecionados.has(c.id));
+  // "Selecionar todos" vale para todos os contatos do filtro atual, não só os já carregados na tela.
+  const todosVisiveisSel = filtrados.length > 0 && filtrados.every((c) => selecionados.has(c.id));
   function selTodos() {
     setSelecionados((p) => {
       const n = new Set(p);
-      if (todosVisiveisSel) visiveis.forEach((c) => n.delete(c.id));
-      else visiveis.forEach((c) => n.add(c.id));
+      if (todosVisiveisSel) filtrados.forEach((c) => n.delete(c.id));
+      else filtrados.forEach((c) => n.add(c.id));
       return n;
     });
   }
@@ -356,6 +357,13 @@ function Busca() {
 
       {/* Cartões (celular) */}
       <div className="space-y-2.5 md:hidden">
+        {visiveis.length > 0 && (
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-sm font-medium">
+            <Checkbox checked={todosVisiveisSel} onCheckedChange={selTodos} aria-label="Selecionar todos" />
+            <span className="flex-1">{todosVisiveisSel ? "Desmarcar todos" : "Selecionar todos"} ({filtrados.length})</span>
+            {selecionados.size > 0 && <span className="text-xs text-action">{selecionados.size} selecionado(s)</span>}
+          </label>
+        )}
         {visiveis.map((c) => (
           <article key={c.id} className={cn("rounded-xl border bg-card p-3.5", selecionados.has(c.id) && "border-action")}>
             <div className="flex items-start gap-3">
