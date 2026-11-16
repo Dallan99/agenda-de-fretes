@@ -345,8 +345,10 @@ export type Database = {
           criado_em: string
           criado_por: string | null
           data_carregamento: string | null
+          data_fim: string | null
           destino: string
           destino_uf: string | null
+          dias_semana: number[]
           distancia_km: number | null
           endereco_carregamento: string | null
           endereco_entrega: string | null
@@ -360,6 +362,7 @@ export type Database = {
           responsavel_id: string | null
           status: string
           tipo_carga: string | null
+          tipo_frete: string
           tipo_veiculo: string
           valor_cliente: number
           valor_transportador: number
@@ -374,8 +377,10 @@ export type Database = {
           criado_em?: string
           criado_por?: string | null
           data_carregamento?: string | null
+          data_fim?: string | null
           destino: string
           destino_uf?: string | null
+          dias_semana?: number[]
           distancia_km?: number | null
           endereco_carregamento?: string | null
           endereco_entrega?: string | null
@@ -389,6 +394,7 @@ export type Database = {
           responsavel_id?: string | null
           status?: string
           tipo_carga?: string | null
+          tipo_frete?: string
           tipo_veiculo: string
           valor_cliente?: number
           valor_transportador?: number
@@ -403,8 +409,10 @@ export type Database = {
           criado_em?: string
           criado_por?: string | null
           data_carregamento?: string | null
+          data_fim?: string | null
           destino?: string
           destino_uf?: string | null
+          dias_semana?: number[]
           distancia_km?: number | null
           endereco_carregamento?: string | null
           endereco_entrega?: string | null
@@ -418,6 +426,7 @@ export type Database = {
           responsavel_id?: string | null
           status?: string
           tipo_carga?: string | null
+          tipo_frete?: string
           tipo_veiculo?: string
           valor_cliente?: number
           valor_transportador?: number
@@ -428,6 +437,66 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_fechamentos: {
+        Row: {
+          data: string
+          fechado_em: string
+          fechado_por: string | null
+          fechado_por_nome: string | null
+          frete_id: string
+          id: string
+          motorista: string
+          observacao: string | null
+          placa: string | null
+          status: string
+          telefone: string | null
+          viagem_id: string | null
+        }
+        Insert: {
+          data: string
+          fechado_em?: string
+          fechado_por?: string | null
+          fechado_por_nome?: string | null
+          frete_id: string
+          id?: string
+          motorista: string
+          observacao?: string | null
+          placa?: string | null
+          status?: string
+          telefone?: string | null
+          viagem_id?: string | null
+        }
+        Update: {
+          data?: string
+          fechado_em?: string
+          fechado_por?: string | null
+          fechado_por_nome?: string | null
+          frete_id?: string
+          id?: string
+          motorista?: string
+          observacao?: string | null
+          placa?: string | null
+          status?: string
+          telefone?: string | null
+          viagem_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_fechamentos_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
             referencedColumns: ["id"]
           },
         ]

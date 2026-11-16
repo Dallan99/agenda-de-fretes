@@ -36,6 +36,13 @@
       "when": 1794486475214,
       "tag": "0004_restrict_fretes_mural_select",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794847335868,
+      "tag": "0005_pendencia_contratacao",
+      "breakpoints": true
     }
   ]
 }
