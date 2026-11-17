@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Pendência de contratação (/fretes) reuses public.fretes (tipo_frete spot|diario, dias_semana, data_fim); per-day closings live in fretes_fechamentos with UNIQUE(frete_id,data). Why: keeps Viagens/Financeiro/Mural linked and blocks double closing in the database.

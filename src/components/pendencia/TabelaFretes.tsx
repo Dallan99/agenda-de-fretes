@@ -17,7 +17,7 @@ const TipoBadge = ({ tipo }: { tipo: string }) => (
 );
 const PerfilBadge = ({ p }: { p: string }) => <span className="rounded border px-2 py-0.5 text-xs font-medium">{p}</span>;
 const Motorista = ({ o }: { o: Ocorrencia }) =>
-  o.fechamento ? <span className="font-medium text-whatsapp">{o.fechamento.motorista}</span> : <span className="font-semibold text-action">A contratar</span>;
+  o.fechamento ? <span className="font-medium text-whatsapp">{o.fechamento.motorista}</span> : <span className="font-semibold whitespace-nowrap text-action">A contratar</span>;
 
 function Acoes({ o, p }: { o: Ocorrencia; p: Props }) {
   return (
@@ -45,20 +45,20 @@ export function TabelaFretes(p: Props) {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="bg-primary/90 text-primary-foreground">
-            <tr>{["Data", "Dia da Semana", "Hora", "LT", "Origem", "Destino", "Perfil", "Motorista", "Frete Correto", "Tipo", "Ação"].map((h) => <th key={h} className="px-2 py-2 text-left font-semibold">{h}</th>)}</tr>
+            <tr>{["Data", "Dia da Semana", "Hora", "LT", "Origem", "Destino", "Perfil", "Motorista", "Frete Correto", "Tipo", "Ação"].map((h) => <th key={h} className="whitespace-nowrap px-2 py-2 text-left font-semibold">{h}</th>)}</tr>
           </thead>
           {porDia.map(({ d, itens }) => (
             <tbody key={d} className="border-t-4 border-background">
               {itens.length === 0 ? (
                 <tr>
-                  <td className="bg-primary px-3 py-3 text-center text-primary-foreground">{rotuloDia(d, 0)}</td>
+                  <td className="min-w-[96px] bg-primary px-3 py-3 text-center text-primary-foreground">{rotuloDia(d, 0)}</td>
                   <td className="px-2">{nomeDia(d)}</td>
                   <td colSpan={9} className="px-2 py-3 text-center text-muted-foreground"><Info className="mr-2 inline h-4 w-4" />Não há LTs para contratação nesta data.</td>
                 </tr>
               ) : itens.map((o, i) => (
                 <tr key={o.chave} className={cn(o.fechamento ? "bg-whatsapp/10" : i % 2 ? "bg-muted/40" : "")}>
-                  {i === 0 && <td rowSpan={itens.length} className="w-24 bg-primary px-3 text-center align-middle text-primary-foreground">{rotuloDia(d, itens.length)}</td>}
-                  <td className="px-2 py-1.5">{nomeDia(d)}</td>
+                  {i === 0 && <td rowSpan={itens.length} className="min-w-[96px] bg-primary px-3 text-center align-middle text-primary-foreground">{rotuloDia(d, itens.length)}</td>}
+                  <td className="whitespace-nowrap px-2 py-1.5">{nomeDia(d)}</td>
                   <td className="px-2 tabular-nums">{o.frete.hora_carregamento?.slice(0, 5) ?? "—"}</td>
                   <td className="px-2 font-mono text-xs">{o.frete.codigo}</td>
                   <td className="px-2">{o.frete.origem}</td>
