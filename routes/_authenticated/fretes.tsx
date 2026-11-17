@@ -1,0 +1,95 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Copy, Download, Plus, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+import { useFretes, useFecharFrete } from "@/hooks/useFretes";
+import { ResumoCards } from "@/components/pendencia/ResumoCards";
+import { Filtros, type FiltrosPendencia } from "@/components/pendencia/Filtros";
+import { TabelaFretes } from "@/components/pendencia/TabelaFretes";
+import { ModalFecharFrete } from "@/components/pendencia/ModalFecharFrete";
+import { FormFrete } from "@/components/pendencia/FormFrete";
+import { ImportarFretes } from "@/components/pendencia/ImportarFretes";
+import { ddmm, ddmmaaaa, diasDoPeriodo, hojeIso, nomeDia, resumo, somarDias, textoResumo, type FreteP, type Ocorrencia } from "@/lib/pendencia";
+import { semAcento } from "@/lib/telefone";
+
+export const Route = createFileRoute("/_authenticated/fretes")({
+  head: () => ({ meta: [{ title: "Pendência de Contratação – ConexVelo ONE" }, { name: "description", content: "Fretes oferecidos à ConexVelo por data, para fechar a contratação." }] }),
+  component: Pendencia,
+});
+
+function Pendencia() {
+  const h = hojeIso();
+  const [f, setF] = useState<FiltrosPendencia>({ inicio: h, fim: somarDias(h, 2), status: "todos", perfil: "", tipo: "", origem: "", destino: "", lt: "" });
+  const set = (p: Partial<FiltrosPendencia>) => setF((v) => ({ ...v, ...p }));
+  const { ocorrencias, carregando, erro } = useFretes(f.inicio, f.fim);
+  const { fechar, reabrir } = useFecharFrete();
+  const { perfil } = useAuth();
+  const qc = useQueryClient();
+  const podeEditar = ["admin", "operacional"].includes(perfil);
+  const [fechando, setFechando] = useState<Ocorrencia | null>(null);
+  const [editando, setEditando] = useState<FreteP | "novo" | null>(null);
+  const [importando, setImportando] = useState(false);
+
+  const lista = useMemo(() => {
+    const has = (a: string, b: string) => !b || semAcento(a).includes(semAcento(b));
+    return ocorrencias.filter((o) =>
+      (f.status === "todos" || (f.status === "confirmados") === !!o.fechamento) &&
+      (!f.perfil || o.frete.tipo_veiculo === f.perfil) && (!f.tipo || o.frete.tipo_frete === f.tipo) &&
+      has(o.frete.origem, f.origem) && has(o.frete.destino, f.destino) && has(o.frete.codigo, f.lt));
+  }, [ocorrencias, f]);
+  const dias = diasDoPeriodo(f.inicio, f.fim);
+  const r = resumo(lista);
+
+  async function excluir(o: Ocorrencia) {
+    if (!confirm(`Excluir o frete ${o.frete.codigo}${o.frete.tipo_frete === "diario" ? " (todos os dias)" : ""}?`)) return;
+    const { error } = await supabase.from("fretes").update({ status: "cancelado" }).eq("id", o.frete.id);
+    if (error) return toast.error(error.message);
+    toast.success("Frete excluído.");
+    qc.invalidateQueries({ queryKey: ["fretes"] });
+  }
+  function exportar() {
+    const linhas = [["Data", "Dia", "Hora", "LT", "Origem", "Destino", "Perfil", "Motorista", "Fechado por", "Frete", "Tipo"],
+      ...lista.map((o) => [ddmmaaaa(o.data), nomeDia(o.data), o.frete.hora_carregamento?.slice(0, 5) ?? "", o.frete.codigo, o.frete.origem, o.frete.destino,
+        o.frete.tipo_veiculo, o.fechamento?.motorista ?? "A contratar", o.fechamento?.fechado_por_nome ?? "", String(o.frete.valor_transportador).replace(".", ","), o.frete.tipo_frete === "diario" ? "Diário" : "Spot"])];
+    const csv = "\ufeff" + linhas.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `pendencia-${f.inicio}-a-${f.fim}.csv`;
+    a.click();
+  }
+
+  return (
+    <main className="space-y-4 p-4 md:p-6">
+      <header className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
+        <Logo largura="w-[170px]" className="hidden sm:flex" />
+        <div className="min-w-0 sm:border-l sm:pl-4">
+          <h1 className="font-display text-2xl font-bold text-primary dark:text-brand md:text-3xl">Pendência de Contratação</h1>
+          <p className="text-muted-foreground">Período: {ddmm(f.inicio)} a {ddmmaaaa(f.fim)}</p>
+        </div>
+        <div className="flex flex-1 flex-wrap justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(textoResumo(lista)).then(() => toast.success("Resumo copiado."))}><Copy className="h-4 w-4" /> Copiar resumo</Button>
+          <Button variant="outline" size="sm" onClick={exportar}><Download className="h-4 w-4" /> Exportar</Button>
+          {podeEditar && <>
+            <Button variant="outline" size="sm" onClick={() => setImportando(true)}><Upload className="h-4 w-4" /> Importar</Button>
+            <Button variant="action" size="sm" onClick={() => setEditando("novo")}><Plus className="h-4 w-4" /> Novo frete</Button>
+          </>}
+        </div>
+      </header>
+      <ResumoCards r={r} />
+      <Filtros f={f} set={set} />
+      {erro ? <p className="rounded-xl border p-6 text-center text-destructive">Não foi possível carregar os fretes.</p>
+        : carregando ? <p className="rounded-xl border p-6 text-center text-muted-foreground">Carregando…</p>
+        : <TabelaFretes dias={dias} ocorrencias={lista} podeEditar={podeEditar} onFechar={setFechando}
+            onReabrir={(o) => confirm(`Reabrir o frete ${o.frete.codigo} de ${ddmm(o.data)}? A viagem criada será cancelada.`) && reabrir(o)}
+            onEditar={(o) => setEditando(o.frete)} onExcluir={excluir} />}
+      {fechando && <ModalFecharFrete o={fechando} onConfirmar={(d) => fechar(fechando, d)} onFechar={() => setFechando(null)} />}
+      {editando && <FormFrete frete={editando === "novo" ? undefined : editando} onFechar={() => setEditando(null)} />}
+      {importando && <ImportarFretes onFechar={() => setImportando(false)} />}
+    </main>
+  );
+}
