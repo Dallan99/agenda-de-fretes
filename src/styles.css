@@ -44,7 +44,8 @@
  --sidebar:oklch(.24 .075 250);--sidebar-foreground:oklch(.98 .005 255);--sidebar-primary:oklch(.68 .2 48);--sidebar-primary-foreground:oklch(1 0 0);
  --sidebar-accent:oklch(.68 .2 48);--sidebar-accent-foreground:oklch(1 0 0);--sidebar-border:oklch(1 0 0 / 12%);--sidebar-ring:oklch(.72 .17 52);
 }
-.frete-mural-vencido{background-color:#fff1f2!important;border-color:#f87171!important}.dark .frete-mural-vencido{background-color:rgb(69 10 10 / 35%)!important;border-color:#f87171!important}\n@layer base{
+.frete-mural-vencido{background-color:#fff1f2!important;border-color:#f87171!important}.dark .frete-mural-vencido{background-color:rgb(69 10 10 / 35%)!important;border-color:#f87171!important}
+@layer base{
  *{border-color:var(--color-border)}
  body{background-color:var(--color-background);color:var(--color-foreground);font-family:var(--font-sans)}
  h1,h2,h3,h4,.font-display{font-family:var(--font-display);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:-.02em}
