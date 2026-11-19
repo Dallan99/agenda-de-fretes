@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Building2, Download, Pencil, Plus } from "lucide-react";
-import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +59,7 @@ function Clientes() {
         : (a.nome_fantasia || a.razao_social).localeCompare(b.nome_fantasia || b.razao_social,"pt-BR"));
   }, [clientes,q,situacao,ordem]);
   const exibidos = lista.slice(0,limite);
-  function exportar(){const rows=lista.map(c=>({Cliente:c.nome_fantasia||c.razao_social,"Razão social":c.razao_social,CNPJ:c.cnpj??"",Cidade:[c.cidade,c.uf].filter(Boolean).join("/"),Fretes:stats[c.id]?.n??0,Faturamento:stats[c.id]?.fat??0,Margem:stats[c.id]?.margem??0,Status:c.ativo?"Ativo":"Inativo"}));const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Clientes");XLSX.writeFile(wb,"conexvelo-clientes.xlsx");}
+  async function exportar(){const XLSX=await import("xlsx");const rows=lista.map(c=>({Cliente:c.nome_fantasia||c.razao_social,"Razão social":c.razao_social,CNPJ:c.cnpj??"",Cidade:[c.cidade,c.uf].filter(Boolean).join("/"),Fretes:stats[c.id]?.n??0,Faturamento:stats[c.id]?.fat??0,Margem:stats[c.id]?.margem??0,Status:c.ativo?"Ativo":"Inativo"}));const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Clientes");XLSX.writeFile(wb,"conexvelo-clientes.xlsx");}
 
 
   return (

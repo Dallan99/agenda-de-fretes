@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContatoDialog } from "@/components/ContatoDialog";
 import { contatosQuery, type Contato } from "@/lib/contatos";
 import { formatarTelefone, MODAIS } from "@/lib/telefone";
+
+// recharts só é baixado quando o gráfico aparece
+const GraficoContatos = lazy(() => import("@/components/graficos/GraficoContatos"));
 
 export const Route = createFileRoute("/_authenticated/painel")({
   head: () => ({
@@ -91,19 +93,9 @@ function Grafico({ titulo, dados, cor }: { titulo: string; dados: { nome: string
     <section className="rounded-xl border bg-card p-4">
       <h2 className="mb-3 font-semibold">{titulo}</h2>
       <div className="h-72">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={dados} margin={{ left: -20, right: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="nome" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} angle={-40} textAnchor="end" height={60} />
-            <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} allowDecimals={false} />
-            <Tooltip
-              cursor={{ fill: "var(--muted)" }}
-              contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }}
-              formatter={(v) => [v, "Contatos"]}
-            />
-            <Bar dataKey="total" fill={cor} radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted-foreground">Carregando gráfico…</div>}>
+          <GraficoContatos dados={dados} cor={cor} />
+        </Suspense>
       </div>
     </section>
   );

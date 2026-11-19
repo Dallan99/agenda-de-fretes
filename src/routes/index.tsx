@@ -1,7 +1,6 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   AlertTriangle, ArrowRight, Bell, Building2, CircleCheck, ClipboardList, Contact, Copy, TrendingUp, Users,
 } from "lucide-react";
@@ -17,6 +16,9 @@ import {
   atrasada, listar, nomePorId, STATUS_EM_ANDAMENTO, tentarDeNovo, transportadoresOpcoesQuery, vencida,
   type ContaPagar, type ContaReceber, type Viagem,
 } from "@/lib/viagens";
+
+// recharts só é baixado quando o gráfico aparece
+const GraficoFaturamento = lazy(() => import("@/components/graficos/GraficoFaturamento"));
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -304,16 +306,9 @@ function VisaoGeral() {
               <div className="grid h-64 place-items-center text-sm text-muted-foreground">Sem fretes com valor no período.</div>
             ) : (
               <div className="h-64" role="img" aria-label={`Faturamento previsto por mês: ${porMes.map((m) => `${m.mes} ${brl(m.faturamento)}`).join(", ")}`}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={porMes} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" />
-                    <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
-                    <YAxis tickLine={false} axisLine={false} width={64} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-                      tickFormatter={(v: number) => v >= 1000 ? `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} mil` : `R$ ${v}`} />
-                    <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={<DicaMes />} />
-                    <Bar dataKey="faturamento" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted-foreground">Carregando gráfico…</div>}>
+                  <GraficoFaturamento dados={porMes} />
+                </Suspense>
               </div>
             )}
           </section>
@@ -353,19 +348,6 @@ function MiniCard({ rotulo, valor, para }: { rotulo: string; valor: string; para
   );
 }
 
-type DicaProps = { active?: boolean; payload?: { payload: { mes: string; faturamento: number; margem: number; fretes: number } }[] };
-function DicaMes({ active, payload }: DicaProps) {
-  const p = active ? payload?.[0]?.payload : undefined;
-  if (!p) return null;
-  return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="font-semibold text-foreground">{p.mes}</p>
-      <p className="text-muted-foreground">Faturamento: <span className="text-foreground">{brl(p.faturamento)}</span></p>
-      <p className="text-muted-foreground">Margem: <span className="text-foreground">{brl(p.margem)}</span></p>
-      <p className="text-muted-foreground">Fretes: <span className="text-foreground">{p.fretes}</span></p>
-    </div>
-  );
-}
 
 /** Barras horizontais ordenadas (uma cor só), com o número ao lado de cada barra. */
 function ListaBarras({ titulo, itens, carregando, vazio }: { titulo: string; itens: { nome: string; valor: number }[]; carregando: boolean; vazio: string }) {
