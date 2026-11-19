@@ -1,7 +1,7 @@
-import { Info, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, Info, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { brl } from "@/lib/fretes";
-import { ddmm, diaSemana, nomeDia, type Ocorrencia } from "@/lib/pendencia";
+import { ddmm, diaSemana, hojeIso, nomeDia, type Ocorrencia } from "@/lib/pendencia";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -19,6 +19,13 @@ const PerfilBadge = ({ p }: { p: string }) => <span className="rounded border px
 const Motorista = ({ o }: { o: Ocorrencia }) =>
   o.fechamento ? <span className="font-medium text-whatsapp">{o.fechamento.motorista}</span> : <span className="font-semibold whitespace-nowrap text-action">A contratar</span>;
 
+const VencidoBadge = () => (
+  <span className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+    Vencido · não fechado
+  </span>
+);
+
 function Acoes({ o, p }: { o: Ocorrencia; p: Props }) {
   return (
     <div className="flex items-center justify-end gap-1">
@@ -34,6 +41,7 @@ function Acoes({ o, p }: { o: Ocorrencia; p: Props }) {
 }
 
 export function TabelaFretes(p: Props) {
+  const hoje = hojeIso();
   const porDia = p.dias.map((d) => ({ d, itens: p.ocorrencias.filter((o) => o.data === d) }));
   const rotuloDia = (d: string, n: number) => (
     <><div className="font-display text-xl font-bold">{ddmm(d)}</div><div className="text-sm">({n} LT{n === 1 ? "" : "s"})</div>{diaSemana(d) === 6 && <div className="text-sm">Sábado</div>}</>
@@ -55,21 +63,27 @@ export function TabelaFretes(p: Props) {
                   <td className="px-2">{nomeDia(d)}</td>
                   <td colSpan={9} className="px-2 py-3 text-center text-muted-foreground"><Info className="mr-2 inline h-4 w-4" />Não há LTs para contratação nesta data.</td>
                 </tr>
-              ) : itens.map((o, i) => (
-                <tr key={o.chave} className={cn(o.fechamento ? "bg-whatsapp/10" : i % 2 ? "bg-muted/40" : "")}>
-                  {i === 0 && <td rowSpan={itens.length} className="min-w-[96px] bg-primary px-3 text-center align-middle text-primary-foreground">{rotuloDia(d, itens.length)}</td>}
-                  <td className="whitespace-nowrap px-2 py-1.5">{nomeDia(d)}</td>
-                  <td className="px-2 tabular-nums">{o.frete.hora_carregamento?.slice(0, 5) ?? "—"}</td>
-                  <td className="px-2 font-mono text-xs">{o.frete.codigo}</td>
-                  <td className="px-2">{o.frete.origem}</td>
-                  <td className="px-2">{o.frete.destino}</td>
-                  <td className="px-2"><PerfilBadge p={o.frete.tipo_veiculo} /></td>
-                  <td className="px-2"><Motorista o={o} /></td>
-                  <td className="px-2 text-right font-bold tabular-nums">{brl(o.frete.valor_transportador)}</td>
-                  <td className="px-2"><TipoBadge tipo={o.frete.tipo_frete} /></td>
-                  <td className="px-2"><Acoes o={o} p={p} /></td>
-                </tr>
-              ))}
+              ) : itens.map((o, i) => {
+                const vencido = o.data < hoje && !o.fechamento;
+                return (
+                  <tr key={o.chave} className={cn(o.fechamento ? "bg-whatsapp/10" : vencido ? "bg-red-50 dark:bg-red-950/20" : i % 2 ? "bg-muted/40" : "")}>
+                    {i === 0 && <td rowSpan={itens.length} className="min-w-[96px] bg-primary px-3 text-center align-middle text-primary-foreground">{rotuloDia(d, itens.length)}</td>}
+                    <td className="whitespace-nowrap px-2 py-1.5">{nomeDia(d)}</td>
+                    <td className="px-2 tabular-nums">{o.frete.hora_carregamento?.slice(0, 5) ?? "—"}</td>
+                    <td className="px-2">
+                      <div className="font-mono text-xs">{o.frete.codigo}</div>
+                      {vencido && <div className="mt-1"><VencidoBadge /></div>}
+                    </td>
+                    <td className="px-2">{o.frete.origem}</td>
+                    <td className="px-2">{o.frete.destino}</td>
+                    <td className="px-2"><PerfilBadge p={o.frete.tipo_veiculo} /></td>
+                    <td className="px-2"><Motorista o={o} /></td>
+                    <td className="px-2 text-right font-bold tabular-nums">{brl(o.frete.valor_transportador)}</td>
+                    <td className="px-2"><TipoBadge tipo={o.frete.tipo_frete} /></td>
+                    <td className="px-2"><Acoes o={o} p={p} /></td>
+                  </tr>
+                );
+              })}
             </tbody>
           ))}
         </table>
@@ -80,14 +94,18 @@ export function TabelaFretes(p: Props) {
           <div key={d} className="space-y-2">
             <div className="rounded-lg bg-primary px-3 py-2 text-primary-foreground"><span className="font-display font-bold">{ddmm(d)}</span> · {nomeDia(d)} · {itens.length} LT{itens.length === 1 ? "" : "s"}</div>
             {itens.length === 0 && <p className="px-2 text-sm text-muted-foreground"><Info className="mr-1 inline h-4 w-4" />Não há LTs para contratação nesta data.</p>}
-            {itens.map((o) => (
-              <div key={o.chave} className={cn("space-y-1 rounded-lg border p-3 text-sm", o.fechamento && "bg-whatsapp/10")}>
-                <div className="flex items-center justify-between gap-2"><span className="font-mono text-xs">{o.frete.codigo}</span><TipoBadge tipo={o.frete.tipo_frete} /></div>
-                <div className="font-medium">{o.frete.hora_carregamento?.slice(0, 5)} · {o.frete.origem} ➜ {o.frete.destino}</div>
-                <div className="flex items-center justify-between"><PerfilBadge p={o.frete.tipo_veiculo} /><span className="font-bold">{brl(o.frete.valor_transportador)}</span></div>
-                <div className="flex items-center justify-between gap-2"><Motorista o={o} /><Acoes o={o} p={p} /></div>
-              </div>
-            ))}
+            {itens.map((o) => {
+              const vencido = o.data < hoje && !o.fechamento;
+              return (
+                <div key={o.chave} className={cn("space-y-1 rounded-lg border p-3 text-sm", o.fechamento && "bg-whatsapp/10", vencido && "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/20")}>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-xs">{o.frete.codigo}</span><TipoBadge tipo={o.frete.tipo_frete} /></div>
+                  {vencido && <VencidoBadge />}
+                  <div className="font-medium">{o.frete.hora_carregamento?.slice(0, 5)} · {o.frete.origem} ➜ {o.frete.destino}</div>
+                  <div className="flex items-center justify-between"><PerfilBadge p={o.frete.tipo_veiculo} /><span className="font-bold">{brl(o.frete.valor_transportador)}</span></div>
+                  <div className="flex items-center justify-between gap-2"><Motorista o={o} /><Acoes o={o} p={p} /></div>
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>
