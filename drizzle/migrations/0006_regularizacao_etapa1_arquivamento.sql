@@ -164,7 +164,8 @@ DROP POLICY IF EXISTS "Autenticados leem histórico sem financeiro" ON public.hi
 CREATE POLICY "Autenticados leem histórico sem financeiro" ON public.historico_alteracoes FOR SELECT TO authenticated
 USING (public.is_staff() AND (NOT public.is_operacional_only() OR tabela <> ALL (ARRAY['fretes','viagens','contas_receber'])));
 
-DO $$
+
+DO $
 BEGIN
   IF NOT has_table_privilege('authenticated','public.fretes_financeiro','SELECT') THEN
     GRANT SELECT ON public.fretes_financeiro TO authenticated;
