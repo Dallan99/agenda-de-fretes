@@ -17,7 +17,6 @@ import { FormFrete } from "@/components/pendencia/FormFrete";
 import { ImportarFretes } from "@/components/pendencia/ImportarFretes";
 import { ddmm, ddmmaaaa, diasDoPeriodo, hojeIso, nomeDia, resumo, somarDias, textoResumo, type FreteP, type Ocorrencia } from "@/lib/pendencia";
 import { semAcento } from "@/lib/telefone";
-import { gerarOcorrencias } from "@/lib/pendencia";
 import { ArquivarVencidosEmLote } from "@/components/ArquivamentoFretes";
 
 export const Route = createFileRoute("/_authenticated/fretes")({
@@ -44,19 +43,12 @@ function Pendencia() {
       return data ?? [];
     },
   });
-  const fechamentosArquivados = useQuery({
-    queryKey: ["fechamentos-arquivados", f.inicio, f.fim],
-    enabled: mostrarArquivados,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("fretes_fechamentos").select("*").gte("data", f.inicio).lte("data", f.fim);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
   const ocorrenciasTela = mostrarArquivados
-    ? arquivados.data && fechamentosArquivados.data
-      ? gerarOcorrencias(arquivados.data as FreteP[], fechamentosArquivados.data, f.inicio, f.fim)
-      : []
+    ? (arquivados.data ?? []).map((frete: FreteP) => ({
+        chave: `${frete.id}|${frete.data_carregamento ?? h}`,
+        data: frete.data_carregamento ?? h,
+        frete,
+      }))
     : ocorrencias;
   const podeVerReceita = perfil !== "operacional";
   const { data: clientes = [] } = useQuery(clientesQuery);
@@ -75,7 +67,7 @@ function Pendencia() {
       (!f.cliente_id || o.frete.cliente_id === f.cliente_id) &&
       has(o.frete.origem, f.origem) && has(o.frete.destino, f.destino) && has(o.frete.codigo, f.lt));
   }, [ocorrenciasTela, f]);
-  const dias = diasDoPeriodo(f.inicio, f.fim);
+  const dias = mostrarArquivados ? [...new Set(lista.map((o) => o.data))].sort() : diasDoPeriodo(f.inicio, f.fim);
   const r = resumo(lista);
   const fretesVencidosVisiveis = [...new Map(lista.filter((o) => !o.fechamento && o.data < h && !mostrarArquivados).map((o) => [o.frete.id, o.frete])).values()];
 
@@ -119,8 +111,8 @@ function Pendencia() {
       </header>
       {!mostrarArquivados && <ResumoCards r={r} />}
       <Filtros f={f} set={set} clientes={clientes} />
-      {(erro || (mostrarArquivados && (arquivados.isError || fechamentosArquivados.isError))) ? <p className="rounded-xl border p-6 text-center text-destructive">Não foi possível carregar os fretes.</p>
-        : (carregando || (mostrarArquivados && (arquivados.isLoading || fechamentosArquivados.isLoading))) ? <p className="rounded-xl border p-6 text-center text-muted-foreground">Carregando…</p>
+      {(erro || (mostrarArquivados && arquivados.isError)) ? <p className="rounded-xl border p-6 text-center text-destructive">Não foi possível carregar os fretes.</p>
+        : (carregando || (mostrarArquivados && arquivados.isLoading)) ? <p className="rounded-xl border p-6 text-center text-muted-foreground">Carregando…</p>
         : <TabelaFretes dias={dias} ocorrencias={lista} podeEditar={podeEditar && !mostrarArquivados} podeArquivar={podeArquivar} arquivados={mostrarArquivados} onArquivamentoConcluido={() => { qc.invalidateQueries({ queryKey: ["fretes"] }); qc.invalidateQueries({ queryKey: ["fretes-arquivados"] }); }} clientes={clientes} podeVerReceita={podeVerReceita} onFechar={setFechando}
             onReabrir={(o) => confirm(`Reabrir o frete ${o.frete.codigo} de ${ddmm(o.data)}? A viagem criada será cancelada.`) && reabrir(o)}
             onEditar={(o) => setEditando(o.frete)} onExcluir={excluir} />}
