@@ -13,9 +13,10 @@ import { useAuth, nomePerfil } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, clientesQuery, dataBR, fretesQueryFor, horaBR, nomeCliente, STATUS_FRETE, TIPOS_VEICULO, type StatusFrete } from "@/lib/fretes";
 import { situacaoValidade } from "@/lib/vencimentos";
+import { montarDre } from "@/lib/dre";
 import {
   atrasada, listar, nomePorId, STATUS_EM_ANDAMENTO, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
-  type ContaPagar, type ContaReceber, type Viagem,
+  type ContaPagar, type ContaReceber, type Despesa, type Viagem,
 } from "@/lib/viagens";
 
 export const Route = createFileRoute("/")({
@@ -85,6 +86,7 @@ function VisaoGeral() {
   // Fase 4 (aparece sozinha quando o banco de Viagens e Financeiro estiver ativo).
   const viagens = useQuery(viagensQueryFor(perfil));
   const fase4 = viagens.isSuccess;
+  const despesas = useQuery({ queryKey: ["despesas_viagem"], queryFn: () => listar<Despesa>("despesas_viagem", "data"), enabled: fase4 && podeVerReceita, retry: tentarDeNovo });
   const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4 && verReceber, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: fase4 && verFinanceiro, retry: tentarDeNovo });
 
@@ -186,6 +188,10 @@ function VisaoGeral() {
   const viagensAndamento = (viagens.data ?? []).filter((v) => STATUS_EM_ANDAMENTO.includes(v.status)).length;
   const aReceber = (receber.data ?? []).filter((c) => c.status === "aberto").reduce((s, c) => s + Number(c.valor), 0);
   const aPagar = (pagar.data ?? []).filter((c) => ["pendente", "aprovado"].includes(c.status)).reduce((s, c) => s + Number(c.valor), 0);
+  const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const viagensMes = (viagens.data ?? []).filter((v) => v.status !== "cancelada" && !!v.programado_para && new Date(v.programado_para).getTime() >= inicioMes.getTime() && new Date(v.programado_para).getTime() <= Date.now());
+  const idsViagensMes = new Set(viagensMes.map((v) => v.id));
+  const resultadoMes = montarDre(viagensMes, (despesas.data ?? []).filter((d) => idsViagensMes.has(d.viagem_id)));
 
   const cards = [
     { label: "Fretes disponíveis", value: fretes.isLoading ? undefined : contar("disponivel"), icon: ClipboardList, to: "/fretes" },
@@ -257,6 +263,11 @@ function VisaoGeral() {
             <MiniCard rotulo="Viagens em andamento" valor={String(viagensAndamento)} para="/viagens" />
             <MiniCard rotulo="Viagens atrasadas" valor={String((viagens.data ?? []).filter(atrasada).length)} para="/viagens" />
             {verReceber && <MiniCard rotulo="A receber em aberto" valor={brl(aReceber)} para="/financeiro" />}
+            {podeVerReceita && <Link to="/relatorios" className="rounded-xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resultado do mês</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">{brl(resultadoMes.resultadoOperacional)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Margem: {resultadoMes.margemPct.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</p>
+            </Link>}
             {verFinanceiro && <MiniCard rotulo="A pagar" valor={brl(aPagar)} para="/financeiro" />}
           </div>
         )}
