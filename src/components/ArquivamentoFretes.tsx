@@ -8,7 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 type FreteArquivavel = { id: string; codigo: string; data_carregamento: string | null; status: string; tem_viagem?: boolean; arquivado?: boolean };
 
 export function freteVencido(f: FreteArquivavel) {
-  return !!f.data_carregamento && f.data_carregamento.slice(0, 10) < new Date().toLocaleDateString("en-CA") &&
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return !!f.data_carregamento && f.data_carregamento.slice(0, 10) < today &&
     ["disponivel", "negociacao"].includes(f.status) && !f.arquivado;
 }
 
