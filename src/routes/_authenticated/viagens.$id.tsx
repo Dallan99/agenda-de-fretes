@@ -16,7 +16,7 @@ import { useAuth } from "@/lib/auth";
 import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
-  atrasada, calcularResultado, CATEGORIAS_DESPESA, TIPOS_DESPESA, tipoDaDespesa, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
+  atrasada, calcularResultado, TIPOS_DESPESA, tipoDaDespesa, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
   motoristasOpcoesQuery, nomePorId, PROXIMOS_STATUS, rota, STATUS_PAGAR, STATUS_RECEBER, STATUS_VIAGEM,
   STATUS_VIAGEM_CLASSE, tentarDeNovo, transportadoresOpcoesQuery, veiculosOpcoesQuery,
   type ContaPagar, type ContaReceber, type Despesa, type StatusViagem, type Viagem, type ViagemEvento,
@@ -394,7 +394,7 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
             <li key={d.id} className="flex items-center justify-between gap-2 py-2">
               <div>
                 <p className="font-medium">{tipoDaDespesa(d)}</p>
-                <p className="text-xs text-muted-foreground">{d.descricao.replace(/^\\[[^\\]]+\\]\\s*/, "") || "Sem observação"} · {dataBR(d.data)}</p>
+                <p className="text-xs text-muted-foreground">{d.descricao.replace(/^\[[^\]]+\]\s*/, "") || "Sem observação"} · {dataBR(d.data)}</p>
               </div>
               <div className="flex items-center gap-1">
                 <span className="tabular-nums">{brl(d.valor)}</span>
