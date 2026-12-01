@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { clientesQuery, dataBR, fretesQueryFor, nomeCliente, STATUS_FRETE, type Frete, type StatusFrete } from "@/lib/fretes";
 import { baixarExcelRelatorio, baixarPDFRelatorio, type Relatorio } from "@/lib/relatorios";
 import { montarDre } from "@/lib/dre";
+import { calcularIcms } from "@/lib/icms";
 import {
   atrasada, calcularResultado, dataHoraBR, faltaTabela, listar, nomePorId, rota, STATUS_PAGAR, STATUS_RECEBER,
   STATUS_VIAGEM, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
@@ -21,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/relatorios")({
   component: Relatorios,
 });
 
-type Periodo = "mes" | "mes_anterior" | "90" | "ano" | "tudo";
+type Periodo = "hoje" | "ontem" | "semana" | "mes" | "mes_anterior" | "90" | "ano" | "tudo";
 const PERIODOS: Record<Periodo, string> = {
-  mes: "Este mês", mes_anterior: "Mês anterior", "90": "Últimos 90 dias", ano: "Este ano", tudo: "Todo o período",
+  hoje: "Hoje", ontem: "Ontem", semana: "Últimos 7 dias", mes: "Este mês", mes_anterior: "Mês anterior", "90": "Últimos 90 dias", ano: "Este ano", tudo: "Todo o período",
 };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -32,6 +33,9 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 function intervalo(p: Periodo): [string, string] | null {
   const hoje = new Date();
   if (p === "tudo") return null;
+  if (p === "hoje") return [iso(hoje), iso(hoje)];
+  if (p === "ontem") { const ontem = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1); return [iso(ontem), iso(ontem)]; }
+  if (p === "semana") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6)), iso(hoje)];
   if (p === "mes") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), iso(hoje)];
   if (p === "mes_anterior") return [iso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1)), iso(new Date(hoje.getFullYear(), hoje.getMonth(), 0))];
   if (p === "ano") return [iso(new Date(hoje.getFullYear(), 0, 1)), iso(hoje)];
@@ -306,6 +310,49 @@ function Relatorios() {
             titulo: "DRE", subtitulo: rotuloPeriodo,
             colunas: [{ titulo: "Linha" }, { titulo: "R$", alinhar: "right" as const }],
             linhas,
+          };
+        },
+      },
+      {
+        id: "diario", grupo: "Operação e Financeiro", titulo: "Relatório diário", usaPeriodo: true, fase4: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        descricao: "Viagens do dia, custos, despesas, resultado e ocorrências (use o período Hoje ou Ontem).",
+        montar: () => {
+          const viagensDoPeriodo = (viagens.data ?? []).filter((v) =>
+            v.status !== "cancelada" &&
+            (!clienteFiltro || v.cliente_id === clienteFiltro) &&
+            [v.programado_para, v.carregamento_em, v.entrega_em].some((data) => dentro(data, faixa)),
+          );
+          const ids = new Set(viagensDoPeriodo.map((v) => v.id));
+          const despesasPeriodo = (despesas.data ?? []).filter((d) => ids.has(d.viagem_id) && dentro(d.data, faixa));
+          const ocorrenciasPeriodo = (eventos.data ?? []).filter((e) =>
+            e.tipo === "ocorrencia" && ids.has(e.viagem_id) && dentro(e.ocorrido_em, faixa),
+          );
+          const despesasPorViagemPeriodo = new Map<string, number>();
+          for (const d of despesasPeriodo) despesasPorViagemPeriodo.set(d.viagem_id, (despesasPorViagemPeriodo.get(d.viagem_id) ?? 0) + Number(d.valor));
+          const ocorrenciasPorViagem = new Map<string, number>();
+          for (const e of ocorrenciasPeriodo) ocorrenciasPorViagem.set(e.viagem_id, (ocorrenciasPorViagem.get(e.viagem_id) ?? 0) + 1);
+          const linhas = viagensDoPeriodo.map((v) => {
+            const receita = Number(v.valor_cliente) || 0;
+            const icms = calcularIcms(receita, v.destino_uf).icms;
+            const transportador = Number(v.valor_transportador) || 0;
+            const despesasViagem = despesasPorViagemPeriodo.get(v.id) ?? 0;
+            return [v.numero, nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined), rota(v),
+              STATUS_VIAGEM[v.status], receita, icms, transportador, despesasViagem,
+              receita - transportador - despesasViagem, ocorrenciasPorViagem.get(v.id) ?? 0] as (string | number)[];
+          });
+          const total = ["Total", "", "", "", ...[4, 5, 6, 7, 8, 9].map((coluna) =>
+            linhas.reduce((soma, linha) => soma + Number(linha[coluna] ?? 0), 0),
+          )] as (string | number)[];
+          return {
+            titulo: "Relatório diário", subtitulo: rotuloPeriodo,
+            colunas: [
+              { titulo: "Viagem" }, { titulo: "Cliente" }, { titulo: "Rota" }, { titulo: "Status" },
+              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "ICMS R$", alinhar: "right" as const },
+              { titulo: "Transportador R$", alinhar: "right" as const }, { titulo: "Despesas no período R$", alinhar: "right" as const },
+              { titulo: "Resultado R$", alinhar: "right" as const }, { titulo: "Ocorrências", alinhar: "right" as const },
+            ],
+            linhas, total,
           };
         },
       },
