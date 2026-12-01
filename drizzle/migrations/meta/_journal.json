@@ -43,6 +43,13 @@
       "when": 1794847335868,
       "tag": "0005_pendencia_contratacao",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796088000000,
+      "tag": "0006_regularizacao_etapa1_arquivamento",
+      "breakpoints": true
     }
   ]
 }
