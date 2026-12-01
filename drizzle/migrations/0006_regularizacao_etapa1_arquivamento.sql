@@ -167,7 +167,20 @@ USING (public.is_staff() AND (NOT public.is_operacional_only() OR tabela <> ALL 
 
 REVOKE ALL ON FUNCTION public.arquivar_fretes_vencidos(uuid[]) FROM PUBLIC;
 
-DO $$
+DO $
+BEGIN
+  IF has_column_privilege('authenticated','public.fretes','valor_cliente','SELECT') THEN
+    REVOKE SELECT (valor_cliente) ON public.fretes FROM authenticated;
+  END IF;
+  IF has_column_privilege('authenticated','public.fretes','margem','SELECT') THEN
+    REVOKE SELECT (margem) ON public.fretes FROM authenticated;
+  END IF;
+  IF has_column_privilege('authenticated','public.viagens','valor_cliente','SELECT') THEN
+    REVOKE SELECT (valor_cliente) ON public.viagens FROM authenticated;
+  END IF;
+END $;
+
+DO $
 BEGIN
   IF NOT has_table_privilege('authenticated','public.fretes_financeiro','SELECT') THEN
     GRANT SELECT ON public.fretes_financeiro TO authenticated;
