@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { clientesQuery, dataBR, fretesQueryFor, nomeCliente, STATUS_FRETE, type Frete, type StatusFrete } from "@/lib/fretes";
 import { baixarExcelRelatorio, baixarPDFRelatorio, type Relatorio } from "@/lib/relatorios";
+import { montarDre } from "@/lib/dre";
 import {
   atrasada, calcularResultado, dataHoraBR, faltaTabela, listar, nomePorId, rota, STATUS_PAGAR, STATUS_RECEBER,
   STATUS_VIAGEM, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
@@ -276,6 +277,35 @@ function Relatorios() {
               { titulo: "Receita R$", alinhar: "right" }, { titulo: "Transportador R$", alinhar: "right" }, { titulo: "Despesas R$", alinhar: "right" },
               { titulo: "Resultado R$", alinhar: "right" }, { titulo: "Margem %", alinhar: "right", largura: 18 }],
             linhas, total: ["Total", "", "", "", t.receita, t.custo, t.despesas, t.resultado, t.margemPct],
+          };
+        },
+      },
+      {
+        id: "dre", grupo: "Operação e Financeiro", titulo: "DRE", usaPeriodo: true, fase4: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        descricao: "Receita, ICMS, custos, despesas por tipo e resultado do período.",
+        montar: () => {
+          const ids = new Set(listaViagens.map((v) => v.id));
+          const vs = listaViagens.filter((v) => v.status !== "cancelada");
+          const ds = (despesas.data ?? []).filter((d) => ids.has(d.viagem_id));
+          const dre = montarDre(vs, ds);
+          const linhas: (string | number)[][] = [
+            ["Receita bruta (com ICMS)", dre.receitaBruta],
+            ["(−) ICMS", dre.icms],
+            ["= Receita líquida", dre.receitaLiquida],
+            ["(−) Custo do transportador", dre.custoTransportador],
+            ...dre.despesasPorTipo.map((d) => [`(−) Despesas – ${d.tipo}`, d.valor] as (string | number)[]),
+            ["= Margem de contribuição", dre.margemContribuicao],
+            ["(−) Comissões (módulo em implantação)", dre.comissoes],
+            ["= Resultado operacional", dre.resultadoOperacional],
+            ["Margem %", dre.margemPct],
+            ["Viagens no período", dre.qtdViagens],
+            ["Viagens sem UF (ICMS não calculado)", dre.viagensSemUf],
+          ];
+          return {
+            titulo: "DRE", subtitulo: rotuloPeriodo,
+            colunas: [{ titulo: "Linha" }, { titulo: "R$", alinhar: "right" as const }],
+            linhas,
           };
         },
       },
