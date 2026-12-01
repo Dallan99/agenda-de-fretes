@@ -62,7 +62,7 @@ function Pendencia() {
   const lista = useMemo(() => {
     const has = (a: string, b: string) => !b || semAcento(a).includes(semAcento(b));
     return ocorrenciasTela.filter((o) =>
-      (f.status === "todos" || (f.status === "confirmados") === !!o.fechamento) &&
+      (mostrarArquivados || f.status === "todos" || (f.status === "confirmados") === !!o.fechamento) &&
       (!f.perfil || o.frete.tipo_veiculo === f.perfil) && (!f.tipo || o.frete.tipo_frete === f.tipo) &&
       (!f.cliente_id || o.frete.cliente_id === f.cliente_id) &&
       has(o.frete.origem, f.origem) && has(o.frete.destino, f.destino) && has(o.frete.codigo, f.lt));
