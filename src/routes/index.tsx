@@ -11,10 +11,10 @@ import { AppLayout } from "@/components/AppLayout";
 import { selectClasse } from "@/components/fase4";
 import { useAuth, nomePerfil } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, clientesQuery, dataBR, fretesQuery, horaBR, nomeCliente, STATUS_FRETE, TIPOS_VEICULO, type StatusFrete } from "@/lib/fretes";
+import { brl, clientesQuery, dataBR, fretesQueryFor, horaBR, nomeCliente, STATUS_FRETE, TIPOS_VEICULO, type StatusFrete } from "@/lib/fretes";
 import { situacaoValidade } from "@/lib/vencimentos";
 import {
-  atrasada, listar, nomePorId, STATUS_EM_ANDAMENTO, tentarDeNovo, transportadoresOpcoesQuery, vencida,
+  atrasada, listar, nomePorId, STATUS_EM_ANDAMENTO, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
   type ContaPagar, type ContaReceber, type Viagem,
 } from "@/lib/viagens";
 
@@ -38,6 +38,7 @@ function VisaoGeral() {
   const agora = new Date().getHours();
   const saudacao = agora < 12 ? "Bom dia" : agora < 18 ? "Boa tarde" : "Boa noite";
   const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
+  const podeVerReceita = perfil !== "operacional";
 
   const resumo = useQuery({
     queryKey: ["visao-geral-resumo"],
@@ -61,7 +62,7 @@ function VisaoGeral() {
     },
     staleTime: 30_000,
   });
-  const fretes = useQuery(fretesQuery);
+  const fretes = useQuery(fretesQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
   const transportadores = useQuery(transportadoresOpcoesQuery);
   const motoristas = useQuery({
@@ -81,7 +82,7 @@ function VisaoGeral() {
     },
   });
   // Fase 4 (aparece sozinha quando o banco de Viagens e Financeiro estiver ativo).
-  const viagens = useQuery({ queryKey: ["viagens"], queryFn: () => listar<Viagem>("viagens"), retry: tentarDeNovo });
+  const viagens = useQuery(viagensQueryFor(perfil));
   const fase4 = viagens.isSuccess;
   const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4 && verFinanceiro, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: fase4 && verFinanceiro, retry: tentarDeNovo });
@@ -96,6 +97,10 @@ function VisaoGeral() {
   // ---- Alertas automáticos (calculados a partir dos dados reais) ----
   const alertas = useMemo<Alerta[]>(() => {
     const lista: Alerta[] = [];
+    if (podeVerReceita) {
+      const semReceita = listaFretes.filter((f) => f.status !== "cancelado" && !Number(f.valor_cliente)).length;
+      if (semReceita) lista.push({ nivel: "atencao", texto: `${semReceita} frete(s) estão sem receita cadastrada.`, para: "/fretes" });
+    }
     const agoraMs = Date.now();
     const semTransportador = listaFretes.filter((f) => ["disponivel", "negociacao", "reservado"].includes(f.status) && f.data_carregamento);
     for (const f of semTransportador) {
@@ -126,7 +131,7 @@ function VisaoGeral() {
       if (recVencidos) lista.push({ nivel: "critico", texto: `${recVencidos} recebimento(s) vencido(s).`, para: "/financeiro" });
     }
     return lista.sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === "critico" ? -1 : 1));
-  }, [listaFretes, motoristas.data, documentos.data, fase4, viagens.data, pagar.data, receber.data, perfil]);
+  }, [listaFretes, motoristas.data, documentos.data, fase4, viagens.data, pagar.data, receber.data, perfil, podeVerReceita]);
 
   // ---- Gráficos (fretes não cancelados, com filtro de cliente) ----
   const fretesGrafico = useMemo(
@@ -134,6 +139,7 @@ function VisaoGeral() {
     [listaFretes, clienteFiltro],
   );
   const porMes = useMemo(() => {
+    if (!podeVerReceita) return [];
     const hoje = new Date();
     const base = Array.from({ length: meses }, (_, i) => {
       const d = new Date(hoje.getFullYear(), hoje.getMonth() - (meses - 1 - i), 1);
@@ -149,7 +155,7 @@ function VisaoGeral() {
       base[i]!.fretes += 1;
     }
     return base;
-  }, [fretesGrafico, meses]);
+  }, [fretesGrafico, meses, podeVerReceita]);
   const porStatus = useMemo(
     () => (Object.keys(STATUS_FRETE) as StatusFrete[])
       .filter((s) => s !== "cancelado")
@@ -290,7 +296,7 @@ function VisaoGeral() {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-3">
-          <section className="rounded-xl border bg-card p-5 xl:col-span-3">
+          {podeVerReceita && <section className="rounded-xl border bg-card p-5 xl:col-span-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base">FATURAMENTO PREVISTO POR MÊS</h3>
               <p className="text-sm text-muted-foreground">
@@ -316,7 +322,7 @@ function VisaoGeral() {
                 </ResponsiveContainer>
               </div>
             )}
-          </section>
+          </section>}
 
           <ListaBarras titulo="FRETES POR STATUS" itens={porStatus} carregando={fretes.isLoading} vazio="Nenhum frete cadastrado." />
           <ListaBarras titulo="FRETES POR TIPO DE VEÍCULO" itens={porVeiculo} carregando={fretes.isLoading} vazio="Nenhum frete cadastrado." />

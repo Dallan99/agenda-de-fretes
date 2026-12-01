@@ -2,11 +2,12 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { hojeIso, somarDias, PERFIS } from "@/lib/pendencia";
+import { nomeCliente, type Cliente } from "@/lib/fretes";
 
-export type FiltrosPendencia = { inicio: string; fim: string; status: "todos" | "abertos" | "confirmados"; perfil: string; tipo: string; origem: string; destino: string; lt: string };
+export type FiltrosPendencia = { inicio: string; fim: string; status: "todos" | "abertos" | "confirmados"; perfil: string; tipo: string; origem: string; destino: string; lt: string; cliente_id: string };
 const sel = "h-9 rounded-md border bg-background px-2 text-sm";
 
-export function Filtros({ f, set }: { f: FiltrosPendencia; set: (p: Partial<FiltrosPendencia>) => void }) {
+export function Filtros({ f, set, clientes }: { f: FiltrosPendencia; set: (p: Partial<FiltrosPendencia>) => void; clientes: Cliente[] }) {
   const h = hojeIso();
   const atalhos = [
     { t: "Hoje", i: h, f: h }, { t: "Amanhã", i: somarDias(h, 1), f: somarDias(h, 1) },
@@ -31,6 +32,9 @@ export function Filtros({ f, set }: { f: FiltrosPendencia; set: (p: Partial<Filt
         </select>
         <select aria-label="Perfil" className={sel} value={f.perfil} onChange={(e) => set({ perfil: e.target.value })}>
           <option value="">Todos os perfis</option>{PERFIS.map((p) => <option key={p}>{p}</option>)}
+        </select>
+        <select aria-label="Filtrar por cliente" className={sel} value={f.cliente_id} onChange={(e) => set({ cliente_id: e.target.value })}>
+          <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
         </select>
         <select aria-label="Tipo" className={sel} value={f.tipo} onChange={(e) => set({ tipo: e.target.value })}>
           <option value="">Diário e Spot</option><option value="diario">Diário</option><option value="spot">Spot</option>

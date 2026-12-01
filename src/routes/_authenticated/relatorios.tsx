@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { CabecalhoPagina, selectClasse } from "@/components/fase4";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { clientesQuery, dataBR, fretesQuery, nomeCliente, STATUS_FRETE, type Frete, type StatusFrete } from "@/lib/fretes";
+import { clientesQuery, dataBR, fretesQueryFor, nomeCliente, STATUS_FRETE, type Frete, type StatusFrete } from "@/lib/fretes";
 import { baixarExcelRelatorio, baixarPDFRelatorio, type Relatorio } from "@/lib/relatorios";
 import {
   atrasada, calcularResultado, dataHoraBR, faltaTabela, listar, nomePorId, rota, STATUS_PAGAR, STATUS_RECEBER,
-  STATUS_VIAGEM, tentarDeNovo, transportadoresOpcoesQuery, vencida,
+  STATUS_VIAGEM, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
   type ContaPagar, type ContaReceber, type Despesa, type Viagem, type ViagemEvento,
 } from "@/lib/viagens";
 
@@ -73,10 +73,11 @@ type Def = {
 function Relatorios() {
   const { perfil } = useAuth();
   const [periodo, setPeriodo] = useState<Periodo>("mes");
+  const [clienteFiltro, setClienteFiltro] = useState("");
   const faixa = intervalo(periodo);
   const rotuloPeriodo = PERIODOS[periodo];
 
-  const fretes = useQuery(fretesQuery);
+  const fretes = useQuery(fretesQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
   const transportadores = useQuery({
     queryKey: ["relatorio-transportadores"],
@@ -113,7 +114,7 @@ function Relatorios() {
   });
 
   // Fase 4: só existe depois que o banco for ativado.
-  const viagens = useQuery({ queryKey: ["viagens"], queryFn: () => listar<Viagem>("viagens"), retry: tentarDeNovo });
+  const viagens = useQuery(viagensQueryFor(perfil));
   const fase4Ativa = viagens.isSuccess;
   const despesas = useQuery({ queryKey: ["despesas_viagem"], queryFn: () => listar<Despesa>("despesas_viagem", "data"), enabled: fase4Ativa, retry: tentarDeNovo });
   const eventos = useQuery({ queryKey: ["relatorio-eventos"], queryFn: () => listar<ViagemEvento>("viagem_eventos", "ocorrido_em"), enabled: fase4Ativa, retry: tentarDeNovo });
@@ -127,7 +128,7 @@ function Relatorios() {
   const nomeTransp = (id: string | null) => (id ? nomePorId(transpOpcoes.data, id) : "A contratar");
 
   const defs = useMemo<Def[]>(() => {
-    const listaFretes = fretes.data ?? [];
+    const listaFretes = (fretes.data ?? []).filter((f) => !clienteFiltro || f.cliente_id === clienteFiltro);
     const naoCancelados = listaFretes.filter((f) => f.status !== "cancelado" && dentro(dataFrete(f), faixa));
     const clienteDe = (f: Frete) => nomeCliente(f.cliente_id ? clientesPorId.get(f.cliente_id) : undefined);
     const linhaFrete = (f: Frete): (string | number)[] => [
@@ -160,7 +161,11 @@ function Relatorios() {
     };
 
     // ---- Fase 4 ----
-    const listaViagens = (viagens.data ?? []).filter((v) => dentro(v.entrega_em ?? v.programado_para ?? v.criado_em, faixa));
+    const clientePorViagem = new Map((viagens.data ?? []).map((v) => [v.id, v.cliente_id]));
+    const receberFiltrado = (receber.data ?? []).filter((c) => !clienteFiltro || c.cliente_id === clienteFiltro);
+    const pagarFiltrado = (pagar.data ?? []).filter((c) => !clienteFiltro || clientePorViagem.get(c.viagem_id) === clienteFiltro);
+    const listaViagens = (viagens.data ?? []).filter((v) => (!clienteFiltro || v.cliente_id === clienteFiltro) && dentro(v.entrega_em ?? v.programado_para ?? v.criado_em, faixa));
+    const idsViagensFiltradas = new Set(listaViagens.map((v) => v.id));
     const despesasPorViagem = new Map<string, number>();
     for (const d of despesas.data ?? []) despesasPorViagem.set(d.viagem_id, (despesasPorViagem.get(d.viagem_id) ?? 0) + Number(d.valor));
     const viagemPorId = new Map((viagens.data ?? []).map((v) => [v.id, v]));
@@ -169,6 +174,7 @@ function Relatorios() {
     return [
       {
         id: "fretes-realizados", grupo: "Comercial", titulo: "Fretes realizados", usaPeriodo: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Fretes concluídos no período, com valores e margem.",
         montar: () => {
           const fs = listaFretes.filter((f) => f.status === "concluido" && dentro(dataFrete(f), faixa));
@@ -177,6 +183,7 @@ function Relatorios() {
       },
       {
         id: "fretes-disponiveis", grupo: "Comercial", titulo: "Fretes disponíveis", usaPeriodo: false,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Oportunidades disponíveis ou em negociação agora.",
         montar: () => {
           const fs = listaFretes.filter((f) => ["disponivel", "negociacao"].includes(f.status));
@@ -185,6 +192,7 @@ function Relatorios() {
       },
       {
         id: "faturamento", grupo: "Comercial", titulo: "Faturamento por mês", usaPeriodo: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Valores dos fretes não cancelados, agrupados pelo mês de carregamento.",
         montar: () => ({
           titulo: "Faturamento por mês", subtitulo: `${rotuloPeriodo} · base: fretes`, orientacao: "portrait",
@@ -196,16 +204,19 @@ function Relatorios() {
       },
       {
         id: "margem-rota", grupo: "Comercial", titulo: "Margem por rota", usaPeriodo: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Quais rotas dão mais resultado.",
         montar: () => ({ titulo: "Margem por rota", subtitulo: rotuloPeriodo, colunas: colAgrupado("Rota"), linhas: agrupado(rotaFrete), total: totalAgrupado() }),
       },
       {
         id: "rentabilidade-cliente", grupo: "Comercial", titulo: "Rentabilidade por cliente", usaPeriodo: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Faturamento e margem por cliente.",
         montar: () => ({ titulo: "Rentabilidade por cliente", subtitulo: rotuloPeriodo, colunas: colAgrupado("Cliente"), linhas: agrupado(clienteDe), total: totalAgrupado() }),
       },
       {
         id: "produtividade", grupo: "Comercial", titulo: "Produtividade comercial", usaPeriodo: true,
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Fretes lançados por responsável comercial.",
         montar: () => {
           const nomes = new Map((perfis.data ?? []).map((p) => [p.id, p.nome]));
@@ -249,7 +260,7 @@ function Relatorios() {
       },
       {
         id: "resultado-viagem", grupo: "Operação e Financeiro", titulo: "Resultado operacional", usaPeriodo: true, fase4: true,
-        perfis: ["admin", "diretoria", "financeiro"],
+        perfis: ["admin", "diretoria", "comercial", "financeiro"],
         descricao: "Receita − transportador − despesas, viagem a viagem.",
         montar: () => {
           const vs = listaViagens.filter((v) => v.status !== "cancelada");
@@ -272,7 +283,7 @@ function Relatorios() {
         perfis: ["admin", "diretoria", "financeiro"],
         descricao: "Pagamentos a transportadores aguardando aprovação ou pagamento.",
         montar: () => {
-          const cs = (pagar.data ?? []).filter((c) => ["pendente", "aprovado"].includes(c.status));
+          const cs = pagarFiltrado.filter((c) => ["pendente", "aprovado"].includes(c.status));
           return {
             titulo: "Pagamentos pendentes", subtitulo: "Situação atual", orientacao: "portrait",
             colunas: [{ titulo: "Previsto", largura: 22 }, { titulo: "Transportador" }, { titulo: "Viagem" }, { titulo: "Valor R$", alinhar: "right", largura: 28 }, { titulo: "Status", largura: 34 }],
@@ -286,7 +297,7 @@ function Relatorios() {
         perfis: ["admin", "diretoria", "financeiro"],
         descricao: "Cobranças em aberto, com destaque para as vencidas.",
         montar: () => {
-          const cs = (receber.data ?? []).filter((c) => c.status === "aberto");
+          const cs = receberFiltrado.filter((c) => c.status === "aberto");
           return {
             titulo: "Recebimentos pendentes", subtitulo: "Situação atual", orientacao: "portrait",
             colunas: [{ titulo: "Vencimento", largura: 24 }, { titulo: "Cliente" }, { titulo: "Viagem" }, { titulo: "Valor R$", alinhar: "right", largura: 28 }, { titulo: "Situação", largura: 22 }],
@@ -321,7 +332,7 @@ function Relatorios() {
         descricao: "Ocorrências registradas nas viagens, abertas e resolvidas.",
         montar: () => {
           const gravidade = { baixa: "Baixa", media: "Média", alta: "Alta" } as const;
-          const oc = (eventos.data ?? []).filter((e) => e.tipo === "ocorrencia" && dentro(e.ocorrido_em, faixa));
+          const oc = (eventos.data ?? []).filter((e) => e.tipo === "ocorrencia" && (!clienteFiltro || idsViagensFiltradas.has(e.viagem_id)) && dentro(e.ocorrido_em, faixa));
           return {
             titulo: "Ocorrências operacionais", subtitulo: rotuloPeriodo,
             colunas: [{ titulo: "Data", largura: 30 }, { titulo: "Viagem" }, { titulo: "Ocorrência" }, { titulo: "Gravidade", largura: 20 }, { titulo: "Situação", largura: 22 }, { titulo: "Detalhes" }],
@@ -341,7 +352,7 @@ function Relatorios() {
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fretes.data, clientesPorId, transportadores.data, transpOpcoes.data, motoristas.data, documentos.data, perfis.data,
-    viagens.data, despesas.data, eventos.data, receber.data, pagar.data, periodo]);
+    viagens.data, despesas.data, eventos.data, receber.data, pagar.data, periodo, clienteFiltro]);
 
   const visiveis = defs.filter((d) => !d.perfis || d.perfis.includes(perfil));
   const grupos = ["Comercial", "Cadastros", "Operação e Financeiro"] as const;
@@ -367,6 +378,9 @@ function Relatorios() {
   return (
     <main className="space-y-5 p-4 md:p-6">
       <CabecalhoPagina titulo="Relatórios" subtitulo="Relatórios gerenciais com dados reais, em Excel ou PDF.">
+        <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
+          <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
+        </select>
         <select aria-label="Período" className={`${selectClasse} sm:w-48`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
           {Object.entries(PERIODOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>

@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { selectClasse } from "@/components/fase4";
-import { brl, calcularMargem, clientesQuery, dataBR, fretesQuery, nomeCliente } from "@/lib/fretes";
+import { useAuth } from "@/lib/auth";
+import { brl, calcularMargem, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
   db, deInputDataHora, mensagemErro, motoristasOpcoesQuery, paraInputDataHora,
   transportadoresOpcoesQuery, veiculosOpcoesQuery, type Opcao, type Viagem,
@@ -18,8 +19,10 @@ type Props = { viagem?: Viagem; freteId?: string; onFechar: (idCriado?: string) 
 /** Cria uma viagem a partir de um frete, ou edita os vínculos/horários de uma existente. */
 export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
   const qc = useQueryClient();
+  const { perfil } = useAuth();
+  const podeVerReceita = perfil !== "operacional";
   const nova = !viagem;
-  const fretes = useQuery(fretesQuery);
+  const fretes = useQuery(fretesQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
   const transportadores = useQuery(transportadoresOpcoesQuery);
   const motoristas = useQuery(motoristasOpcoesQuery);
@@ -32,7 +35,7 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
     veiculo_id: viagem?.veiculo_id ?? "",
     programado_para: paraInputDataHora(viagem?.programado_para),
     previsao_chegada: paraInputDataHora(viagem?.previsao_chegada),
-    valor_cliente: viagem ? String(viagem.valor_cliente) : "",
+    valor_cliente: podeVerReceita && viagem ? String(viagem.valor_cliente ?? 0) : "",
     valor_transportador: viagem ? String(viagem.valor_transportador) : "",
     observacoes: viagem?.observacoes ?? "",
   });
@@ -48,17 +51,17 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
 
   // Frete escolhido antes de a lista carregar (atalho da tela de Fretes): preenche os valores uma vez.
   useEffect(() => {
-    if (nova && frete && form.valor_cliente === "" && form.valor_transportador === "") {
-      setForm((p) => ({ ...p, valor_cliente: String(frete.valor_cliente), valor_transportador: String(frete.valor_transportador) }));
+    if (nova && frete && form.valor_transportador === "") {
+      setForm((p) => ({ ...p, ...(podeVerReceita ? { valor_cliente: String(frete.valor_cliente ?? 0) } : {}), valor_transportador: String(frete.valor_transportador) }));
     }
-  }, [nova, frete, form.valor_cliente, form.valor_transportador]);
+  }, [nova, frete, form.valor_cliente, form.valor_transportador, podeVerReceita]);
 
   function escolherFrete(id: string) {
     const f = fretes.data?.find((x) => x.id === id);
     setForm((p) => ({
       ...p,
       frete_id: id,
-      valor_cliente: f ? String(f.valor_cliente) : p.valor_cliente,
+      ...(podeVerReceita && f ? { valor_cliente: String(f.valor_cliente ?? 0) } : {}),
       valor_transportador: f ? String(f.valor_transportador) : p.valor_transportador,
     }));
   }
@@ -81,7 +84,7 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
       veiculo_id: form.veiculo_id || null,
       programado_para: deInputDataHora(form.programado_para),
       previsao_chegada: deInputDataHora(form.previsao_chegada),
-      valor_cliente: Number(form.valor_cliente) || 0,
+      ...(podeVerReceita ? { valor_cliente: Number(form.valor_cliente) || 0 } : {}),
       valor_transportador: Number(form.valor_transportador) || 0,
       observacoes: form.observacoes.trim() || null,
     };
@@ -171,18 +174,18 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
             <Label>Previsão de chegada</Label>
             <Input type="datetime-local" value={form.previsao_chegada} onChange={(e) => set("previsao_chegada", e.target.value)} />
           </div>
-          <div className="space-y-1">
-            <Label>Valor cobrado do cliente</Label>
+          {podeVerReceita && <div className="space-y-1">
+            <Label>Valor cobrado do cliente (receita, sem ICMS)</Label>
             <Input type="number" min={0} step="0.01" value={form.valor_cliente} onChange={(e) => set("valor_cliente", e.target.value)} />
-          </div>
+          </div>}
           <div className="space-y-1">
             <Label>Valor ao transportador</Label>
             <Input type="number" min={0} step="0.01" value={form.valor_transportador} onChange={(e) => set("valor_transportador", e.target.value)} />
           </div>
         </div>
-        <p className={`text-sm ${margem.reais < 0 ? "text-destructive" : "text-muted-foreground"}`}>
+        {podeVerReceita && <p className={`text-sm ${margem.reais < 0 ? "text-destructive" : "text-muted-foreground"}`}>
           Margem prevista (antes das despesas): <b>{brl(margem.reais)}</b> ({margem.pct}%)
-        </p>
+        </p>}
 
         <div className="space-y-1">
           <Label>Observações</Label>

@@ -248,12 +248,17 @@ export async function listar<T>(tabela: string, ordem = "criado_em", asc = false
   return (data ?? []) as T[];
 }
 
-export const viagensQuery = {
-  queryKey: ["viagens"],
-  queryFn: () => listar<Viagem>("viagens"),
-  staleTime: 15_000,
-  retry: tentarDeNovo,
-};
+export function viagensQueryFor(perfil: string) {
+  const fonte = perfil === "operacional" ? "viagens_operacional" : "viagens_financeiro";
+  return {
+    queryKey: ["viagens", perfil],
+    queryFn: () => listar<Viagem>(fonte),
+    staleTime: 15_000,
+    retry: tentarDeNovo,
+  };
+}
+
+export const viagensQuery = viagensQueryFor("admin");
 
 export const despesasQuery = {
   queryKey: ["despesas_viagem"],

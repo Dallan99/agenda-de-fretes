@@ -52,6 +52,7 @@ function Financeiro() {
   const transportadores = useQuery(transportadoresOpcoesQuery);
 
   const [periodo, setPeriodo] = useState<Periodo>("mes");
+  const [clienteFiltro, setClienteFiltro] = useState("");
   const [gerar, setGerar] = useState<{ tipo: "receber" | "pagar"; viagem: Viagem } | null>(null);
   const [pagando, setPagando] = useState<ContaPagar | null>(null);
   const [recebendo, setRecebendo] = useState<ContaReceber | null>(null);
@@ -70,8 +71,9 @@ function Financeiro() {
   if (erro && faltaTabela(erro)) return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, a pagar e resultado." /><AguardandoAtivacao /></main>;
 
   const carregando = receber.isLoading || pagar.isLoading || viagens.isLoading;
-  const contasReceber = receber.data ?? [];
-  const contasPagar = pagar.data ?? [];
+  const contasReceber = (receber.data ?? []).filter((c) => !clienteFiltro || c.cliente_id === clienteFiltro);
+  const contasPagar = (pagar.data ?? []).filter((c) => !clienteFiltro || viagensPorId.get(c.viagem_id)?.cliente_id === clienteFiltro);
+  const viagensFiltradas = (viagens.data ?? []).filter((v) => !clienteFiltro || v.cliente_id === clienteFiltro);
   const rotuloViagem = (id: string) => {
     const v = viagensPorId.get(id);
     return v ? `${v.numero} · ${rota(v)}` : "—";
@@ -88,12 +90,12 @@ function Financeiro() {
   // Viagens já entregues ainda sem cobrança ou sem pagamento lançado.
   const comCobranca = new Set(contasReceber.filter((c) => c.status !== "cancelado").map((c) => c.viagem_id));
   const comPagamento = new Set(contasPagar.filter((c) => c.status !== "cancelado").map((c) => c.viagem_id));
-  const entregues = (viagens.data ?? []).filter((v) => ["entregue", "finalizada"].includes(v.status));
+  const entregues = viagensFiltradas.filter((v) => ["entregue", "finalizada"].includes(v.status));
   const semCobranca = entregues.filter((v) => !comCobranca.has(v.id));
   const semPagamento = entregues.filter((v) => !comPagamento.has(v.id) && v.transportador_id);
 
   // Resultado: viagens não canceladas, pelo período da entrega (ou da programação, se ainda não entregue).
-  const viagensResultado = (viagens.data ?? []).filter((v) => v.status !== "cancelada" && noPeriodo(v.entrega_em ?? v.programado_para ?? v.criado_em, periodo));
+  const viagensResultado = viagensFiltradas.filter((v) => v.status !== "cancelada" && noPeriodo(v.entrega_em ?? v.programado_para ?? v.criado_em, periodo));
   const total = calcularResultado(
     viagensResultado.reduce((s, v) => s + Number(v.valor_cliente), 0),
     viagensResultado.reduce((s, v) => s + Number(v.valor_transportador), 0),
@@ -137,7 +139,11 @@ function Financeiro() {
 
   return (
     <main className="space-y-4 p-4 md:p-6">
-      <CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, contas a pagar e resultado operacional." />
+      <CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, contas a pagar e resultado operacional.">
+        <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
+          <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
+        </select>
+      </CabecalhoPagina>
 
       {!!erro && <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os dados. {mensagemErro(erro)}</div>}
 

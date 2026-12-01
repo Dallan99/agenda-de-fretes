@@ -13,7 +13,7 @@ import { AguardandoAtivacao, Indicador, selectClasse } from "@/components/fase4"
 import { abrirArquivo, NovaContaPagarDialog, NovaContaReceberDialog } from "@/components/ContasDialogs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { brl, clientesQuery, dataBR, fretesQuery, nomeCliente } from "@/lib/fretes";
+import { brl, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
   atrasada, calcularResultado, CATEGORIAS_DESPESA, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
   motoristasOpcoesQuery, nomePorId, PROXIMOS_STATUS, rota, STATUS_PAGAR, STATUS_RECEBER, STATUS_VIAGEM,
@@ -31,6 +31,7 @@ type Documento = { id: string; nome: string; storage_path: string; criado_em: st
 function DetalheViagem() {
   const { id } = Route.useParams();
   const { perfil } = useAuth();
+  const podeVerReceita = perfil !== "operacional";
   const qc = useQueryClient();
   const operar = ["admin", "operacional"].includes(perfil);
   const financeiro = ["admin", "financeiro"].includes(perfil);
@@ -38,9 +39,10 @@ function DetalheViagem() {
   const lancarDespesa = ["admin", "operacional", "financeiro"].includes(perfil);
 
   const viagem = useQuery({
-    queryKey: ["viagem", id],
+    queryKey: ["viagem", id, perfil],
     queryFn: async () => {
-      const { data, error } = await db.from("viagens").select("*").eq("id", id).maybeSingle();
+      const fonte = perfil === "operacional" ? "viagens_operacional" : "viagens_financeiro";
+      const { data, error } = await db.from(fonte).select("*").eq("id", id).maybeSingle();
       if (error) throw error;
       return data as Viagem | null;
     },
@@ -89,7 +91,7 @@ function DetalheViagem() {
     },
   });
   const { data: clientes = [] } = useQuery(clientesQuery);
-  const fretes = useQuery(fretesQuery);
+  const fretes = useQuery(fretesQueryFor(perfil));
   const transportadores = useQuery(transportadoresOpcoesQuery);
   const motoristas = useQuery(motoristasOpcoesQuery);
   const veiculos = useQuery(veiculosOpcoesQuery);
@@ -113,7 +115,7 @@ function DetalheViagem() {
 
   const cliente = v.cliente_id ? clientes.find((c) => c.id === v.cliente_id) : undefined;
   const frete = fretes.data?.find((f) => f.id === v.frete_id);
-  const resultado = calcularResultado(Number(v.valor_cliente), Number(v.valor_transportador), totalDespesas);
+  const resultado = podeVerReceita ? calcularResultado(Number(v.valor_cliente), Number(v.valor_transportador), totalDespesas) : null;
   const proximos = PROXIMOS_STATUS[v.status] ?? [];
 
   async function mudarStatus(novo: StatusViagem) {
@@ -137,6 +139,7 @@ function DetalheViagem() {
           <p className="text-sm text-muted-foreground">{rota(v)} · {nomeCliente(cliente)}</p>
         </div>
         <Badge className={STATUS_VIAGEM_CLASSE[v.status]}>{STATUS_VIAGEM[v.status]}</Badge>
+        {podeVerReceita && !Number(v.valor_cliente) && <Badge variant="destructive">Este frete está sem receita</Badge>}
         {atrasada(v) && <Badge className="bg-destructive/10 text-destructive"><AlertTriangle className="mr-1 h-3 w-3" /> Atrasada</Badge>}
         <div className="flex-1" />
         {operar && !["finalizada", "cancelada"].includes(v.status) && (
@@ -181,7 +184,7 @@ function DetalheViagem() {
         </section>
 
         <aside className="space-y-4">
-          <section className="space-y-3 rounded-xl border bg-card p-4">
+          {podeVerReceita && resultado && <section className="space-y-3 rounded-xl border bg-card p-4">
             <h2 className="text-lg">Resultado da viagem</h2>
             <div className="grid grid-cols-2 gap-2">
               <Indicador rotulo="Receita" valor={brl(resultado.receita)} />
@@ -190,7 +193,7 @@ function DetalheViagem() {
               <Indicador rotulo="Resultado" valor={brl(resultado.resultado)} destaque={resultado.resultado < 0 ? "negativo" : "positivo"} />
             </div>
             <p className="text-sm text-muted-foreground">Margem: <b className={resultado.resultado < 0 ? "text-destructive" : ""}>{resultado.margemPct}%</b></p>
-          </section>
+          </section>}
 
           <Despesas viagemId={v.id} despesas={despesas.data ?? []} podeLancar={lancarDespesa} podeApagar={financeiro} />
 

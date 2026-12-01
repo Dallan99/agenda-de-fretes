@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Copy, Download, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/lib/auth";
+import { clientesQuery, nomeCliente } from "@/lib/fretes";
 import { supabase } from "@/integrations/supabase/client";
 import { useFretes, useFecharFrete } from "@/hooks/useFretes";
 import { ResumoCards } from "@/components/pendencia/ResumoCards";
@@ -24,11 +25,14 @@ export const Route = createFileRoute("/_authenticated/fretes")({
 
 function Pendencia() {
   const h = hojeIso();
-  const [f, setF] = useState<FiltrosPendencia>({ inicio: h, fim: somarDias(h, 2), status: "todos", perfil: "", tipo: "", origem: "", destino: "", lt: "" });
+  const [f, setF] = useState<FiltrosPendencia>({ inicio: h, fim: somarDias(h, 2), status: "todos", perfil: "", tipo: "", origem: "", destino: "", lt: "", cliente_id: "" });
   const set = (p: Partial<FiltrosPendencia>) => setF((v) => ({ ...v, ...p }));
   const { ocorrencias, carregando, erro } = useFretes(f.inicio, f.fim);
   const { fechar, reabrir } = useFecharFrete();
   const { perfil } = useAuth();
+  const podeVerReceita = perfil !== "operacional";
+  const { data: clientes = [] } = useQuery(clientesQuery);
+  const clientesPorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
   const qc = useQueryClient();
   const podeEditar = ["admin", "operacional"].includes(perfil);
   const [fechando, setFechando] = useState<Ocorrencia | null>(null);
@@ -40,6 +44,7 @@ function Pendencia() {
     return ocorrencias.filter((o) =>
       (f.status === "todos" || (f.status === "confirmados") === !!o.fechamento) &&
       (!f.perfil || o.frete.tipo_veiculo === f.perfil) && (!f.tipo || o.frete.tipo_frete === f.tipo) &&
+      (!f.cliente_id || o.frete.cliente_id === f.cliente_id) &&
       has(o.frete.origem, f.origem) && has(o.frete.destino, f.destino) && has(o.frete.codigo, f.lt));
   }, [ocorrencias, f]);
   const dias = diasDoPeriodo(f.inicio, f.fim);
@@ -53,8 +58,9 @@ function Pendencia() {
     qc.invalidateQueries({ queryKey: ["fretes"] });
   }
   function exportar() {
-    const linhas = [["Data", "Dia", "Hora", "LT", "Origem", "Destino", "Perfil", "Motorista", "Frete", "Tipo"],
-      ...lista.map((o) => [ddmmaaaa(o.data), nomeDia(o.data), o.frete.hora_carregamento?.slice(0, 5) ?? "", o.frete.codigo, o.frete.origem, o.frete.destino,
+    const linhas = [["Data", "Dia", "Hora", "LT", "Cliente", "Origem", "UF destino", "Destino", "Perfil", "Motorista", "Frete", "Tipo"],
+      ...lista.map((o) => [ddmmaaaa(o.data), nomeDia(o.data), o.frete.hora_carregamento?.slice(0, 5) ?? "", o.frete.codigo,
+        nomeCliente(o.frete.cliente_id ? clientesPorId.get(o.frete.cliente_id) : undefined), o.frete.origem, o.frete.destino_uf ?? "", o.frete.destino,
         o.frete.tipo_veiculo, o.fechamento?.motorista ?? "A contratar", String(o.frete.valor_transportador).replace(".", ","), o.frete.tipo_frete === "diario" ? "Diário" : "Spot"])];
     const csv = "\ufeff" + linhas.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(";")).join("\n");
     const a = document.createElement("a");
@@ -81,10 +87,10 @@ function Pendencia() {
         </div>
       </header>
       <ResumoCards r={r} />
-      <Filtros f={f} set={set} />
+      <Filtros f={f} set={set} clientes={clientes} />
       {erro ? <p className="rounded-xl border p-6 text-center text-destructive">Não foi possível carregar os fretes.</p>
         : carregando ? <p className="rounded-xl border p-6 text-center text-muted-foreground">Carregando…</p>
-        : <TabelaFretes dias={dias} ocorrencias={lista} podeEditar={podeEditar} onFechar={setFechando}
+        : <TabelaFretes dias={dias} ocorrencias={lista} podeEditar={podeEditar} clientes={clientes} podeVerReceita={podeVerReceita} onFechar={setFechando}
             onReabrir={(o) => confirm(`Reabrir o frete ${o.frete.codigo} de ${ddmm(o.data)}? A viagem criada será cancelada.`) && reabrir(o)}
             onEditar={(o) => setEditando(o.frete)} onExcluir={excluir} />}
       {fechando && <ModalFecharFrete o={fechando} onConfirmar={(d) => fechar(fechando, d)} onFechar={() => setFechando(null)} />}

@@ -4,15 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { gerarOcorrencias, type Ocorrencia } from "@/lib/pendencia";
 import { useAuth } from "@/lib/auth";
+import { fretesQueryFor } from "@/lib/fretes";
 
-export const fretesPendenciaQuery = queryOptions({
-  queryKey: ["fretes"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("fretes").select("*").order("criado_em", { ascending: false }).limit(5000);
-    if (error) throw error;
-    return data;
-  },
-});
 const fechamentosQuery = (inicio: string, fim: string) => queryOptions({
   queryKey: ["fechamentos", inicio, fim],
   queryFn: async () => {
@@ -25,7 +18,8 @@ const fechamentosQuery = (inicio: string, fim: string) => queryOptions({
 /** Fretes + fechamentos do período, com atualização em tempo real. */
 export function useFretes(inicio: string, fim: string) {
   const qc = useQueryClient();
-  const fretes = useQuery(fretesPendenciaQuery);
+  const { perfil } = useAuth();
+  const fretes = useQuery(fretesQueryFor(perfil));
   const fech = useQuery(fechamentosQuery(inicio, fim));
   useEffect(() => {
     const canal = supabase.channel("pendencia")

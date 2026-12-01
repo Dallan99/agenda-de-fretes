@@ -12,7 +12,7 @@ import { brl, clientesQuery, nomeCliente } from "@/lib/fretes";
 import { semAcento } from "@/lib/telefone";
 import {
   atrasada, dataHoraBR, exportarExcel, faltaTabela, nomePorId, rota, STATUS_EM_ANDAMENTO, STATUS_VIAGEM,
-  STATUS_VIAGEM_CLASSE, transportadoresOpcoesQuery, viagensQuery, type StatusViagem,
+  STATUS_VIAGEM_CLASSE, transportadoresOpcoesQuery, viagensQueryFor, type StatusViagem,
 } from "@/lib/viagens";
 
 export const Route = createFileRoute("/_authenticated/viagens/")({
@@ -26,11 +26,13 @@ function Viagens() {
   const { perfil } = useAuth();
   const navigate = useNavigate();
   const podeEditar = ["admin", "operacional"].includes(perfil);
-  const consulta = useQuery(viagensQuery);
+  const podeVerReceita = perfil !== "operacional";
+  const consulta = useQuery(viagensQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
   const transportadores = useQuery(transportadoresOpcoesQuery);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("andamento");
+  const [clienteFiltro, setClienteFiltro] = useState("");
   const [nova, setNova] = useState(false);
   const clientesPorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
 
@@ -45,9 +47,9 @@ function Viagens() {
         : filtro === "andamento" ? STATUS_EM_ANDAMENTO.includes(v.status)
         : filtro === "atrasadas" ? atrasada(v)
         : v.status === filtro;
-      return (!q || texto.includes(q)) && passaFiltro;
+      return (!q || texto.includes(q)) && passaFiltro && (!clienteFiltro || v.cliente_id === clienteFiltro);
     });
-  }, [todas, busca, filtro, clientesPorId, transportadores.data]);
+  }, [todas, busca, filtro, clienteFiltro, clientesPorId, transportadores.data]);
 
   const emAndamento = todas.filter((v) => STATUS_EM_ANDAMENTO.includes(v.status)).length;
   const atrasadas = todas.filter(atrasada).length;
@@ -65,7 +67,7 @@ function Viagens() {
         "Carregamento programado": dataHoraBR(v.programado_para),
         "Previsão de chegada": dataHoraBR(v.previsao_chegada),
         Entrega: dataHoraBR(v.entrega_em),
-        "Valor cliente": Number(v.valor_cliente),
+        ...(podeVerReceita ? { "Valor cliente": Number(v.valor_cliente) } : {}),
         "Valor transportador": Number(v.valor_transportador),
       })),
       "viagens-conexvelo",
@@ -102,6 +104,9 @@ function Viagens() {
               <option value="todas">Todas</option>
               {Object.entries(STATUS_VIAGEM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
+            <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-60`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
+              <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
+            </select>
           </section>
 
           {consulta.isError ? (
@@ -127,13 +132,14 @@ function Viagens() {
                     <tr>
                       <th className="px-3 py-3">Viagem / Cliente</th><th className="px-3 py-3">Rota</th><th className="px-3 py-3">Transportador</th>
                       <th className="px-3 py-3">Programado</th><th className="px-3 py-3">Previsão chegada</th><th className="px-3 py-3">Status</th>
-                      <th className="px-3 py-3 text-right">Valor cliente</th><th className="px-3 py-3" />
+                      {podeVerReceita && <th className="px-3 py-3 text-right">Valor cliente</th>}<th className="px-3 py-3" />
                     </tr>
                   </thead>
                   <tbody className="divide-y">
                     {lista.map((v) => (
                       <tr key={v.id} className="cursor-pointer hover:bg-muted/30" onClick={() => navigate({ to: "/viagens/$id", params: { id: v.id } })}>
-                        <td className="px-3 py-3"><div className="font-semibold">{v.numero}</div><div className="text-xs text-muted-foreground">{nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined)}</div></td>
+                        <td className="px-3 py-3"><div className="font-semibold">{v.numero}</div><div className="text-xs text-muted-foreground">{nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined)}</div>
+                          {podeVerReceita && !Number(v.valor_cliente) && <Badge variant="destructive" className="mt-1 text-[10px]">Este frete está sem receita</Badge>}</td>
                         <td className="px-3 py-3">{rota(v)}</td>
                         <td className="px-3 py-3">{v.transportador_id ? nomePorId(transportadores.data, v.transportador_id) : <span className="text-amber-600">A contratar</span>}</td>
                         <td className="px-3 py-3">{dataHoraBR(v.programado_para)}</td>
@@ -142,7 +148,7 @@ function Viagens() {
                           {atrasada(v) && <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-destructive"><AlertTriangle className="h-3 w-3" /> Atrasada</span>}
                         </td>
                         <td className="px-3 py-3"><Badge className={STATUS_VIAGEM_CLASSE[v.status]}>{STATUS_VIAGEM[v.status]}</Badge></td>
-                        <td className="px-3 py-3 text-right tabular-nums">{brl(v.valor_cliente)}</td>
+                        {podeVerReceita && <td className="px-3 py-3 text-right tabular-nums">{brl(v.valor_cliente)}</td>}
                         <td className="px-3 py-3 text-right">
                           <Button size="sm" variant="outline" asChild onClick={(e) => e.stopPropagation()}>
                             <Link to="/viagens/$id" params={{ id: v.id }}>Abrir</Link>

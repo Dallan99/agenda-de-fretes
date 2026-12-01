@@ -78,15 +78,20 @@ export function textoAnuncio(fretes: FreteAnuncio[], telefone: string, link?: st
   return [cab, corpo, rod].filter(Boolean).join("\n\n");
 }
 
-export const fretesQuery = queryOptions({
-  queryKey: ["fretes"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("fretes").select("*").order("criado_em", { ascending: false }).limit(5000);
-    if (error) throw error;
-    return data;
-  },
-  staleTime: 30_000,
-});
+export function fretesQueryFor(perfil: string) {
+  const fonte = perfil === "operacional" ? "fretes_operacional" : "fretes_financeiro";
+  return queryOptions({
+    queryKey: ["fretes", perfil],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from(fonte).select("*").order("criado_em", { ascending: false }).limit(5000);
+      if (error) throw error;
+      return data as Frete[];
+    },
+    staleTime: 30_000,
+  });
+}
+
+export const fretesQuery = fretesQueryFor("admin");
 
 export const clientesQuery = queryOptions({
   queryKey: ["clientes"],
