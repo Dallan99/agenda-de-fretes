@@ -38,6 +38,7 @@ function VisaoGeral() {
   const agora = new Date().getHours();
   const saudacao = agora < 12 ? "Bom dia" : agora < 18 ? "Boa tarde" : "Boa noite";
   const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
+  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
   const podeVerReceita = perfil !== "operacional";
 
   const resumo = useQuery({
@@ -84,7 +85,7 @@ function VisaoGeral() {
   // Fase 4 (aparece sozinha quando o banco de Viagens e Financeiro estiver ativo).
   const viagens = useQuery(viagensQueryFor(perfil));
   const fase4 = viagens.isSuccess;
-  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4 && verFinanceiro, retry: tentarDeNovo });
+  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4 && verReceber, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: fase4 && verFinanceiro, retry: tentarDeNovo });
 
   const [meses, setMeses] = useState<Meses>(6);
@@ -131,7 +132,7 @@ function VisaoGeral() {
       if (recVencidos) lista.push({ nivel: "critico", texto: `${recVencidos} recebimento(s) vencido(s).`, para: "/financeiro" });
     }
     return lista.sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === "critico" ? -1 : 1));
-  }, [listaFretes, motoristas.data, documentos.data, fase4, viagens.data, pagar.data, receber.data, perfil, podeVerReceita]);
+  }, [listaFretes, motoristas.data, documentos.data, fase4, viagens.data, pagar.data, receber.data, perfil, podeVerReceita, verReceber]);
 
   // ---- Gráficos (fretes não cancelados, com filtro de cliente) ----
   const fretesGrafico = useMemo(
@@ -255,7 +256,7 @@ function VisaoGeral() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MiniCard rotulo="Viagens em andamento" valor={String(viagensAndamento)} para="/viagens" />
             <MiniCard rotulo="Viagens atrasadas" valor={String((viagens.data ?? []).filter(atrasada).length)} para="/viagens" />
-            {verFinanceiro && <MiniCard rotulo="A receber em aberto" valor={brl(aReceber)} para="/financeiro" />}
+            {verReceber && <MiniCard rotulo="A receber em aberto" valor={brl(aReceber)} para="/financeiro" />}
             {verFinanceiro && <MiniCard rotulo="A pagar" valor={brl(aPagar)} para="/financeiro" />}
           </div>
         )}

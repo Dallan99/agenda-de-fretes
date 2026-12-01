@@ -35,7 +35,8 @@ function DetalheViagem() {
   const qc = useQueryClient();
   const operar = ["admin", "operacional"].includes(perfil);
   const financeiro = ["admin", "financeiro"].includes(perfil);
-  const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
+  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const verPagar = ["admin", "diretoria", "financeiro"].includes(perfil);
   const lancarDespesa = ["admin", "operacional", "financeiro"].includes(perfil);
 
   const viagem = useQuery({
@@ -74,7 +75,7 @@ function DetalheViagem() {
   });
   const receber = useQuery({
     queryKey: ["viagem", id, "receber"],
-    enabled: verFinanceiro,
+    enabled: verReceber,
     queryFn: async () => {
       const { data, error } = await db.from("contas_receber").select("*").eq("viagem_id", id).neq("status", "cancelado");
       if (error) throw error;
@@ -83,7 +84,7 @@ function DetalheViagem() {
   });
   const pagar = useQuery({
     queryKey: ["viagem", id, "pagar"],
-    enabled: verFinanceiro,
+    enabled: verPagar,
     queryFn: async () => {
       const { data, error } = await db.from("contas_pagar").select("*").eq("viagem_id", id).neq("status", "cancelado");
       if (error) throw error;
@@ -199,18 +200,18 @@ function DetalheViagem() {
 
           <Anexos viagemId={v.id} documentos={documentos.data ?? []} podeAnexar={operar} />
 
-          {verFinanceiro && (
+          {verReceber && (
             <section className="space-y-3 rounded-xl border bg-card p-4">
               <h2 className="text-lg">Financeiro</h2>
-              {receber.isError || pagar.isError ? (
+              {receber.isError || (verPagar && pagar.isError) ? (
                 <p className="text-sm text-muted-foreground">Não foi possível carregar o financeiro desta viagem.</p>
               ) : (
                 <>
                   <LinhaConta rotulo="A receber do cliente" conta={receber.data?.[0]} status={receber.data?.[0] ? STATUS_RECEBER[receber.data[0].status] : undefined}
                     acao={financeiro && !receber.data?.length ? <Button size="sm" variant="outline" onClick={() => setDialogoConta("receber")}><Receipt className="h-4 w-4" /> Gerar cobrança</Button> : null} />
-                  <LinhaConta rotulo="A pagar ao transportador" conta={pagar.data?.[0]} status={pagar.data?.[0] ? STATUS_PAGAR[pagar.data[0].status] : undefined}
-                    acao={financeiro && !pagar.data?.length ? <Button size="sm" variant="outline" onClick={() => setDialogoConta("pagar")}><Plus className="h-4 w-4" /> Lançar pagamento</Button> : null} />
-                  {pagar.data?.[0]?.comprovante_path && (
+                  {verPagar && <LinhaConta rotulo="A pagar ao transportador" conta={pagar.data?.[0]} status={pagar.data?.[0] ? STATUS_PAGAR[pagar.data[0].status] : undefined}
+                    acao={financeiro && !pagar.data?.length ? <Button size="sm" variant="outline" onClick={() => setDialogoConta("pagar")}><Plus className="h-4 w-4" /> Lançar pagamento</Button> : null} />}
+                  {verPagar && pagar.data?.[0]?.comprovante_path && (
                     <Button size="sm" variant="ghost" onClick={() => abrirArquivo(pagar.data![0]!.comprovante_path!)}>Ver comprovante</Button>
                   )}
                   <Button size="sm" variant="link" asChild className="px-0"><Link to="/financeiro">Abrir módulo Financeiro →</Link></Button>

@@ -118,8 +118,9 @@ function Relatorios() {
   const fase4Ativa = viagens.isSuccess;
   const despesas = useQuery({ queryKey: ["despesas_viagem"], queryFn: () => listar<Despesa>("despesas_viagem", "data"), enabled: fase4Ativa, retry: tentarDeNovo });
   const eventos = useQuery({ queryKey: ["relatorio-eventos"], queryFn: () => listar<ViagemEvento>("viagem_eventos", "ocorrido_em"), enabled: fase4Ativa, retry: tentarDeNovo });
+  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
   const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
-  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4Ativa && verFinanceiro, retry: tentarDeNovo });
+  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4Ativa && verReceber, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: fase4Ativa && verFinanceiro, retry: tentarDeNovo });
 
   const [gerando, setGerando] = useState<string | null>(null);
@@ -294,7 +295,7 @@ function Relatorios() {
       },
       {
         id: "recebimentos-pendentes", grupo: "Operação e Financeiro", titulo: "Recebimentos pendentes", usaPeriodo: false, fase4: true,
-        perfis: ["admin", "diretoria", "financeiro"],
+        perfis: ["admin", "diretoria", "financeiro", "comercial"],
         descricao: "Cobranças em aberto, com destaque para as vencidas.",
         montar: () => {
           const cs = receberFiltrado.filter((c) => c.status === "aberto");

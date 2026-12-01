@@ -43,9 +43,11 @@ function Financeiro() {
   const qc = useQueryClient();
   const lancar = ["admin", "financeiro"].includes(perfil);
   const aprovar = ["admin", "diretoria"].includes(perfil);
+  const podeVerReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const podeVerPagar = ["admin", "diretoria", "financeiro"].includes(perfil);
 
-  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), retry: tentarDeNovo });
-  const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), retry: tentarDeNovo });
+  const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: podeVerReceber && !loading, retry: tentarDeNovo });
+  const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: podeVerPagar && !loading, retry: tentarDeNovo });
   const viagens = useQuery(viagensQuery);
   const despesas = useQuery(despesasQuery);
   const { data: clientes = [] } = useQuery(clientesQuery);
@@ -66,7 +68,7 @@ function Financeiro() {
   }, [despesas.data]);
 
   const erro = [receber, pagar, viagens].find((q) => q.isError)?.error;
-  if (!loading && !["admin", "diretoria", "financeiro"].includes(perfil))
+  if (!loading && !["admin", "diretoria", "financeiro", "comercial"].includes(perfil))
     return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Acesso restrito." /><p className="text-sm text-muted-foreground">Seu perfil não tem acesso ao módulo Financeiro.</p></main>;
   if (erro && faltaTabela(erro)) return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, a pagar e resultado." /><AguardandoAtivacao /></main>;
 
@@ -150,14 +152,14 @@ function Financeiro() {
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="A receber em aberto" valor={carregando ? "—" : brl(totalAReceber)} />
         <Indicador rotulo="Recebíveis vencidos" valor={carregando ? "—" : brl(totalVencido)} destaque={totalVencido ? "negativo" : undefined} />
-        <Indicador rotulo="A pagar (pendente + aprovado)" valor={carregando ? "—" : brl(totalAPagar)} />
-        <Indicador rotulo="Aguardando aprovação" valor={carregando ? "—" : String(aguardandoAprovacao.length)} destaque={aguardandoAprovacao.length ? "alerta" : undefined} />
+        {podeVerPagar && <Indicador rotulo="A pagar (pendente + aprovado)" valor={carregando ? "—" : brl(totalAPagar)} />}
+        {podeVerPagar && <Indicador rotulo="Aguardando aprovação" valor={carregando ? "—" : String(aguardandoAprovacao.length)} destaque={aguardandoAprovacao.length ? "alerta" : undefined} />}
       </section>
 
       <Tabs defaultValue="receber">
         <TabsList>
           <TabsTrigger value="receber">A receber</TabsTrigger>
-          <TabsTrigger value="pagar">A pagar{aguardandoAprovacao.length ? ` (${aguardandoAprovacao.length})` : ""}</TabsTrigger>
+          {podeVerPagar && <TabsTrigger value="pagar">A pagar{aguardandoAprovacao.length ? ` (${aguardandoAprovacao.length})` : ""}</TabsTrigger>}
           <TabsTrigger value="resultado">Resultado</TabsTrigger>
         </TabsList>
 
@@ -195,7 +197,7 @@ function Financeiro() {
         </TabsContent>
 
         {/* ---------------- A PAGAR ---------------- */}
-        <TabsContent value="pagar" className="space-y-4">
+        {podeVerPagar && <TabsContent value="pagar" className="space-y-4">
           {lancar && semPagamento.length > 0 && (
             <Pendencias titulo="Viagens entregues sem pagamento lançado" viagens={semPagamento}
               rotulo={(v) => `${v.numero} · ${nomePorId(transportadores.data, v.transportador_id)} · ${brl(v.valor_transportador)}`}
@@ -229,7 +231,7 @@ function Financeiro() {
               ))}
             </Tabela>
           )}
-        </TabsContent>
+        </TabsContent>}
 
         {/* ---------------- RESULTADO ---------------- */}
         <TabsContent value="resultado" className="space-y-4">
