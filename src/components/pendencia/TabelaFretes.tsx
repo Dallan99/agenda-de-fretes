@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { brl, nomeCliente, type Cliente } from "@/lib/fretes";
 import { ddmm, diaSemana, hojeIso, nomeDia, type Ocorrencia } from "@/lib/pendencia";
 import { cn } from "@/lib/utils";
+import { FreteArquivarBotao, FreteDesarquivarBotao } from "@/components/ArquivamentoFretes";
 
 type Props = {
-  dias: string[]; ocorrencias: Ocorrencia[]; podeEditar: boolean; clientes: Cliente[]; podeVerReceita: boolean;
+  dias: string[]; ocorrencias: Ocorrencia[]; podeEditar: boolean; podeArquivar: boolean; arquivados?: boolean; onArquivamentoConcluido: () => void; clientes: Cliente[]; podeVerReceita: boolean;
   onFechar: (o: Ocorrencia) => void; onReabrir: (o: Ocorrencia) => void;
   onEditar: (o: Ocorrencia) => void; onExcluir: (o: Ocorrencia) => void;
 };
@@ -30,10 +31,15 @@ const VencidoBadge = () => (
 function Acoes({ o, p }: { o: Ocorrencia; p: Props }) {
   return (
     <div className="flex items-center justify-end gap-1">
-      {o.fechamento
-        ? <Button size="sm" variant="ghost" onClick={() => p.onReabrir(o)} title={`Fechado por ${o.fechamento.fechado_por_nome ?? ""}`}><RotateCcw className="h-4 w-4" /> Reabrir</Button>
-        : <Button size="sm" variant="action" onClick={() => p.onFechar(o)}>Fechar frete</Button>}
-      {p.podeEditar && <>
+      {p.arquivados
+        ? <FreteDesarquivarBotao frete={o.frete as any} permitido={p.podeArquivar} onConcluido={p.onArquivamentoConcluido} />
+        : <>
+          {o.fechamento
+            ? <Button size="sm" variant="ghost" onClick={() => p.onReabrir(o)} title={`Fechado por ${o.fechamento.fechado_por_nome ?? ""}`}><RotateCcw className="h-4 w-4" /> Reabrir</Button>
+            : <Button size="sm" variant="action" onClick={() => p.onFechar(o)}>Fechar frete</Button>}
+          <FreteArquivarBotao frete={o.frete as any} permitido={p.podeArquivar && !o.fechamento} onConcluido={p.onArquivamentoConcluido} />
+        </>}
+      {!p.arquivados && p.podeEditar && <>
         <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar frete" onClick={() => p.onEditar(o)}><Pencil className="h-4 w-4" /></Button>
         <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir frete" onClick={() => p.onExcluir(o)}><Trash2 className="h-4 w-4" /></Button>
       </>}
@@ -50,7 +56,7 @@ export function TabelaFretes(p: Props) {
   );
   return (
     <section className="overflow-hidden rounded-xl border bg-card">
-      <div className="bg-primary px-4 py-2 font-display text-lg font-bold text-primary-foreground">Programação por Data</div>
+      <div className="bg-primary px-4 py-2 font-display text-lg font-bold text-primary-foreground">{p.arquivados ? "Fretes Arquivados" : "Programação por Data"}</div>
       {/* Computador */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
@@ -66,7 +72,7 @@ export function TabelaFretes(p: Props) {
                   <td colSpan={10} className="px-2 py-3 text-center text-muted-foreground"><Info className="mr-2 inline h-4 w-4" />Não há LTs para contratação nesta data.</td>
                 </tr>
               ) : itens.map((o, i) => {
-                const vencido = o.data < hoje && !o.fechamento;
+                const vencido = !p.arquivados && o.data < hoje && !o.fechamento;
                 return (
                   <tr key={o.chave} className={cn(o.fechamento ? "bg-whatsapp/10" : vencido ? "bg-red-50 dark:bg-red-950/20" : i % 2 ? "bg-muted/40" : "")}>
                     {i === 0 && <td rowSpan={itens.length} className="min-w-[96px] bg-primary px-3 text-center align-middle text-primary-foreground">{rotuloDia(d, itens.length)}</td>}
