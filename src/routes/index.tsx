@@ -216,7 +216,7 @@ function VisaoGeral() {
     }
   }
 
-  const perfis = [["Administrador", "admin"], ["Diretoria", "diretoria"], ["Comercial", "comercial"], ["Operacional", "operacional"], ["Financeiro", "financeiro"]] as const;
+  const perfis = [["Master", "master"], ["Administrador", "admin"], ["Diretoria", "diretoria"], ["Comercial", "comercial"], ["Operacional", "operacional"], ["Financeiro", "financeiro"]] as const;
 
   return (
     <main className="flex-1 space-y-6 bg-background p-4 md:p-7">
