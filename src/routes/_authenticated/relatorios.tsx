@@ -355,7 +355,7 @@ function Relatorios() {
   }, [fretes.data, clientesPorId, transportadores.data, transpOpcoes.data, motoristas.data, documentos.data, perfis.data,
     viagens.data, despesas.data, eventos.data, receber.data, pagar.data, periodo, clienteFiltro]);
 
-  const visiveis = defs.filter((d) => !d.perfis || d.perfis.includes(perfil));
+  const visiveis = perfil === "operacional" ? [] : defs.filter((d) => !d.perfis || d.perfis.includes(perfil));
   const grupos = ["Comercial", "Cadastros", "Operação e Financeiro"] as const;
   const fase4Pendente = viagens.isError && faltaTabela(viagens.error);
 
@@ -378,6 +378,7 @@ function Relatorios() {
 
   return (
     <main className="space-y-5 p-4 md:p-6">
+      {perfil === "operacional" ? <><CabecalhoPagina titulo="Relatórios" subtitulo="Acesso não disponível para o perfil Operacional." /><p className="text-sm text-muted-foreground">Os relatórios que contêm dados financeiros são restritos a outros perfis.</p></> : <>
       <CabecalhoPagina titulo="Relatórios" subtitulo="Relatórios gerenciais com dados reais, em Excel ou PDF.">
         <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
           <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
@@ -422,6 +423,7 @@ function Relatorios() {
           </section>
         );
       })}
+      </>}
     </main>
   );
 }

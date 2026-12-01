@@ -63,7 +63,7 @@ export function TabelaFretes(p: Props) {
                 <tr>
                   <td className="min-w-[96px] bg-primary px-3 py-3 text-center text-primary-foreground">{rotuloDia(d, 0)}</td>
                   <td className="px-2">{nomeDia(d)}</td>
-                  <td colSpan={12} className="px-2 py-3 text-center text-muted-foreground"><Info className="mr-2 inline h-4 w-4" />Não há LTs para contratação nesta data.</td>
+                  <td colSpan={10} className="px-2 py-3 text-center text-muted-foreground"><Info className="mr-2 inline h-4 w-4" />Não há LTs para contratação nesta data.</td>
                 </tr>
               ) : itens.map((o, i) => {
                 const vencido = o.data < hoje && !o.fechamento;
