@@ -66,7 +66,7 @@ export function ArquivarVencidosEmLote({ fretes, permitido, onConcluido }: {
   if (!permitido || !elegiveis.length) return null;
   async function confirmar() {
     setBusy(true);
-    const { data, error } = await supabase.rpc("arquivar_fretes_vencidos", { _ids: ids });
+    const { data, error } = await (supabase as any).rpc("arquivar_fretes_vencidos", { _ids: ids });
     setBusy(false);
     if (error) { toast.error(mensagemErro(error)); return; }
     setAberto(false);
