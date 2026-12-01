@@ -14,7 +14,7 @@ export function AuthProvider({children}:{children:ReactNode}){
   const [{data:roles},{data:perfilUsuario}]=await Promise.all([supabase.from("user_roles").select("role").eq("user_id",session.user.id),supabase.from("profiles").select("nome").eq("id",session.user.id).maybeSingle()]);
   if(!ativo)return;const raw=roles?.some(r=>r.role==="master")?"master":roles?.some(r=>r.role==="admin")?"admin":roles?.[0]?.role??"operacional";
   const perfil:Perfil=raw==="operador"?"operacional":(["master","admin","diretoria","comercial","operacional","financeiro"].includes(raw)?raw as Perfil:"operacional");
-  setState({session,loading:false,isAdmin:perfil==="admin",nome:perfilUsuario?.nome??session.user.email??"",perfil});
+  setState({session,loading:false,isAdmin:perfil==="admin"||perfil==="master",nome:perfilUsuario?.nome??session.user.email??"",perfil});
  }
  const {data:sub}=supabase.auth.onAuthStateChange((event,session)=>{if(event!=="TOKEN_REFRESHED")setTimeout(()=>carregar(session),0);});
  supabase.auth.getSession().then(({data})=>carregar(data.session));
