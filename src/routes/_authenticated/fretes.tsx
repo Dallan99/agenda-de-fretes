@@ -113,6 +113,7 @@ function Pendencia() {
       <Filtros f={f} set={set} clientes={clientes} />
       {(erro || (mostrarArquivados && arquivados.isError)) ? <p className="rounded-xl border p-6 text-center text-destructive">Não foi possível carregar os fretes.</p>
         : (carregando || (mostrarArquivados && arquivados.isLoading)) ? <p className="rounded-xl border p-6 text-center text-muted-foreground">Carregando…</p>
+        : lista.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{mostrarArquivados ? "Nenhum frete arquivado encontrado." : "Nenhum frete encontrado no período."}</p>
         : <TabelaFretes dias={dias} ocorrencias={lista} podeEditar={podeEditar && !mostrarArquivados} podeArquivar={podeArquivar} arquivados={mostrarArquivados} onArquivamentoConcluido={() => { qc.invalidateQueries({ queryKey: ["fretes"] }); qc.invalidateQueries({ queryKey: ["fretes-arquivados"] }); }} clientes={clientes} podeVerReceita={podeVerReceita} onFechar={setFechando}
             onReabrir={(o) => confirm(`Reabrir o frete ${o.frete.codigo} de ${ddmm(o.data)}? A viagem criada será cancelada.`) && reabrir(o)}
             onEditar={(o) => setEditando(o.frete)} onExcluir={excluir} />}
