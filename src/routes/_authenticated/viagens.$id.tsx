@@ -13,6 +13,7 @@ import { AguardandoAtivacao, Indicador, selectClasse } from "@/components/fase4"
 import { abrirArquivo, NovaContaPagarDialog, NovaContaReceberDialog } from "@/components/ContasDialogs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
   atrasada, calcularResultado, CATEGORIAS_DESPESA, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
@@ -116,6 +117,7 @@ function DetalheViagem() {
 
   const cliente = v.cliente_id ? clientes.find((c) => c.id === v.cliente_id) : undefined;
   const frete = fretes.data?.find((f) => f.id === v.frete_id);
+  const receitaIcms = podeVerReceita ? calcularIcms(Number(v.valor_cliente), v.destino_uf) : null;
   const resultado = podeVerReceita ? calcularResultado(Number(v.valor_cliente), Number(v.valor_transportador), totalDespesas) : null;
   const proximos = PROXIMOS_STATUS[v.status] ?? [];
 
@@ -188,7 +190,11 @@ function DetalheViagem() {
           {podeVerReceita && resultado && <section className="space-y-3 rounded-xl border bg-card p-4">
             <h2 className="text-lg">Resultado da viagem</h2>
             <div className="grid grid-cols-2 gap-2">
-              <Indicador rotulo="Receita" valor={brl(resultado.receita)} />
+              <Indicador rotulo="Receita sem ICMS" valor={brl(resultado.receita)} />
+              {receitaIcms?.aliquota === null ? <div className="col-span-2 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">Informe a UF de destino para calcular o ICMS</div> : <>
+                <Indicador rotulo={`ICMS (${receitaIcms?.aliquota}%)`} valor={brl(receitaIcms?.icms ?? 0)} />
+                <Indicador rotulo="Total com ICMS a cobrar" valor={brl(receitaIcms?.totalComIcms ?? 0)} />
+              </> }
               <Indicador rotulo="Transportador" valor={brl(resultado.custo)} />
               <Indicador rotulo="Despesas" valor={brl(resultado.despesas)} />
               <Indicador rotulo="Resultado" valor={brl(resultado.resultado)} destaque={resultado.resultado < 0 ? "negativo" : "positivo"} />
