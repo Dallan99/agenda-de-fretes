@@ -1,4 +1,4 @@
-import { calcularIcms, aliquotaIcms } from "@/lib/icms";
+import { calcularIcms } from "@/lib/icms";
 import { tipoDaDespesa, type Despesa } from "@/lib/viagens";
 
 export type ViagemDre = {
@@ -42,12 +42,12 @@ export function montarDre(viagens: ViagemDre[], despesas: Despesa[]): ResultadoD
   for (const viagem of validas) {
     const receita = numero(viagem.valor_cliente);
     const calculo = calcularIcms(receita, viagem.destino_uf);
-    const temAliquota = aliquotaIcms(viagem.destino_uf) !== null;
+    const temAliquota = calculo.aliquota !== null;
     receitaLiquida += receita;
     receitaBruta += temAliquota ? calculo.totalComIcms : receita;
     icms += temAliquota ? calculo.icms : 0;
     custoTransportador += numero(viagem.valor_transportador);
-    if (!viagem.destino_uf || !temAliquota) viagensSemUf += 1;
+    if (!viagem.destino_uf?.trim()) viagensSemUf += 1;
   }
 
   for (const despesa of despesas) {
