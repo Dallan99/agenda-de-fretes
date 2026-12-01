@@ -167,7 +167,7 @@ USING (public.is_staff() AND (NOT public.is_operacional_only() OR tabela <> ALL 
 
 REVOKE ALL ON FUNCTION public.arquivar_fretes_vencidos(uuid[]) FROM PUBLIC;
 
-DO $
+DO $$
 BEGIN
   IF NOT has_table_privilege('authenticated','public.fretes_financeiro','SELECT') THEN
     GRANT SELECT ON public.fretes_financeiro TO authenticated;
