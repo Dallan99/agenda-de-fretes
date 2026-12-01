@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { gerarOcorrencias, type Ocorrencia } from "@/lib/pendencia";
 import { useAuth } from "@/lib/auth";
