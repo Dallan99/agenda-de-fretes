@@ -353,6 +353,14 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
   const [valor, setValor] = useState("");
   const [data, setData] = useState(hojeISO());
   const [salvando, setSalvando] = useState(false);
+  const totaisPorTipo = useMemo(() => {
+    const totais = new Map<string, number>();
+    for (const despesa of despesas) {
+      const tipo = tipoDaDespesa(despesa);
+      totais.set(tipo, (totais.get(tipo) ?? 0) + Number(despesa.valor));
+    }
+    return [...totais.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  }, [despesas]);
   const atualizar = () => {
     qc.invalidateQueries({ queryKey: ["viagem", viagemId, "despesas"] });
     qc.invalidateQueries({ queryKey: ["despesas_viagem"] });
@@ -389,6 +397,15 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
       {despesas.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma despesa lançada.</p>
       ) : (
+        <>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {totaisPorTipo.map(([tipo, total]) => (
+            <div key={tipo} className="flex items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-sm">
+              <span>{tipo}</span>
+              <strong className="tabular-nums">{brl(total)}</strong>
+            </div>
+          ))}
+        </div>
         <ul className="divide-y text-sm">
           {despesas.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-2 py-2">
@@ -403,6 +420,7 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
             </li>
           ))}
         </ul>
+        </>
       )}
       {podeLancar && (
         <div className="grid gap-2 border-t pt-3 sm:grid-cols-2">
