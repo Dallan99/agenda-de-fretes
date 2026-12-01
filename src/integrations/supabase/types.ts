@@ -336,6 +336,9 @@ export type Database = {
       }
       fretes: {
         Row: {
+          arquivado: boolean
+          arquivado_em: string | null
+          arquivado_por: string | null
           atualizado_em: string
           atualizado_por: string | null
           cliente_id: string | null
@@ -368,6 +371,9 @@ export type Database = {
           valor_transportador: number
         }
         Insert: {
+          arquivado?: boolean
+          arquivado_em?: string | null
+          arquivado_por?: string | null
           atualizado_em?: string
           atualizado_por?: string | null
           cliente_id?: string | null
@@ -1074,6 +1080,7 @@ export type Database = {
         | "comercial"
         | "operacional"
         | "financeiro"
+        | "master"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1208,6 +1215,7 @@ export const Constants = {
         "comercial",
         "operacional",
         "financeiro",
+        "master",
       ],
     },
   },
