@@ -118,7 +118,7 @@ export const TIPOS_DESPESA = [
 
 export function tipoDaDespesa(despesa: Pick<Despesa, "categoria" | "descricao">): string {
   if (despesa.categoria === "outros") {
-    const prefixo = despesa.descricao.match(/^\\[([^\\]]+)\\]/);
+    const prefixo = despesa.descricao.match(/^\[([^\]]+)\]/);
     if (prefixo) return prefixo[1]!;
   }
   return CATEGORIAS_DESPESA[despesa.categoria] ?? despesa.categoria;
