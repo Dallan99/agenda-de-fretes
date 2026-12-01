@@ -88,7 +88,7 @@ export function FormFrete({ frete, onFechar }: { frete?: FreteP; onFechar: () =>
           <div className="col-span-2 space-y-1">
             <Label>Cliente (quem paga) *</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <select className="h-10 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm" value={f.cliente_id} onChange={(e) => set({ cliente_id: e.target.value })}>
+              <select className="h-10 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm" required value={f.cliente_id} onChange={(e) => set({ cliente_id: e.target.value })}>
                 <option value="">Selecione o cliente…</option>
                 {clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
               </select>
@@ -102,7 +102,7 @@ export function FormFrete({ frete, onFechar }: { frete?: FreteP; onFechar: () =>
           <div className="space-y-1"><Label>Origem *</Label><Input value={f.origem} onChange={(e) => set({ origem: e.target.value })} /></div>
           <div className="space-y-1"><Label>Destino *</Label><Input value={f.destino} onChange={(e) => set({ destino: e.target.value })} /></div>
           <div className="space-y-1"><Label>UF de destino *</Label>
-            <select className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={f.destino_uf} onChange={(e) => set({ destino_uf: e.target.value })}>
+            <select className="h-10 w-full rounded-md border bg-background px-2 text-sm" required value={f.destino_uf} onChange={(e) => set({ destino_uf: e.target.value })}>
               <option value="">Selecione a UF…</option>{UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
             </select>
           </div>
