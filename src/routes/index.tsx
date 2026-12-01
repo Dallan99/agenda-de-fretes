@@ -53,7 +53,7 @@ function VisaoGeral() {
       const erro = [clientes, contatos, roles, profiles].find((x) => x.error)?.error;
       if (erro) throw erro;
       const ativos = new Set((profiles.data ?? []).map((x) => x.id));
-      const porPerfil: Record<string, number> = { admin: 0, diretoria: 0, comercial: 0, operacional: 0, financeiro: 0 };
+      const porPerfil: Record<string, number> = { master: 0, admin: 0, diretoria: 0, comercial: 0, operacional: 0, financeiro: 0 };
       for (const r of roles.data ?? []) {
         if (!ativos.has(r.user_id)) continue;
         const role = (r.role as string) === "operador" ? "operacional" : (r.role as string);
