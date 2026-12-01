@@ -165,6 +165,8 @@ CREATE POLICY "Autenticados leem histórico sem financeiro" ON public.historico_
 USING (public.is_staff() AND (NOT public.is_operacional_only() OR tabela <> ALL (ARRAY['fretes','viagens','contas_receber'])));
 
 
+REVOKE ALL ON FUNCTION public.arquivar_fretes_vencidos(uuid[]) FROM PUBLIC;
+
 DO $
 BEGIN
   IF NOT has_table_privilege('authenticated','public.fretes_financeiro','SELECT') THEN
@@ -189,5 +191,3 @@ BEGIN
     GRANT EXECUTE ON FUNCTION public.arquivar_fretes_vencidos(uuid[]) TO authenticated;
   END IF;
 END $$;
-
-REVOKE ALL ON FUNCTION public.arquivar_fretes_vencidos(uuid[]) FROM PUBLIC;
