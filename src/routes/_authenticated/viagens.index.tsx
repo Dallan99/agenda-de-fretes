@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ViagemDialog } from "@/components/ViagemDialog";
 import { AguardandoAtivacao, CabecalhoPagina, EstadoVazio, Indicador, selectClasse } from "@/components/fase4";
 import { useAuth } from "@/lib/auth";
+import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, nomeCliente } from "@/lib/fretes";
 import { semAcento } from "@/lib/telefone";
 import {
@@ -132,7 +133,7 @@ function Viagens() {
                     <tr>
                       <th className="px-3 py-3">Viagem / Cliente</th><th className="px-3 py-3">Rota</th><th className="px-3 py-3">Transportador</th>
                       <th className="px-3 py-3">Programado</th><th className="px-3 py-3">Previsão chegada</th><th className="px-3 py-3">Status</th>
-                      {podeVerReceita && <th className="px-3 py-3 text-right">Valor cliente</th>}<th className="px-3 py-3" />
+                      {podeVerReceita && <><th className="px-3 py-3 text-right">Receita sem ICMS</th><th className="px-3 py-3 text-right">ICMS</th><th className="px-3 py-3 text-right">Total com ICMS</th></>}<th className="px-3 py-3" />
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -148,7 +149,7 @@ function Viagens() {
                           {atrasada(v) && <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-destructive"><AlertTriangle className="h-3 w-3" /> Atrasada</span>}
                         </td>
                         <td className="px-3 py-3"><Badge className={STATUS_VIAGEM_CLASSE[v.status]}>{STATUS_VIAGEM[v.status]}</Badge></td>
-                        {podeVerReceita && <td className="px-3 py-3 text-right tabular-nums">{brl(v.valor_cliente)}</td>}
+                        {podeVerReceita && (() => { const imposto = calcularIcms(Number(v.valor_cliente), v.destino_uf); return <><td className="px-3 py-3 text-right tabular-nums">{brl(v.valor_cliente)}</td><td className="px-3 py-3 text-right tabular-nums">{imposto.aliquota === null ? "Informe a UF" : `${imposto.aliquota}% · ${brl(imposto.icms)}`}</td><td className="px-3 py-3 text-right tabular-nums">{imposto.aliquota === null ? "—" : brl(imposto.totalComIcms)}</td></>; })()}
                         <td className="px-3 py-3 text-right">
                           <Button size="sm" variant="outline" asChild onClick={(e) => e.stopPropagation()}>
                             <Link to="/viagens/$id" params={{ id: v.id }}>Abrir</Link>
