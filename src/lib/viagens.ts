@@ -101,6 +101,29 @@ export const CATEGORIAS_DESPESA = {
   outros: "Outros",
 } as const;
 
+export const TIPOS_DESPESA = [
+  { nome: "Pedágio", categoria: "pedagio" },
+  { nome: "Combustível extra", categoria: "outros" },
+  { nome: "Diária – motorista dormir carregado", categoria: "outros" },
+  { nome: "Diária extra", categoria: "outros" },
+  { nome: "Estadia", categoria: "estadia" },
+  { nome: "Ajuda de custo", categoria: "outros" },
+  { nome: "Ajudante extra", categoria: "outros" },
+  { nome: "Chapa", categoria: "chapa" },
+  { nome: "Descarga", categoria: "descarga" },
+  { nome: "Seguro", categoria: "seguro" },
+  { nome: "Impostos", categoria: "outros" },
+  { nome: "Outros", categoria: "outros" },
+] as const;
+
+export function tipoDaDespesa(despesa: Pick<Despesa, "categoria" | "descricao">): string {
+  if (despesa.categoria === "outros") {
+    const prefixo = despesa.descricao.match(/^\\[([^\\]]+)\\]/);
+    if (prefixo) return prefixo[1]!;
+  }
+  return CATEGORIAS_DESPESA[despesa.categoria] ?? despesa.categoria;
+}
+
 export type Despesa = {
   id: string;
   viagem_id: string;
