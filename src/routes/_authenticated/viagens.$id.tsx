@@ -16,7 +16,7 @@ import { useAuth } from "@/lib/auth";
 import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
-  atrasada, calcularResultado, CATEGORIAS_DESPESA, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
+  atrasada, calcularResultado, CATEGORIAS_DESPESA, TIPOS_DESPESA, tipoDaDespesa, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
   motoristasOpcoesQuery, nomePorId, PROXIMOS_STATUS, rota, STATUS_PAGAR, STATUS_RECEBER, STATUS_VIAGEM,
   STATUS_VIAGEM_CLASSE, tentarDeNovo, transportadoresOpcoesQuery, veiculosOpcoesQuery,
   type ContaPagar, type ContaReceber, type Despesa, type StatusViagem, type Viagem, type ViagemEvento,
@@ -348,7 +348,7 @@ function LinhaDoTempo({ viagemId, eventos, carregando, podeRegistrar }: { viagem
 
 function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: string; despesas: Despesa[]; podeLancar: boolean; podeApagar: boolean }) {
   const qc = useQueryClient();
-  const [categoria, setCategoria] = useState<keyof typeof CATEGORIAS_DESPESA>("pedagio");
+  const [tipoSelecionado, setTipoSelecionado] = useState<(typeof TIPOS_DESPESA)[number]["nome"]>("Pedágio");
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState("");
   const [data, setData] = useState(hojeISO());
@@ -362,7 +362,12 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
     if (!(Number(valor) > 0)) return toast.error("Informe um valor maior que zero.");
     setSalvando(true);
     const { error } = await db.from("despesas_viagem").insert({
-      viagem_id: viagemId, categoria, descricao: descricao.trim() || CATEGORIAS_DESPESA[categoria], valor: Number(valor), data,
+      viagem_id: viagemId,
+      categoria: TIPOS_DESPESA.find((tipo) => tipo.nome === tipoSelecionado)!.categoria,
+      descricao: TIPOS_DESPESA.find((tipo) => tipo.nome === tipoSelecionado)!.categoria === "outros"
+        ? `[${tipoSelecionado}]${descricao.trim() ? ` ${descricao.trim()}` : ""}`
+        : descricao.trim() || tipoSelecionado,
+      valor: Number(valor), data,
     });
     setSalvando(false);
     if (error) return toast.error(mensagemErro(error));
@@ -388,8 +393,8 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
           {despesas.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-2 py-2">
               <div>
-                <p className="font-medium">{d.descricao}</p>
-                <p className="text-xs text-muted-foreground">{CATEGORIAS_DESPESA[d.categoria] ?? d.categoria} · {dataBR(d.data)}</p>
+                <p className="font-medium">{tipoDaDespesa(d)}</p>
+                <p className="text-xs text-muted-foreground">{d.descricao.replace(/^\\[[^\\]]+\\]\\s*/, "") || "Sem observação"} · {dataBR(d.data)}</p>
               </div>
               <div className="flex items-center gap-1">
                 <span className="tabular-nums">{brl(d.valor)}</span>
@@ -401,8 +406,8 @@ function Despesas({ viagemId, despesas, podeLancar, podeApagar }: { viagemId: st
       )}
       {podeLancar && (
         <div className="grid gap-2 border-t pt-3 sm:grid-cols-2">
-          <select aria-label="Categoria" className={selectClasse} value={categoria} onChange={(e) => setCategoria(e.target.value as keyof typeof CATEGORIAS_DESPESA)}>
-            {Object.entries(CATEGORIAS_DESPESA).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          <select aria-label="Tipo de despesa" className={selectClasse} value={tipoSelecionado} onChange={(e) => setTipoSelecionado(e.target.value as (typeof TIPOS_DESPESA)[number]["nome"])}>
+            {TIPOS_DESPESA.map((tipo) => <option key={tipo.nome} value={tipo.nome}>{tipo.nome}</option>)}
           </select>
           <Input type="number" min={0} step="0.01" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value)} />
           <Input placeholder="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
