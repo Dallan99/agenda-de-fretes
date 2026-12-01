@@ -11,6 +11,7 @@ import { clientesQuery, nomeCliente } from "@/lib/fretes";
 import { useAuth } from "@/lib/auth";
 import { UFS } from "@/lib/telefone";
 import { cn } from "@/lib/utils";
+import { calcularIcms } from "@/lib/icms";
 
 export function FormFrete({ frete, onFechar }: { frete?: FreteP; onFechar: () => void }) {
   const qc = useQueryClient();
@@ -30,6 +31,7 @@ export function FormFrete({ frete, onFechar }: { frete?: FreteP; onFechar: () =>
     dias: frete?.dias_semana ?? [0, 1, 2, 3, 4, 5, 6], dataFim: frete?.data_fim ?? "",
   });
   const [salvando, setSalvando] = useState(false);
+  const calculoIcms = calcularIcms(Number(f.valor_cliente.replace(",", ".")) || 0, f.destino_uf);
   const set = (p: Partial<typeof f>) => setF((v) => ({ ...v, ...p }));
 
   async function criarCliente() {
@@ -106,7 +108,15 @@ export function FormFrete({ frete, onFechar }: { frete?: FreteP; onFechar: () =>
               <option value="">Selecione a UF…</option>{UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
             </select>
           </div>
-          {podeVerReceita && <div className="space-y-1"><Label>Valor cobrado do cliente (receita, sem ICMS)</Label><Input inputMode="decimal" value={f.valor_cliente} onChange={(e) => set({ valor_cliente: e.target.value })} /></div>}
+          {podeVerReceita && <>
+            <div className="space-y-1"><Label>Receita sem ICMS</Label><Input inputMode="decimal" value={f.valor_cliente} onChange={(e) => set({ valor_cliente: e.target.value })} /></div>
+            <div className="col-span-2 rounded-md border bg-muted/30 p-3 text-sm">
+              {calculoIcms.aliquota === null ? <p className="text-muted-foreground">Informe a UF de destino para calcular o ICMS</p> : <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <p>ICMS ({calculoIcms.aliquota}%): <strong>{calculoIcms.icms.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></p>
+                <p className="sm:col-span-2">Total com ICMS a cobrar: <strong>{calculoIcms.totalComIcms.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></p>
+              </div>}
+            </div>
+          </>}
           <div className="space-y-1"><Label>Frete correto (R$)</Label><Input inputMode="decimal" value={f.valor} onChange={(e) => set({ valor: e.target.value })} /></div>
           {f.tipo === "diario" && <>
             <div className="space-y-1"><Label>Termina em</Label><Input type="date" value={f.dataFim} onChange={(e) => set({ dataFim: e.target.value })} /></div>
