@@ -26,7 +26,7 @@ type Filtro = "andamento" | "todas" | "atrasadas" | StatusViagem;
 function Viagens() {
   const { perfil } = useAuth();
   const navigate = useNavigate();
-  const podeEditar = ["admin", "operacional"].includes(perfil);
+  const podeEditar = ["master", "admin", "operacional"].includes(perfil);
   const podeVerReceita = perfil !== "operacional";
   const consulta = useQuery(viagensQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
