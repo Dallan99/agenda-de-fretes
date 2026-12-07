@@ -41,10 +41,10 @@ function noPeriodo(iso: string | null | undefined, periodo: Periodo) {
 function Financeiro() {
   const { perfil, loading } = useAuth();
   const qc = useQueryClient();
-  const lancar = ["admin", "financeiro"].includes(perfil);
-  const aprovar = ["admin", "diretoria"].includes(perfil);
-  const podeVerReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
-  const podeVerPagar = ["admin", "diretoria", "financeiro"].includes(perfil);
+  const lancar = ["master", "admin", "financeiro"].includes(perfil);
+  const aprovar = ["master", "admin", "diretoria"].includes(perfil);
+  const podeVerReceber = ["master", "admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const podeVerPagar = ["master", "admin", "diretoria", "financeiro"].includes(perfil);
 
   const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: podeVerReceber && !loading, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: podeVerPagar && !loading, retry: tentarDeNovo });
@@ -68,7 +68,7 @@ function Financeiro() {
   }, [despesas.data]);
 
   const erro = [receber, pagar, viagens].find((q) => q.isError)?.error;
-  if (!loading && !["admin", "diretoria", "financeiro", "comercial"].includes(perfil))
+  if (!loading && !["master", "admin", "diretoria", "financeiro", "comercial"].includes(perfil))
     return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Acesso restrito." /><p className="text-sm text-muted-foreground">Seu perfil não tem acesso ao módulo Financeiro.</p></main>;
   if (erro && faltaTabela(erro)) return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, a pagar e resultado." /><AguardandoAtivacao /></main>;
 
