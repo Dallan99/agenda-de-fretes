@@ -38,8 +38,8 @@ function VisaoGeral() {
   const { nome, perfil, isAdmin, loading: carregandoPerfil } = useAuth();
   const agora = new Date().getHours();
   const saudacao = agora < 12 ? "Bom dia" : agora < 18 ? "Boa tarde" : "Boa noite";
-  const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
-  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const verFinanceiro = ["master", "admin", "diretoria", "financeiro"].includes(perfil);
+  const verReceber = ["master", "admin", "diretoria", "financeiro", "comercial"].includes(perfil);
   const podeVerReceita = perfil !== "operacional";
 
   const resumo = useQuery({
@@ -126,10 +126,10 @@ function VisaoGeral() {
       if (atrasadas) lista.push({ nivel: "critico", texto: `${atrasadas} viagem(ns) atrasada(s).`, para: "/viagens" });
       if (semContratacao) lista.push({ nivel: "atencao", texto: `${semContratacao} viagem(ns) aguardando contratação de transportador.`, para: "/viagens" });
       const pendAprov = (pagar.data ?? []).filter((c) => c.status === "pendente").length;
-      if (pendAprov && ["admin", "diretoria"].includes(perfil)) lista.push({ nivel: "atencao", texto: `${pendAprov} pagamento(s) aguardando sua aprovação.`, para: "/financeiro" });
+      if (pendAprov && ["master", "admin", "diretoria"].includes(perfil)) lista.push({ nivel: "atencao", texto: `${pendAprov} pagamento(s) aguardando sua aprovação.`, para: "/financeiro" });
       const hoje = new Date().toISOString().slice(0, 10);
       const pagarHoje = (pagar.data ?? []).filter((c) => c.status === "aprovado" && c.data_prevista <= hoje).length;
-      if (pagarHoje && ["admin", "financeiro"].includes(perfil)) lista.push({ nivel: "atencao", texto: `${pagarHoje} pagamento(s) aprovado(s) com data prevista até hoje.`, para: "/financeiro" });
+      if (pagarHoje && ["master", "admin", "financeiro"].includes(perfil)) lista.push({ nivel: "atencao", texto: `${pagarHoje} pagamento(s) aprovado(s) com data prevista até hoje.`, para: "/financeiro" });
       const recVencidos = (receber.data ?? []).filter((c) => c.status === "aberto" && vencida(c.vencimento)).length;
       if (recVencidos) lista.push({ nivel: "critico", texto: `${recVencidos} recebimento(s) vencido(s).`, para: "/financeiro" });
     }
