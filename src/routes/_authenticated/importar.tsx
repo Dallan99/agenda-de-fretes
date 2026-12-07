@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
+import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
@@ -14,6 +16,10 @@ import { contatosQuery } from "@/lib/contatos";
 import { detectarModais, formatarTelefone, interpretarModais, normalizarTelefone, semAcento, ufDoTelefone, UFS } from "@/lib/telefone";
 
 export const Route = createFileRoute("/_authenticated/importar")({
+  beforeLoad: async () => {
+    const roles = await obterRolesUsuarioAtual();
+    if (!perfilEhAdmin(resolverPerfil(roles))) throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { title: "Importar planilha – Agenda de Fretes" },

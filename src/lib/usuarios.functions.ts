@@ -38,7 +38,7 @@ async function admin() {
 
 async function exigirAdmin(userId: string) {
   const sb = await admin();
-  const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+  const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "master"]);
   if (error) throw new Error("Não foi possível conferir o seu acesso.");
   if (!data?.length) throw new Error("Somente administradores podem gerenciar usuários.");
   return sb;
@@ -46,7 +46,12 @@ async function exigirAdmin(userId: string) {
 
 /** O Master é o Administrador mais antigo (quem criou a primeira conta). */
 async function idMaster(sb: Awaited<ReturnType<typeof admin>>): Promise<string | null> {
-  const { data } = await sb.from("user_roles").select("user_id").eq("role", "admin");
+  const { data: masters, error: masterError } = await sb.from("user_roles").select("user_id").eq("role", "master").limit(1);
+  if (masterError) throw new Error("Não foi possível conferir o usuário Master.");
+  if (masters?.[0]?.user_id) return masters[0].user_id;
+
+  const { data, error } = await sb.from("user_roles").select("user_id").eq("role", "admin");
+  if (error) throw new Error("Não foi possível conferir o usuário Master.");
   let master: string | null = null;
   let maisAntigo = Infinity;
   for (const r of data ?? []) {
@@ -61,9 +66,10 @@ async function idMaster(sb: Awaited<ReturnType<typeof admin>>): Promise<string |
 }
 
 async function papelAtual(sb: Awaited<ReturnType<typeof admin>>, userId: string): Promise<Papel> {
-  const { data } = await sb.from("user_roles").select("role").eq("user_id", userId);
-  const papel = data?.find((r) => r.role === "admin")?.role ?? data?.[0]?.role ?? "operacional";
-  return papel === "operador" ? "operacional" : (papel as Papel);
+  const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId);
+  if (error) throw new Error("Não foi possível conferir o tipo de acesso.");
+  const papel = data?.find((r) => r.role === "admin" || r.role === "master")?.role ?? data?.[0]?.role ?? "operacional";
+  return papel === "operador" ? "operacional" : papel === "master" ? "admin" : (papel as Papel);
 }
 
 /**
@@ -103,13 +109,14 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     const master = await idMaster(sb);
     const { data, error } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (error) throw new Error("Não foi possível carregar os usuários.");
-    const [{ data: roles }, { data: perfis }] = await Promise.all([
+    const [{ data: roles, error: rolesError }, { data: perfis }] = await Promise.all([
       sb.from("user_roles").select("user_id, role"),
       sb.from("profiles").select("id, nome"),
     ]);
+    if (rolesError) throw new Error("Não foi possível carregar os tipos de acesso.");
     const papelDe = new Map<string, Papel>();
     for (const r of roles ?? []) {
-      const papel: Papel = r.role === "operador" ? "operacional" : (r.role as Papel);
+      const papel: Papel = r.role === "operador" ? "operacional" : r.role === "master" ? "admin" : (r.role as Papel);
       if (papel === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, papel);
     }
     const nomeDe = new Map((perfis ?? []).map((p) => [p.id, p.nome ?? ""]));
@@ -222,11 +229,21 @@ export const renomearUsuario = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Retorna os papéis do usuário autenticado diretamente de public.user_roles. */
+export const obterRolesUsuarioAtual = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await admin();
+    const { data, error } = await sb.from("user_roles").select("role").eq("user_id", context.userId);
+    if (error) throw new Error("Não foi possível carregar seu tipo de acesso.");
+    return data ?? [];
+  });
+
 /** Usado na tela de login: o cadastro aberto só existe enquanto não há nenhum Administrador. */
 export const cadastroAberto = createServerFn({ method: "GET" }).handler(async () => {
   try {
     const sb = await admin();
-    const { count } = await sb.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "admin");
+    const { count } = await sb.from("user_roles").select("id", { count: "exact", head: true }).in("role", ["admin", "master"]);
     return { aberto: (count ?? 0) === 0 };
   } catch {
     return { aberto: true };

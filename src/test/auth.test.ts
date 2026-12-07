@@ -9,6 +9,15 @@ describe("perfis de acesso", () => {
     expect(perfilEhAdmin("master")).toBe(true);
   });
 
+  it("prioriza admin mesmo quando há outro papel antes na lista", () => {
+    expect(resolverPerfil([{ role: "operacional" }, { role: "admin" }])).toBe("admin");
+  });
+
+  it("prioriza master e reconhece seus privilégios administrativos", () => {
+    expect(resolverPerfil([{ role: "admin" }, { role: "master" }])).toBe("master");
+    expect(perfilEhAdmin("master")).toBe(true);
+  });
+
   it("mantém o perfil operacional sem privilégios administrativos", () => {
     expect(resolverPerfil([{ role: "operacional" }])).toBe("operacional");
     expect(perfilEhAdmin("operacional")).toBe(false);

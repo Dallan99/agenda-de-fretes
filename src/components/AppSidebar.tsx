@@ -7,7 +7,7 @@ import { Logo } from "@/components/Logo";
 import { useAuth, nomePerfil, type Perfil } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 type Item={label:string;icon:LucideIcon;to?:string;modulo?:string;allowed:Perfil[]};
-const ALL:Perfil[]=["admin","diretoria","comercial","operacional","financeiro"];const ADMIN:Perfil[]=["admin"];
+const ALL:Perfil[]=["master","admin","diretoria","comercial","operacional","financeiro"];const ADMIN:Perfil[]=["master","admin"];
 const groups:{title?:string;items:Item[]}[]=[
  {items:[{label:"Visão Geral",icon:LayoutDashboard,to:"/",allowed:ALL}]},
  {title:"COMERCIAL",items:[{label:"Fretes",icon:ClipboardList,to:"/fretes",allowed:ALL},{label:"Mural de Fretes",icon:Activity,modulo:"mural-de-fretes",allowed:["admin","diretoria","comercial","operacional"]},{label:"Clientes",icon:Building2,to:"/clientes",allowed:["admin","diretoria","comercial","financeiro"]}]},

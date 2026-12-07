@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
+import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, MessageSquareText, Pencil, Phone, Save, ShieldCheck, Trash2 } from "lucide-react";
@@ -14,6 +16,10 @@ import { lerPreferencias, salvarPreferencias, type Preferencias } from "@/lib/pr
 import { faltaTabela, listar, tentarDeNovo } from "@/lib/viagens";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
+  beforeLoad: async () => {
+    const roles = await obterRolesUsuarioAtual();
+    if (!perfilEhAdmin(resolverPerfil(roles))) throw redirect({ to: "/" });
+  },
   head: () => ({ meta: [{ title: "Configurações – ConexVelo ONE" }] }),
   component: Configuracoes,
 });
