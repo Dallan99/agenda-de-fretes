@@ -38,7 +38,7 @@ type Linha = {
 
 function Documentos() {
   const { perfil } = useAuth();
-  const podeAnexar = ["admin", "operacional", "comercial"].includes(perfil);
+  const podeAnexar = ["master", "admin", "operacional", "comercial"].includes(perfil);
   const docs = useQuery({
     queryKey: ["documentos-central"],
     queryFn: async () => {
