@@ -123,8 +123,8 @@ function Relatorios() {
   const fase4Ativa = viagens.isSuccess;
   const despesas = useQuery({ queryKey: ["despesas_viagem"], queryFn: () => listar<Despesa>("despesas_viagem", "data"), enabled: fase4Ativa, retry: tentarDeNovo });
   const eventos = useQuery({ queryKey: ["relatorio-eventos"], queryFn: () => listar<ViagemEvento>("viagem_eventos", "ocorrido_em"), enabled: fase4Ativa, retry: tentarDeNovo });
-  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
-  const verFinanceiro = ["admin", "diretoria", "financeiro"].includes(perfil);
+  const verReceber = ["master", "admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const verFinanceiro = ["master", "admin", "diretoria", "financeiro"].includes(perfil);
   const receber = useQuery({ queryKey: ["contas_receber"], queryFn: () => listar<ContaReceber>("contas_receber", "vencimento", true), enabled: fase4Ativa && verReceber, retry: tentarDeNovo });
   const pagar = useQuery({ queryKey: ["contas_pagar"], queryFn: () => listar<ContaPagar>("contas_pagar", "data_prevista", true), enabled: fase4Ativa && verFinanceiro, retry: tentarDeNovo });
 
@@ -180,7 +180,7 @@ function Relatorios() {
     return [
       {
         id: "fretes-realizados", grupo: "Comercial", titulo: "Fretes realizados", usaPeriodo: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Fretes concluídos no período, com valores e margem.",
         montar: () => {
           const fs = listaFretes.filter((f) => f.status === "concluido" && dentro(dataFrete(f), faixa));
@@ -189,7 +189,7 @@ function Relatorios() {
       },
       {
         id: "fretes-disponiveis", grupo: "Comercial", titulo: "Fretes disponíveis", usaPeriodo: false,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Oportunidades disponíveis ou em negociação agora.",
         montar: () => {
           const fs = listaFretes.filter((f) => ["disponivel", "negociacao"].includes(f.status));
@@ -198,7 +198,7 @@ function Relatorios() {
       },
       {
         id: "faturamento", grupo: "Comercial", titulo: "Faturamento por mês", usaPeriodo: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Valores dos fretes não cancelados, agrupados pelo mês de carregamento.",
         montar: () => ({
           titulo: "Faturamento por mês", subtitulo: `${rotuloPeriodo} · base: fretes`, orientacao: "portrait",
@@ -210,19 +210,19 @@ function Relatorios() {
       },
       {
         id: "margem-rota", grupo: "Comercial", titulo: "Margem por rota", usaPeriodo: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Quais rotas dão mais resultado.",
         montar: () => ({ titulo: "Margem por rota", subtitulo: rotuloPeriodo, colunas: colAgrupado("Rota"), linhas: agrupado(rotaFrete), total: totalAgrupado() }),
       },
       {
         id: "rentabilidade-cliente", grupo: "Comercial", titulo: "Rentabilidade por cliente", usaPeriodo: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Faturamento e margem por cliente.",
         montar: () => ({ titulo: "Rentabilidade por cliente", subtitulo: rotuloPeriodo, colunas: colAgrupado("Cliente"), linhas: agrupado(clienteDe), total: totalAgrupado() }),
       },
       {
         id: "produtividade", grupo: "Comercial", titulo: "Produtividade comercial", usaPeriodo: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Fretes lançados por responsável comercial.",
         montar: () => {
           const nomes = new Map((perfis.data ?? []).map((p) => [p.id, p.nome]));
@@ -266,7 +266,7 @@ function Relatorios() {
       },
       {
         id: "resultado-viagem", grupo: "Operação e Financeiro", titulo: "Resultado operacional", usaPeriodo: true, fase4: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Receita − transportador − despesas, viagem a viagem.",
         montar: () => {
           const vs = listaViagens.filter((v) => v.status !== "cancelada");
@@ -286,7 +286,7 @@ function Relatorios() {
       },
       {
         id: "dre", grupo: "Operação e Financeiro", titulo: "DRE", usaPeriodo: true, fase4: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Receita, ICMS, custos, despesas por tipo e resultado do período.",
         montar: () => {
           const ids = new Set(listaViagens.map((v) => v.id));
@@ -315,7 +315,7 @@ function Relatorios() {
       },
       {
         id: "diario", grupo: "Operação e Financeiro", titulo: "Relatório diário", usaPeriodo: true, fase4: true,
-        perfis: ["admin", "diretoria", "comercial", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "comercial", "financeiro"],
         descricao: "Viagens do dia, custos, despesas, resultado e ocorrências (use o período Hoje ou Ontem).",
         montar: () => {
           const viagensDoPeriodo = (viagens.data ?? []).filter((v) =>
@@ -358,7 +358,7 @@ function Relatorios() {
       },
       {
         id: "pagamentos-pendentes", grupo: "Operação e Financeiro", titulo: "Pagamentos pendentes", usaPeriodo: false, fase4: true,
-        perfis: ["admin", "diretoria", "financeiro"],
+        perfis: ["master", "admin", "diretoria", "financeiro"],
         descricao: "Pagamentos a transportadores aguardando aprovação ou pagamento.",
         montar: () => {
           const cs = pagarFiltrado.filter((c) => ["pendente", "aprovado"].includes(c.status));
@@ -372,7 +372,7 @@ function Relatorios() {
       },
       {
         id: "recebimentos-pendentes", grupo: "Operação e Financeiro", titulo: "Recebimentos pendentes", usaPeriodo: false, fase4: true,
-        perfis: ["admin", "diretoria", "financeiro", "comercial"],
+        perfis: ["master", "admin", "diretoria", "financeiro", "comercial"],
         descricao: "Cobranças em aberto, com destaque para as vencidas.",
         montar: () => {
           const cs = receberFiltrado.filter((c) => c.status === "aberto");
