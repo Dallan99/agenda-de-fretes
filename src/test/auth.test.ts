@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
+
+describe("perfis de acesso", () => {
+  it("reconhece admin e master como administradores", () => {
+    expect(resolverPerfil([{ role: "admin" }])).toBe("admin");
+    expect(resolverPerfil([{ role: "master" }])).toBe("master");
+    expect(perfilEhAdmin("admin")).toBe(true);
+    expect(perfilEhAdmin("master")).toBe(true);
+  });
+
+  it("mantém o perfil operacional sem privilégios administrativos", () => {
+    expect(resolverPerfil([{ role: "operacional" }])).toBe("operacional");
+    expect(perfilEhAdmin("operacional")).toBe(false);
+  });
+
+  it("converte o perfil legado operador para operacional", () => {
+    expect(resolverPerfil([{ role: "operador" }])).toBe("operacional");
+  });
+
+  it("usa operacional como padrão para perfil ausente ou desconhecido", () => {
+    expect(resolverPerfil(null)).toBe("operacional");
+    expect(resolverPerfil([{ role: "perfil-desconhecido" }])).toBe("operacional");
+  });
+});
