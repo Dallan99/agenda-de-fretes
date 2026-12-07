@@ -34,11 +34,11 @@ function DetalheViagem() {
   const { perfil } = useAuth();
   const podeVerReceita = perfil !== "operacional";
   const qc = useQueryClient();
-  const operar = ["admin", "operacional"].includes(perfil);
-  const financeiro = ["admin", "financeiro"].includes(perfil);
-  const verReceber = ["admin", "diretoria", "financeiro", "comercial"].includes(perfil);
-  const verPagar = ["admin", "diretoria", "financeiro"].includes(perfil);
-  const lancarDespesa = ["admin", "operacional", "financeiro"].includes(perfil);
+  const operar = ["master", "admin", "operacional"].includes(perfil);
+  const financeiro = ["master", "admin", "financeiro"].includes(perfil);
+  const verReceber = ["master", "admin", "diretoria", "financeiro", "comercial"].includes(perfil);
+  const verPagar = ["master", "admin", "diretoria", "financeiro"].includes(perfil);
+  const lancarDespesa = ["master", "admin", "operacional", "financeiro"].includes(perfil);
 
   const viagem = useQuery({
     queryKey: ["viagem", id, perfil],
