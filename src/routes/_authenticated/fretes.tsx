@@ -54,7 +54,7 @@ function Pendencia() {
   const { data: clientes = [] } = useQuery(clientesQuery);
   const clientesPorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
   const qc = useQueryClient();
-  const podeEditar = ["admin", "operacional"].includes(perfil);
+  const podeEditar = ["master", "admin", "operacional"].includes(perfil);
   const [fechando, setFechando] = useState<Ocorrencia | null>(null);
   const [editando, setEditando] = useState<FreteP | "novo" | null>(null);
   const [importando, setImportando] = useState(false);
