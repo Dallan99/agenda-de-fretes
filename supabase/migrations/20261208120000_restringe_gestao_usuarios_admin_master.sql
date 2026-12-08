@@ -44,9 +44,16 @@ $$;
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
--- Papéis só podem ser consultados por Admin e Master.
-REVOKE INSERT, UPDATE, DELETE ON TABLE public.user_roles FROM anon, authenticated;
+-- Remove privilégios diretos anteriores, inclusive TRUNCATE, de usuários comuns.
+-- O service_role mantém seus privilégios herdados e segue restrito ao servidor.
+REVOKE ALL ON TABLE public.user_roles, public.profiles FROM PUBLIC, anon, authenticated;
+
+-- Papéis só podem ser consultados por Admin e Master via RLS.
 GRANT SELECT ON TABLE public.user_roles TO authenticated;
+
+-- O próprio usuário pode consultar e atualizar apenas os campos do seu perfil.
+GRANT SELECT ON TABLE public.profiles TO authenticated;
+GRANT UPDATE (nome, email) ON TABLE public.profiles TO authenticated;
 
 CREATE POLICY user_roles_admin_master_select
 ON public.user_roles
