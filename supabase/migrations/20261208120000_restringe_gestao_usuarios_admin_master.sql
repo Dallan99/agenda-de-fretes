@@ -1,4 +1,4 @@
--- Restringe a leitura de dados de gestão de usuários a Admin e Master.
+-- Protege o módulo de usuários no banco: leitura administrativa exclusiva de Admin e Master.
 -- Não altera usuários, papéis existentes ou qualquer registro de negócio.
 
 CREATE OR REPLACE FUNCTION public.can_manage_user_module()
