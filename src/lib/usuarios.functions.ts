@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { rolesPodemGerenciarUsuarios } from "@/lib/user-management-access";
 
 /**
  * Gestão de usuários e tipos de acesso.
@@ -40,7 +41,7 @@ async function exigirAdmin(userId: string) {
   const sb = await admin();
   const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "master"]);
   if (error) throw new Error("Não foi possível conferir o seu acesso.");
-  if (!data?.length) throw new Error("Somente administradores podem gerenciar usuários.");
+  if (!rolesPodemGerenciarUsuarios(data)) throw new Error("Somente administradores podem gerenciar usuários.");
   return sb;
 }
 
