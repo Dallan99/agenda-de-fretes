@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
+import { rolesPodemGerenciarUsuarios } from "@/lib/user-management-access";
 
 describe("perfis de acesso", () => {
   it("reconhece admin e master como administradores", () => {
@@ -26,6 +27,18 @@ describe("perfis de acesso", () => {
     for (const role of ["diretoria", "operacional", "comercial", "financeiro", "operador"]) {
       expect(perfilEhAdmin(resolverPerfil([{ role }]))).toBe(false);
     }
+  });
+
+  it("aplica a mesma regra de autorização nas funções do servidor", () => {
+    for (const role of ["admin", "master"]) {
+      expect(rolesPodemGerenciarUsuarios([{ role }])).toBe(true);
+    }
+
+    for (const role of ["diretoria", "operacional", "comercial", "financeiro"]) {
+      expect(rolesPodemGerenciarUsuarios([{ role }])).toBe(false);
+    }
+    expect(rolesPodemGerenciarUsuarios([])).toBe(false);
+    expect(rolesPodemGerenciarUsuarios(null)).toBe(false);
   });
 
   it("mantém o perfil operacional sem privilégios administrativos", () => {
