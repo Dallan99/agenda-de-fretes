@@ -27,7 +27,7 @@ DECLARE
   policy_record record;
 BEGIN
   FOR policy_record IN
-    SELECT policyname
+    SELECT tablename, policyname
     FROM pg_policies
     WHERE schemaname = 'public'
       AND tablename IN ('user_roles', 'profiles')
@@ -35,15 +35,7 @@ BEGIN
     EXECUTE format(
       'DROP POLICY IF EXISTS %I ON public.%I',
       policy_record.policyname,
-      CASE
-        WHEN EXISTS (
-          SELECT 1 FROM pg_policies
-          WHERE schemaname = 'public'
-            AND tablename = 'user_roles'
-            AND policyname = policy_record.policyname
-        ) THEN 'user_roles'
-        ELSE 'profiles'
-      END
+      policy_record.tablename
     );
   END LOOP;
 END
