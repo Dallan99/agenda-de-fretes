@@ -18,6 +18,16 @@ describe("perfis de acesso", () => {
     expect(perfilEhAdmin("master")).toBe(true);
   });
 
+  it("restringe o módulo de usuários a admin e master", () => {
+    for (const role of ["admin", "master"]) {
+      expect(perfilEhAdmin(resolverPerfil([{ role }]))).toBe(true);
+    }
+
+    for (const role of ["diretoria", "operacional", "comercial", "financeiro", "operador"]) {
+      expect(perfilEhAdmin(resolverPerfil([{ role }]))).toBe(false);
+    }
+  });
+
   it("mantém o perfil operacional sem privilégios administrativos", () => {
     expect(resolverPerfil([{ role: "operacional" }])).toBe("operacional");
     expect(perfilEhAdmin("operacional")).toBe(false);
