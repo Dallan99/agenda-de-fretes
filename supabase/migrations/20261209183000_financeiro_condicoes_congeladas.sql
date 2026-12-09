@@ -17,7 +17,7 @@ ALTER TABLE public.viagens
   ADD COLUMN IF NOT EXISTS condicoes_transportador_snapshot text;
 
 ALTER TABLE public.contas_receber
-  ADD COLUMN IF NOT EXISTS prazo_pagamento_dias_snapshot integer,
+  ADD COLUMN IF NOT EXISTS prazo_recebimento_dias_snapshot integer,
   ADD COLUMN IF NOT EXISTS vencimento_manual boolean NOT NULL DEFAULT false;
 
 ALTER TABLE public.contas_pagar
@@ -88,11 +88,11 @@ BEGIN
       FROM public.viagens v
       LEFT JOIN public.clientes c ON c.id = COALESCE(NEW.cliente_id, v.cliente_id)
       WHERE v.id = NEW.viagem_id;
-      NEW.prazo_pagamento_dias_snapshot := COALESCE(prazo,30);
+      NEW.prazo_recebimento_dias_snapshot := COALESCE(prazo,30);
       IF NOT NEW.vencimento_manual THEN
         data_base := COALESCE(NEW.faturado_em,CURRENT_DATE);
         NEW.faturado_em := data_base;
-        NEW.vencimento := data_base + NEW.prazo_pagamento_dias_snapshot;
+        NEW.vencimento := data_base + NEW.prazo_recebimento_dias_snapshot;
       END IF;
     ELSE
       SELECT COALESCE(v.prazo_pagamento_dias_snapshot, t.prazo_pagamento_dias, 30)
