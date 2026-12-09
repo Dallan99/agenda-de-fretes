@@ -8,6 +8,19 @@ type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; 
 const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: "operacional", erroAcesso: false };
 const AuthContext = createContext<AuthState>(initial);
 
+export async function carregarRolesComTentativas() {
+  let ultimoErro: unknown;
+  for (let tentativa = 0; tentativa < 3; tentativa += 1) {
+    try {
+      return await obterRolesUsuarioAtual();
+    } catch (error) {
+      ultimoErro = error;
+      if (tentativa < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (tentativa + 1)));
+    }
+  }
+  throw ultimoErro ?? new Error("Não foi possível validar o acesso.");
+}
+
 export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil {
   const papeis = (roles ?? []).map(({ role }) => role.trim().toLowerCase());
   const raw = papeis.includes("master")
@@ -56,18 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        let roles: Awaited<ReturnType<typeof obterRolesUsuarioAtual>> | null = null;
-        let ultimoErro: unknown;
-        for (let tentativa = 0; tentativa < 3; tentativa += 1) {
-          try {
-            roles = await obterRolesUsuarioAtual();
-            break;
-          } catch (error) {
-            ultimoErro = error;
-            if (tentativa < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (tentativa + 1)));
-          }
-        }
-        if (roles === null) throw ultimoErro ?? new Error("Não foi possível validar o acesso.");
+        const roles = await carregarRolesComTentativas();
 
         const { data: perfilUsuario } = await supabase
           .from("profiles")
