@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diasAte, situacaoValidade } from "@/lib/vencimentos";
-import { somarDias, calcularResultado } from "@/lib/viagens";
+import { somarDias, calcularResultado, vencida } from "@/lib/viagens";
 
 const hoje = new Date(2026, 10, 10); // 10/11/2026
 
@@ -26,6 +26,11 @@ describe("prazos financeiros congelados", () => {
 
   it("permite prazo zero e mantém a data-base", () => {
     expect(somarDias("2026-12-10", 0)).toBe("2026-12-10");
+  });
+
+  it("identifica vencimentos passados sem marcar datas futuras", () => {
+    expect(vencida("2026-01-01")).toBe(true);
+    expect(vencida("2099-01-01")).toBe(false);
   });
 
   it("calcula resultado e margem da viagem", () => {
