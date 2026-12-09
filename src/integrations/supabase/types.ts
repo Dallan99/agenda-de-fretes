@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -1956,6 +1956,10 @@ export type Database = {
     }
     Functions: {
       arquivar_fretes_vencidos: { Args: { _ids: string[] }; Returns: number }
+      can_manage_user_module: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       frete_mural_publico: {
         Args: { _slug: string }
         Returns: {
