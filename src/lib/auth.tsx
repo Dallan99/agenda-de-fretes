@@ -81,11 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     }
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "TOKEN_REFRESHED") {
-        if (ativo) setState((current) => ({ ...current, session }));
-        return;
-      }
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => carregar(session), 0);
     });
 
