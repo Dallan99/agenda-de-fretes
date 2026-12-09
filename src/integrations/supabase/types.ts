@@ -33,6 +33,7 @@ export type Database = {
           telefone: string | null
           uf: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -91,6 +92,7 @@ export type Database = {
           valor: number
           viagem_id: string
         }
+        ComputedFields: never
         Insert: {
           aprovado_em?: string | null
           aprovado_por?: string | null
@@ -144,6 +146,20 @@ export type Database = {
             referencedRelation: "viagens"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contas_pagar_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contas_receber: {
@@ -163,6 +179,7 @@ export type Database = {
           vencimento: string
           viagem_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -210,6 +227,20 @@ export type Database = {
             referencedRelation: "viagens"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contas_receber_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contatos: {
@@ -228,6 +259,7 @@ export type Database = {
           telefone: string | null
           uf: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -271,6 +303,7 @@ export type Database = {
           valor: number
           viagem_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           criado_em?: string
@@ -299,6 +332,20 @@ export type Database = {
             referencedRelation: "viagens"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "despesas_viagem_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_viagem_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       documentos: {
@@ -312,6 +359,7 @@ export type Database = {
           storage_path: string
           validade: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           entidade_id: string
@@ -370,6 +418,7 @@ export type Database = {
           valor_cliente: number
           valor_transportador: number
         }
+        ComputedFields: never
         Insert: {
           arquivado?: boolean
           arquivado_em?: string | null
@@ -392,7 +441,7 @@ export type Database = {
           endereco_entrega?: string | null
           hora_carregamento?: string | null
           id?: string
-          margem?: number | null
+          margem?: never
           observacoes?: string | null
           origem: string
           origem_uf?: string | null
@@ -406,6 +455,9 @@ export type Database = {
           valor_transportador?: number
         }
         Update: {
+          arquivado?: boolean
+          arquivado_em?: string | null
+          arquivado_por?: string | null
           atualizado_em?: string
           atualizado_por?: string | null
           cliente_id?: string | null
@@ -424,7 +476,7 @@ export type Database = {
           endereco_entrega?: string | null
           hora_carregamento?: string | null
           id?: string
-          margem?: number | null
+          margem?: never
           observacoes?: string | null
           origem?: string
           origem_uf?: string | null
@@ -462,6 +514,7 @@ export type Database = {
           telefone: string | null
           viagem_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data: string
           fechado_em?: string
@@ -499,10 +552,52 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "fretes_fechamentos_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_operacional"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "fretes_fechamentos_viagem_id_fkey"
             columns: ["viagem_id"]
             isOneToOne: false
             referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_fechamentos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_operacional"
             referencedColumns: ["id"]
           },
         ]
@@ -521,6 +616,7 @@ export type Database = {
           slug: string
           telefone_contato: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -555,6 +651,34 @@ export type Database = {
             referencedRelation: "fretes"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fretes_mural_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: true
+            referencedRelation: "fretes_arquivados_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_mural_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: true
+            referencedRelation: "fretes_arquivados_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_mural_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: true
+            referencedRelation: "fretes_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_mural_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: true
+            referencedRelation: "fretes_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       historico_alteracoes: {
@@ -567,6 +691,7 @@ export type Database = {
           tabela: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           criado_em?: string
@@ -593,6 +718,7 @@ export type Database = {
           texto: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           texto?: string
@@ -613,6 +739,7 @@ export type Database = {
           texto: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -646,6 +773,7 @@ export type Database = {
           transportador_id: string | null
           validade_cnh: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -695,6 +823,7 @@ export type Database = {
           id: string
           nome: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -728,6 +857,7 @@ export type Database = {
           tipo_pessoa: string
           uf: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -780,6 +910,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -809,6 +940,7 @@ export type Database = {
           tipo_veiculo: string
           transportador_id: string | null
         }
+        ComputedFields: never
         Insert: {
           ano?: number | null
           atualizado_em?: string
@@ -865,6 +997,7 @@ export type Database = {
           titulo: string
           viagem_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           criado_por?: string | null
@@ -899,6 +1032,20 @@ export type Database = {
             referencedRelation: "viagens"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "viagem_eventos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagem_eventos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       viagens: {
@@ -928,6 +1075,7 @@ export type Database = {
           valor_transportador: number
           veiculo_id: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -996,6 +1144,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_operacional"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "viagens_motorista_id_fkey"
             columns: ["motorista_id"]
             isOneToOne: false
@@ -1020,9 +1196,766 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      fretes_arquivados_financeiro: {
+        Row: {
+          arquivado: boolean | null
+          arquivado_em: string | null
+          arquivado_por: string | null
+          atualizado_em: string | null
+          atualizado_por: string | null
+          cliente_id: string | null
+          codigo: string | null
+          condicoes_carregamento: string | null
+          condicoes_pagamento: string | null
+          criado_em: string | null
+          criado_por: string | null
+          data_carregamento: string | null
+          data_fim: string | null
+          destino: string | null
+          destino_uf: string | null
+          dias_semana: number[] | null
+          distancia_km: number | null
+          endereco_carregamento: string | null
+          endereco_entrega: string | null
+          hora_carregamento: string | null
+          id: string | null
+          margem: number | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          qtd_veiculos: number | null
+          responsavel_id: string | null
+          status: string | null
+          tem_viagem: boolean | null
+          tipo_carga: string | null
+          tipo_frete: string | null
+          tipo_veiculo: string | null
+          valor_cliente: number | null
+          valor_transportador: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          margem?: number | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+        }
+        Update: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          margem?: number | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_arquivados_operacional: {
+        Row: {
+          arquivado: boolean | null
+          arquivado_em: string | null
+          arquivado_por: string | null
+          atualizado_em: string | null
+          atualizado_por: string | null
+          cliente_id: string | null
+          codigo: string | null
+          condicoes_carregamento: string | null
+          condicoes_pagamento: string | null
+          criado_em: string | null
+          criado_por: string | null
+          data_carregamento: string | null
+          data_fim: string | null
+          destino: string | null
+          destino_uf: string | null
+          dias_semana: number[] | null
+          distancia_km: number | null
+          endereco_carregamento: string | null
+          endereco_entrega: string | null
+          hora_carregamento: string | null
+          id: string | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          qtd_veiculos: number | null
+          responsavel_id: string | null
+          status: string | null
+          tem_viagem: boolean | null
+          tipo_carga: string | null
+          tipo_frete: string | null
+          tipo_veiculo: string | null
+          valor_transportador: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_transportador?: number | null
+        }
+        Update: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_transportador?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_financeiro: {
+        Row: {
+          arquivado: boolean | null
+          arquivado_em: string | null
+          arquivado_por: string | null
+          atualizado_em: string | null
+          atualizado_por: string | null
+          cliente_id: string | null
+          codigo: string | null
+          condicoes_carregamento: string | null
+          condicoes_pagamento: string | null
+          criado_em: string | null
+          criado_por: string | null
+          data_carregamento: string | null
+          data_fim: string | null
+          destino: string | null
+          destino_uf: string | null
+          dias_semana: number[] | null
+          distancia_km: number | null
+          endereco_carregamento: string | null
+          endereco_entrega: string | null
+          hora_carregamento: string | null
+          id: string | null
+          margem: number | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          qtd_veiculos: number | null
+          responsavel_id: string | null
+          status: string | null
+          tem_viagem: boolean | null
+          tipo_carga: string | null
+          tipo_frete: string | null
+          tipo_veiculo: string | null
+          valor_cliente: number | null
+          valor_transportador: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          margem?: number | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+        }
+        Update: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          margem?: number | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_operacional: {
+        Row: {
+          arquivado: boolean | null
+          arquivado_em: string | null
+          arquivado_por: string | null
+          atualizado_em: string | null
+          atualizado_por: string | null
+          cliente_id: string | null
+          codigo: string | null
+          condicoes_carregamento: string | null
+          condicoes_pagamento: string | null
+          criado_em: string | null
+          criado_por: string | null
+          data_carregamento: string | null
+          data_fim: string | null
+          destino: string | null
+          destino_uf: string | null
+          dias_semana: number[] | null
+          distancia_km: number | null
+          endereco_carregamento: string | null
+          endereco_entrega: string | null
+          hora_carregamento: string | null
+          id: string | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          qtd_veiculos: number | null
+          responsavel_id: string | null
+          status: string | null
+          tem_viagem: boolean | null
+          tipo_carga: string | null
+          tipo_frete: string | null
+          tipo_veiculo: string | null
+          valor_transportador: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_transportador?: number | null
+        }
+        Update: {
+          arquivado?: boolean | null
+          arquivado_em?: string | null
+          arquivado_por?: string | null
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          cliente_id?: string | null
+          codigo?: string | null
+          condicoes_carregamento?: string | null
+          condicoes_pagamento?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          data_carregamento?: string | null
+          data_fim?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          dias_semana?: number[] | null
+          distancia_km?: number | null
+          endereco_carregamento?: string | null
+          endereco_entrega?: string | null
+          hora_carregamento?: string | null
+          id?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          qtd_veiculos?: number | null
+          responsavel_id?: string | null
+          status?: string | null
+          tem_viagem?: never
+          tipo_carga?: string | null
+          tipo_frete?: string | null
+          tipo_veiculo?: string | null
+          valor_transportador?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagens_financeiro: {
+        Row: {
+          atualizado_em: string | null
+          atualizado_por: string | null
+          carregamento_em: string | null
+          cliente_id: string | null
+          criado_em: string | null
+          criado_por: string | null
+          destino: string | null
+          destino_uf: string | null
+          entrega_em: string | null
+          frete_id: string | null
+          id: string | null
+          motorista_id: string | null
+          numero: string | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          previsao_chegada: string | null
+          programado_para: string | null
+          saida_em: string | null
+          status: string | null
+          transportador_id: string | null
+          valor_cliente: number | null
+          valor_transportador: number | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id?: string | null
+          id?: string | null
+          motorista_id?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string | null
+          transportador_id?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id?: string | null
+          id?: string | null
+          motorista_id?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string | null
+          transportador_id?: string | null
+          valor_cliente?: number | null
+          valor_transportador?: number | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagens_operacional: {
+        Row: {
+          atualizado_em: string | null
+          atualizado_por: string | null
+          carregamento_em: string | null
+          cliente_id: string | null
+          criado_em: string | null
+          criado_por: string | null
+          destino: string | null
+          destino_uf: string | null
+          entrega_em: string | null
+          frete_id: string | null
+          id: string | null
+          motorista_id: string | null
+          numero: string | null
+          observacoes: string | null
+          origem: string | null
+          origem_uf: string | null
+          previsao_chegada: string | null
+          programado_para: string | null
+          saida_em: string | null
+          status: string | null
+          transportador_id: string | null
+          valor_transportador: number | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id?: string | null
+          id?: string | null
+          motorista_id?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string | null
+          transportador_id?: string | null
+          valor_transportador?: number | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string | null
+          atualizado_por?: string | null
+          carregamento_em?: string | null
+          cliente_id?: string | null
+          criado_em?: string | null
+          criado_por?: string | null
+          destino?: string | null
+          destino_uf?: string | null
+          entrega_em?: string | null
+          frete_id?: string | null
+          id?: string | null
+          motorista_id?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          origem_uf?: string | null
+          previsao_chegada?: string | null
+          programado_para?: string | null
+          saida_em?: string | null
+          status?: string | null
+          transportador_id?: string | null
+          valor_transportador?: number | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_arquivados_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_financeiro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_frete_id_fkey"
+            columns: ["frete_id"]
+            isOneToOne: false
+            referencedRelation: "fretes_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_transportador_id_fkey"
+            columns: ["transportador_id"]
+            isOneToOne: false
+            referencedRelation: "transportadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      arquivar_fretes_vencidos: { Args: { _ids: string[] }; Returns: number }
       frete_mural_publico: {
         Args: { _slug: string }
         Returns: {
@@ -1069,7 +2002,15 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_staff: { Args: never; Returns: boolean }
+      is_operacional_only: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      pode_gerenciar_arquivo_frete: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       tem_papel: { Args: { _papeis: string[] }; Returns: boolean }
     }
     Enums: {
