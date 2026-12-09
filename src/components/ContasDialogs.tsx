@@ -217,3 +217,53 @@ export async function abrirArquivo(caminho: string) {
   if (error) toast.error(error.message);
   else window.open(data.signedUrl, "_blank", "noopener");
 }
+
+/** Ajusta manualmente uma data financeira ainda em aberto, sem alterar o status. */
+export function AjustarDataContaDialog({ tipo, id, dataInicial, onFechar }: {
+  tipo: "receber" | "pagar";
+  id: string;
+  dataInicial: string;
+  onFechar: () => void;
+}) {
+  const qc = useQueryClient();
+  const [data, setData] = useState(dataInicial);
+  const [salvando, setSalvando] = useState(false);
+
+  async function salvar() {
+    if (!data) return toast.error("Informe a nova data.");
+    setSalvando(true);
+    const tabela = tipo === "receber" ? "contas_receber" : "contas_pagar";
+    const campo = tipo === "receber" ? "vencimento" : "data_prevista";
+    const manual = tipo === "receber" ? "vencimento_manual" : "data_prevista_manual";
+    const { data: atualizadas, error } = await db.from(tabela)
+      .update({ [campo]: data, [manual]: true })
+      .eq("id", id)
+      .in("status", tipo === "receber" ? ["aberto"] : ["pendente", "aprovado"])
+      .select("id");
+    setSalvando(false);
+    if (error) return toast.error(mensagemErro(error));
+    if (!atualizadas?.length) return toast.error("O lançamento não está mais em aberto. Atualize a página.");
+    toast.success("Data financeira ajustada.");
+    invalidar(qc);
+    onFechar();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onFechar()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{tipo === "receber" ? "Ajustar vencimento" : "Ajustar previsão de pagamento"}</DialogTitle>
+          <DialogDescription>A alteração fica registrada no histórico financeiro.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1">
+          <Label>Nova data *</Label>
+          <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onFechar}>Cancelar</Button>
+          <Button variant="action" onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : "Salvar data"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
