@@ -230,7 +230,7 @@ function DetalheViagem() {
 
       {editando && <ViagemDialog viagem={v} onFechar={() => setEditando(false)} />}
       {dialogoConta === "receber" && <NovaContaReceberDialog viagem={v} prazoDias={cliente?.prazo_pagamento_dias ?? 30} onFechar={() => setDialogoConta(null)} />}
-      {dialogoConta === "pagar" && <NovaContaPagarDialog viagem={v} onFechar={() => setDialogoConta(null)} />}
+      {dialogoConta === "pagar" && <NovaContaPagarDialog viagem={v} prazoDias={v.prazo_pagamento_dias_snapshot ?? transportadores.data?.find((t) => t.id === v.transportador_id)?.prazo_pagamento_dias ?? 30} onFechar={() => setDialogoConta(null)} />}
     </main>
   );
 }
