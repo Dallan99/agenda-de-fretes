@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Pendência de contratação (/fretes) reuses public.fretes (tipo_frete spot|diario, dias_semana, data_fim); per-day closings live in fretes_fechamentos with UNIQUE(frete_id,data). Why: keeps Viagens/Financeiro/Mural linked and blocks double closing in the database.
+- Internal mural reads use role-specific existing freight views with explicit availability/archive filters and pagination; publication metadata is optional and public slug reads remain separate. Why: lists all accessible opportunities without bypassing RLS or depending on a publication.
