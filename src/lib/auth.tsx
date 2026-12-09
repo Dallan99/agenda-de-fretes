@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
 
 export type Perfil = "master" | "admin" | "diretoria" | "comercial" | "operacional" | "financeiro";
-type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; nome: string; perfil: Perfil };
-const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: "operacional" };
+type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; nome: string; perfil: Perfil | null };
+const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: null };
 const AuthContext = createContext<AuthState>(initial);
 
 export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil {
@@ -26,7 +26,8 @@ export function perfilEhAdmin(perfil: Perfil): boolean {
   return perfil === "admin" || perfil === "master";
 }
 
-export function nomePerfil(perfil: Perfil) {
+export function nomePerfil(perfil: Perfil | null) {
+  if (!perfil) return "Acesso não validado";
   return ({ master: "Master", admin: "Administrador", diretoria: "Diretoria", comercial: "Comercial", operacional: "Operacional", financeiro: "Financeiro" })[perfil];
 }
 
@@ -44,32 +45,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      try {
-        const [roles, { data: perfilUsuario }] = await Promise.all([
-          obterRolesUsuarioAtual(),
-          supabase.from("profiles").select("nome").eq("id", session.user.id).maybeSingle(),
-        ]);
+      let ultimoErro: unknown;
+      for (let tentativa = 1; tentativa <= 3; tentativa += 1) {
+        try {
+          const [roles, { data: perfilUsuario, error: erroPerfil }] = await Promise.all([
+            obterRolesUsuarioAtual(),
+            supabase.from("profiles").select("nome").eq("id", session.user.id).maybeSingle(),
+          ]);
+          if (erroPerfil) throw erroPerfil;
+          if (!ativo || atual !== requisicao) return;
 
-        if (!ativo || atual !== requisicao) return;
-        const perfil = resolverPerfil(roles);
-        setState({
-          session,
-          loading: false,
-          isAdmin: perfilEhAdmin(perfil),
-          nome: perfilUsuario?.nome ?? session.user.email ?? "",
-          perfil,
-        });
-      } catch (error) {
-        if (!ativo || atual !== requisicao) return;
-        console.error("[Auth] Não foi possível carregar o papel do usuário:", error);
-        setState({
-          session,
-          loading: false,
-          isAdmin: false,
-          nome: session.user.email ?? "",
-          perfil: "operacional",
-        });
+          const perfil = resolverPerfil(roles);
+          setState({
+            session,
+            loading: false,
+            isAdmin: perfilEhAdmin(perfil),
+            nome: perfilUsuario?.nome ?? session.user.email ?? "",
+            perfil,
+          });
+          return;
+        } catch (error) {
+          ultimoErro = error;
+          if (tentativa < 3) await new Promise((resolve) => setTimeout(resolve, tentativa * 700));
+        }
       }
+
+      if (!ativo || atual !== requisicao) return;
+      console.error("[Auth] Acesso não validado após novas tentativas:", ultimoErro);
+      setState({
+        session,
+        loading: false,
+        isAdmin: false,
+        nome: session.user.email ?? "",
+        perfil: null,
+      });
     }
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
