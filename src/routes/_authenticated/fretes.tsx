@@ -40,10 +40,10 @@ function Pendencia() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).from(fonteArquivados).select("*").order("data_carregamento", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as FreteP[];
     },
   });
-  const ocorrenciasTela = mostrarArquivados
+  const ocorrenciasTela: Ocorrencia[] = mostrarArquivados
     ? (arquivados.data ?? []).map((frete: FreteP) => ({
         chave: `${frete.id}|${frete.data_carregamento ?? h}`,
         data: frete.data_carregamento ?? h,

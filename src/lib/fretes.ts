@@ -85,7 +85,7 @@ export function fretesQueryFor(perfil: string) {
     queryFn: async () => {
       const { data, error } = await (supabase as any).from(fonte).select("*").order("criado_em", { ascending: false }).limit(5000);
       if (error) throw error;
-      return data as Frete[];
+      return (data ?? []) as (Frete & { tem_viagem: boolean })[];
     },
     staleTime: 30_000,
   });
