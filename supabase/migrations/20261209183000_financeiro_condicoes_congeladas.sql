@@ -144,3 +144,20 @@ COMMENT ON COLUMN public.viagens.prazo_recebimento_dias_snapshot IS 'Prazo do cl
 COMMENT ON COLUMN public.viagens.prazo_pagamento_dias_snapshot IS 'Prazo do transportador congelado na criação/vínculo da viagem; NULL em viagens legadas.';
 COMMENT ON COLUMN public.contas_receber.vencimento_manual IS 'Quando true, preserva o vencimento informado manualmente no lançamento.';
 COMMENT ON COLUMN public.contas_pagar.data_prevista_manual IS 'Quando true, preserva a previsão informada manualmente no lançamento.';
+
+-- Garante que o histórico registre os snapshots depois de calculados pelos triggers financeiros.
+DROP TRIGGER IF EXISTS fretes_hist ON public.fretes;
+CREATE TRIGGER zz_fretes_hist BEFORE INSERT OR UPDATE ON public.fretes
+FOR EACH ROW EXECUTE FUNCTION public.registrar_historico();
+
+DROP TRIGGER IF EXISTS viagens_historico ON public.viagens;
+CREATE TRIGGER zz_viagens_historico BEFORE INSERT OR UPDATE OR DELETE ON public.viagens
+FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
+
+DROP TRIGGER IF EXISTS contas_receber_historico ON public.contas_receber;
+CREATE TRIGGER zz_contas_receber_historico BEFORE INSERT OR UPDATE OR DELETE ON public.contas_receber
+FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
+
+DROP TRIGGER IF EXISTS contas_pagar_historico ON public.contas_pagar;
+CREATE TRIGGER zz_contas_pagar_historico BEFORE INSERT OR UPDATE OR DELETE ON public.contas_pagar
+FOR EACH ROW EXECUTE FUNCTION public.registrar_historico_fase3();
