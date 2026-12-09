@@ -77,6 +77,10 @@ export type Viagem = {
   observacoes: string | null;
   criado_em: string;
   atualizado_em: string;
+  prazo_recebimento_dias_snapshot?: number | null;
+  prazo_pagamento_dias_snapshot?: number | null;
+  condicoes_cliente_snapshot?: string | null;
+  condicoes_transportador_snapshot?: string | null;
 };
 
 export type ViagemEvento = {
@@ -144,6 +148,8 @@ export type ContaReceber = {
   forma_recebimento: string | null;
   status: "aberto" | "recebido" | "cancelado";
   observacoes: string | null;
+  prazo_pagamento_dias_snapshot?: number | null;
+  vencimento_manual?: boolean;
 };
 
 export type ContaPagar = {
@@ -159,6 +165,8 @@ export type ContaPagar = {
   forma_pagamento: string | null;
   comprovante_path: string | null;
   observacoes: string | null;
+  prazo_pagamento_dias_snapshot?: number | null;
+  data_prevista_manual?: boolean;
 };
 
 export const STATUS_RECEBER = { aberto: "Em aberto", recebido: "Recebido", cancelado: "Cancelado" } as const;
