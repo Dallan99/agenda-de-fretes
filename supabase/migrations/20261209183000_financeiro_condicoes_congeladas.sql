@@ -135,7 +135,8 @@ SELECT id, numero, frete_id, cliente_id, transportador_id, motorista_id, veiculo
   origem, origem_uf, destino, destino_uf, programado_para, carregamento_em, saida_em,
   previsao_chegada, entrega_em, valor_transportador, status, observacoes,
   criado_por, criado_em, atualizado_por, atualizado_em,
-  prazo_pagamento_dias_snapshot, condicoes_transportador_snapshot
+  CASE WHEN is_operacional_only() THEN NULL ELSE prazo_pagamento_dias_snapshot END AS prazo_pagamento_dias_snapshot,
+  CASE WHEN is_operacional_only() THEN NULL ELSE condicoes_transportador_snapshot END AS condicoes_transportador_snapshot
 FROM public.viagens v
 WHERE is_staff();
 
