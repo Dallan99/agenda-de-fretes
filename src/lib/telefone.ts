@@ -13,6 +13,7 @@ export const MODAIS = [
   "Bitrem",
   "Prancha",
   "Cegonha",
+  "HR",
 ] as const;
 export type Modal = (typeof MODAIS)[number];
 
@@ -121,7 +122,8 @@ const PALAVRAS_MODAL: [Modal, string[]][] = [
   ["Truck", ["truck", "trucks", "trucado", "truk", "bitruck", "bi-truck"]],
   ["Toco", ["toco"]],
   ["VUC", ["vuc"]],
-  ["Van/Utilitário", ["van", "vans", "fiorino", "kombi", "utilitario", "utilitarios", "ducato", "sprinter", "furgao", "hr", "iveco", "master", "bongo"]],
+  ["Van/Utilitário", ["van", "vans", "fiorino", "kombi", "utilitario", "utilitarios", "ducato", "sprinter", "furgao", "iveco", "master", "bongo"]],
+  ["HR", ["hr", "hyundai hr"]],
   ["Moto", ["moto", "motos", "motoboy", "motoqueiro", "motoca"]],
   ["Baú", ["bau", "baus"]],
   ["Refrigerado", ["refrigerado", "refrigerada", "refrigerados", "frigorifico", "reefer", "refri"]],
@@ -144,6 +146,20 @@ export function detectarModais(texto: string | null | undefined): Modal[] {
   if (/(^|[^a-z0-9])bi\s+trem([^a-z0-9]|$)/.test(t)) encontrados.add("Bitrem");
   if (/(^|[^a-z0-9/])3\s*\/\s*4([^a-z0-9/]|$)/.test(t) || tokens.has("tres-quartos")) encontrados.add("3/4");
   return MODAIS.filter((m) => encontrados.has(m));
+}
+
+/** Normaliza modalidades antigas (texto ou array) sem descartar opções desconhecidas. */
+export function normalizarModais(valor: unknown): string[] {
+  const partes = Array.isArray(valor) ? valor : typeof valor === "string" ? valor.split(/[,;|]+/) : [];
+  const resultado = new Set<string>();
+  for (const item of partes) {
+    const texto = String(item ?? "").trim();
+    if (!texto) continue;
+    const oficiais = interpretarModais(texto);
+    if (oficiais.length) oficiais.forEach((modal) => resultado.add(modal));
+    else resultado.add(texto);
+  }
+  return [...resultado];
 }
 
 /** Converte o texto de uma célula de modal ("Carreta, truck; baú") em modais oficiais. */
