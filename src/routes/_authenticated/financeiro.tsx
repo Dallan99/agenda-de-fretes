@@ -78,7 +78,7 @@ function Financeiro() {
   const carregando = receber.isLoading || pagar.isLoading || viagens.isLoading;
   const contasReceber = (receber.data ?? []).filter((c) => (!clienteFiltro || c.cliente_id === clienteFiltro) && (!statusFiltro || c.status === statusFiltro));
   const contasPagar = (pagar.data ?? []).filter((c) => (!clienteFiltro || viagensPorId.get(c.viagem_id)?.cliente_id === clienteFiltro) && (!transportadorFiltro || c.transportador_id === transportadorFiltro) && (!statusFiltro || c.status === statusFiltro));
-  const viagensFiltradas = (viagens.data ?? []).filter((v) => !clienteFiltro || v.cliente_id === clienteFiltro);
+  const viagensFiltradas = (viagens.data ?? []).filter((v) => (!clienteFiltro || v.cliente_id === clienteFiltro) && (!transportadorFiltro || v.transportador_id === transportadorFiltro));
   const rotuloViagem = (id: string) => {
     const v = viagensPorId.get(id);
     return v ? `${v.numero} · ${rota(v)}` : "—";
@@ -91,6 +91,8 @@ function Financeiro() {
   const aguardandoAprovacao = contasPagar.filter((c) => c.status === "pendente");
   const aPagar = contasPagar.filter((c) => c.status === "aprovado");
   const totalAPagar = [...aguardandoAprovacao, ...aPagar].reduce((s, c) => s + Number(c.valor), 0);
+  const totalPagarVencido = [...aguardandoAprovacao, ...aPagar].filter((c) => vencida(c.data_prevista)).reduce((s, c) => s + Number(c.valor), 0);
+  const totalCompromissosFuturos = [...aguardandoAprovacao, ...aPagar].filter((c) => c.data_prevista >= new Date().toISOString().slice(0, 10)).reduce((s, c) => s + Number(c.valor), 0);
 
   // Viagens já entregues ainda sem cobrança ou sem pagamento lançado.
   const comCobranca = new Set(contasReceber.filter((c) => c.status !== "cancelado").map((c) => c.viagem_id));
@@ -154,11 +156,13 @@ function Financeiro() {
 
       {!!erro && <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os dados. {mensagemErro(erro)}</div>}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         <Indicador rotulo="A receber em aberto" valor={carregando ? "—" : brl(totalAReceber)} />
         <Indicador rotulo="Recebíveis vencidos" valor={carregando ? "—" : brl(totalVencido)} destaque={totalVencido ? "negativo" : undefined} />
         {podeVerPagar && <Indicador rotulo="A pagar (pendente + aprovado)" valor={carregando ? "—" : brl(totalAPagar)} />}
         {podeVerPagar && <Indicador rotulo="Aguardando aprovação" valor={carregando ? "—" : String(aguardandoAprovacao.length)} destaque={aguardandoAprovacao.length ? "alerta" : undefined} />}
+        {podeVerPagar && <Indicador rotulo="Pagamentos vencidos" valor={carregando ? "—" : brl(totalPagarVencido)} destaque={totalPagarVencido ? "negativo" : undefined} />}
+        {podeVerPagar && <Indicador rotulo="Compromissos futuros" valor={carregando ? "—" : brl(totalCompromissosFuturos)} /> }
       </section>
 
       <Tabs defaultValue="receber">
