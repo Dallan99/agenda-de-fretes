@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { perfisQuery, type Contato } from "@/lib/contatos";
-import { formatarTelefone, MODAIS, normalizarTelefone, ufDoTelefone, UFS } from "@/lib/telefone";
+import { formatarTelefone, MODAIS, normalizarModais, normalizarTelefone, ufDoTelefone, UFS } from "@/lib/telefone";
 
 type Props = {
   aberto: boolean;
@@ -52,7 +52,7 @@ export function ContatoDialog({ aberto, onFechar, contato, todos }: Props) {
     setEmpresa(contato?.empresa ?? "");
     setUf(contato?.uf ?? "");
     setCidade(contato?.cidade_regiao ?? "");
-    setModais(contato?.modais ?? []);
+    setModais(normalizarModais(contato?.modais));
     setObs(contato?.observacao ?? "");
   }, [aberto, contato]);
 
@@ -82,7 +82,7 @@ export function ContatoDialog({ aberto, onFechar, contato, todos }: Props) {
       empresa: empresa.trim() || null,
       uf: uf || (telNorm ? ufDoTelefone(telNorm) : null),
       cidade_regiao: cidade.trim() || null,
-      modais,
+      modais: normalizarModais(modais),
       observacao: obs.trim() || null,
     };
     const { error } = contato
