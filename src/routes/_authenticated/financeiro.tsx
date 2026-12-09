@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AguardandoAtivacao, CabecalhoPagina, EstadoVazio, Indicador, selectClasse } from "@/components/fase4";
 import {
-  abrirArquivo, NovaContaPagarDialog, NovaContaReceberDialog, RegistrarPagamentoDialog, RegistrarRecebimentoDialog,
+  abrirArquivo, AjustarDataContaDialog, NovaContaPagarDialog, NovaContaReceberDialog, RegistrarPagamentoDialog, RegistrarRecebimentoDialog,
 } from "@/components/ContasDialogs";
 import { useAuth } from "@/lib/auth";
 import { brl, clientesQuery, dataBR, nomeCliente } from "@/lib/fretes";
@@ -60,6 +60,7 @@ function Financeiro() {
   const [gerar, setGerar] = useState<{ tipo: "receber" | "pagar"; viagem: Viagem } | null>(null);
   const [pagando, setPagando] = useState<ContaPagar | null>(null);
   const [recebendo, setRecebendo] = useState<ContaReceber | null>(null);
+  const [ajustandoData, setAjustandoData] = useState<{ tipo: "receber" | "pagar"; id: string; data: string } | null>(null);
 
   const viagensPorId = useMemo(() => new Map((viagens.data ?? []).map((v) => [v.id, v])), [viagens.data]);
   const clientesPorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
@@ -189,6 +190,7 @@ function Financeiro() {
                   <td className="px-3 py-3 text-right">
                     {lancar && c.status === "aberto" && (
                       <div className="flex justify-end gap-1">
+                        <Button size="sm" variant="outline" onClick={() => setAjustandoData({ tipo: "receber", id: c.id, data: c.vencimento })}>Ajustar data</Button>
                         <Button size="sm" variant="action" onClick={() => setRecebendo(c)}>Recebido</Button>
                         <Button size="sm" variant="ghost" onClick={() => cancelar("contas_receber", c.id)}>Cancelar</Button>
                       </div>
@@ -225,6 +227,7 @@ function Financeiro() {
                   <td className="px-3 py-3"><Badge className={classePagar[c.status]}>{STATUS_PAGAR[c.status]}</Badge>{c.pago_em && <span className="ml-2 text-xs text-muted-foreground">{dataBR(c.pago_em)} · {c.forma_pagamento}</span>}</td>
                   <td className="px-3 py-3 text-right">
                     <div className="flex justify-end gap-1">
+                      {lancar && ["pendente", "aprovado"].includes(c.status) && <Button size="sm" variant="outline" onClick={() => setAjustandoData({ tipo: "pagar", id: c.id, data: c.data_prevista })}>Ajustar data</Button>}
                       {aprovar && c.status === "pendente" && <Button size="sm" variant="action" onClick={() => aprovarConta(c)}><CheckCircle2 className="h-4 w-4" /> Aprovar</Button>}
                       {lancar && c.status === "aprovado" && <Button size="sm" variant="action" onClick={() => setPagando(c)}>Registrar pagamento</Button>}
                       {c.comprovante_path && <Button size="sm" variant="ghost" onClick={() => abrirArquivo(c.comprovante_path!)}>Comprovante</Button>}
@@ -277,6 +280,7 @@ function Financeiro() {
       {gerar?.tipo === "pagar" && <NovaContaPagarDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_pagamento_dias_snapshot ?? transportadores.data?.find((t) => t.id === gerar.viagem.transportador_id)?.prazo_pagamento_dias ?? 30} onFechar={() => setGerar(null)} />}
       {pagando && <RegistrarPagamentoDialog conta={pagando} rotulo={rotuloViagem(pagando.viagem_id)} onFechar={() => setPagando(null)} />}
       {recebendo && <RegistrarRecebimentoDialog conta={recebendo} rotulo={rotuloViagem(recebendo.viagem_id)} onFechar={() => setRecebendo(null)} />}
+      {ajustandoData && <AjustarDataContaDialog tipo={ajustandoData.tipo} id={ajustandoData.id} dataInicial={ajustandoData.data} onFechar={() => setAjustandoData(null)} />}
     </main>
   );
 }
