@@ -24,7 +24,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_cliente ?? ""));
   const [faturado, setFaturado] = useState(hojeISO());
-  const [vencimento, setVencimento] = useState(somarDias(hojeISO(), prazoDias ?? 30));
+  const [vencimento, setVencimento] = useState(somarDias(viagem.entrega_em?.slice(0, 10) ?? hojeISO(), prazoDias ?? 30));
   const [vencimentoManual, setVencimentoManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
