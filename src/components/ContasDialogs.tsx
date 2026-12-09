@@ -25,6 +25,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
   const [valor, setValor] = useState(String(viagem.valor_cliente ?? ""));
   const [faturado, setFaturado] = useState(hojeISO());
   const [vencimento, setVencimento] = useState(somarDias(hojeISO(), prazoDias || 30));
+  const [vencimentoManual, setVencimentoManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
 
@@ -34,7 +35,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
     setSalvando(true);
     const { error } = await db.from("contas_receber").insert({
       viagem_id: viagem.id, cliente_id: viagem.cliente_id, valor: Number(valor),
-      faturado_em: faturado || null, vencimento, observacoes: obs.trim() || null,
+      faturado_em: faturado || null, vencimento, vencimento_manual: vencimentoManual, observacoes: obs.trim() || null,
     });
     setSalvando(false);
     if (error) return toast.error(mensagemErro(error));
@@ -52,8 +53,8 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1 sm:col-span-2"><Label>Valor *</Label><Input type="number" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} /></div>
-          <div className="space-y-1"><Label>Faturamento</Label><Input type="date" value={faturado} onChange={(e) => setFaturado(e.target.value)} /></div>
-          <div className="space-y-1"><Label>Vencimento *</Label><Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} /></div>
+          <div className="space-y-1"><Label>Faturamento</Label><Input type="date" value={faturado} onChange={(e) => { const data = e.target.value; setFaturado(data); if (!vencimentoManual && data) setVencimento(somarDias(data, prazoDias || 30)); }} /></div>
+          <div className="space-y-1"><Label>Vencimento *</Label><Input type="date" value={vencimento} onChange={(e) => { setVencimento(e.target.value); setVencimentoManual(true); }} /></div>
           <div className="space-y-1 sm:col-span-2"><Label>Observações</Label><Textarea value={obs} onChange={(e) => setObs(e.target.value)} /></div>
         </div>
         <DialogFooter>
@@ -66,10 +67,11 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
 }
 
 /** Lança o pagamento ao transportador; nasce "aguardando aprovação". */
-export function NovaContaPagarDialog({ viagem, onFechar }: { viagem: Viagem; onFechar: () => void }) {
+export function NovaContaPagarDialog({ viagem, prazoDias = 30, onFechar }: { viagem: Viagem; prazoDias?: number; onFechar: () => void }) {
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_transportador ?? ""));
-  const [prevista, setPrevista] = useState(hojeISO());
+  const [prevista, setPrevista] = useState(somarDias(hojeISO(), prazoDias || 30));
+  const [previstaManual, setPrevistaManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
 
@@ -79,7 +81,7 @@ export function NovaContaPagarDialog({ viagem, onFechar }: { viagem: Viagem; onF
     setSalvando(true);
     const { error } = await db.from("contas_pagar").insert({
       viagem_id: viagem.id, transportador_id: viagem.transportador_id, valor: Number(valor),
-      data_prevista: prevista, observacoes: obs.trim() || null,
+      data_prevista: prevista, data_prevista_manual: previstaManual, observacoes: obs.trim() || null,
     });
     setSalvando(false);
     if (error) return toast.error(mensagemErro(error));
@@ -97,7 +99,7 @@ export function NovaContaPagarDialog({ viagem, onFechar }: { viagem: Viagem; onF
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1"><Label>Valor *</Label><Input type="number" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} /></div>
-          <div className="space-y-1"><Label>Data prevista *</Label><Input type="date" value={prevista} onChange={(e) => setPrevista(e.target.value)} /></div>
+          <div className="space-y-1"><Label>Data prevista *</Label><Input type="date" value={prevista} onChange={(e) => { setPrevista(e.target.value); setPrevistaManual(true); }} /></div>
           <div className="space-y-1 sm:col-span-2"><Label>Observações</Label><Textarea value={obs} onChange={(e) => setObs(e.target.value)} /></div>
         </div>
         <DialogFooter>
