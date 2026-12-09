@@ -14,7 +14,7 @@ import { EnvioEmLoteDialog } from "@/components/EnvioEmLote";
 import { comLinkDaImagem, compartilharImagem, copiarImagem, publicarImagem, retirarEnvio } from "@/lib/imagemWhats";
 import { contatosQuery, descricaoFiltro, isCelular, type Contato } from "@/lib/contatos";
 import { baixarExcel, baixarPDF, copiarNumeros, imprimir } from "@/lib/exportar";
-import { formatarTelefone, linkWhatsApp, MODAIS, semAcento } from "@/lib/telefone";
+import { formatarTelefone, linkWhatsApp, MODAIS, normalizarModais, semAcento } from "@/lib/telefone";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/busca")({
@@ -92,7 +92,7 @@ function Busca() {
 
   const passaModal = (c: Contato) => {
     if (!modais.length && !semModal) return true;
-    const ms = c.modais ?? [];
+    const ms = normalizarModais(c.modais);
     return (semModal && ms.length === 0) || ms.some((m) => modais.includes(m));
   };
 
@@ -107,8 +107,9 @@ function Busca() {
   const contagemModal = useMemo(() => {
     const m: Record<string, number> = { __sem: 0 };
     for (const c of baseModal) {
-      if (!c.modais?.length) m['__sem'] = (m['__sem'] ?? 0) + 1;
-      for (const x of c.modais ?? []) m[x] = (m[x] ?? 0) + 1;
+      const modalidades = normalizarModais(c.modais);
+      if (!modalidades.length) m['__sem'] = (m['__sem'] ?? 0) + 1;
+      for (const x of modalidades) m[x] = (m[x] ?? 0) + 1;
     }
     return m;
   }, [baseModal]);
@@ -450,10 +451,11 @@ function Busca() {
 }
 
 function Modais({ modais }: { modais: string[] | null }) {
-  if (!modais?.length) return <span className="text-xs italic text-muted-foreground">Sem modal</span>;
+  const modalidades = normalizarModais(modais);
+  if (!modalidades.length) return <span className="text-xs italic text-muted-foreground">Sem modal</span>;
   return (
     <div className="flex flex-wrap gap-1">
-      {modais.map((m) => (
+      {modalidades.map((m) => (
         <span key={m} className="rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground">
           {m}
         </span>
