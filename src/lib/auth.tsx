@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
 
 export type Perfil = "master" | "admin" | "diretoria" | "comercial" | "operacional" | "financeiro";
-type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; nome: string; perfil: Perfil };
-const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: "operacional" };
+type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; nome: string; perfil: Perfil; erroAcesso: boolean };
+const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: "operacional", erroAcesso: false };
 const AuthContext = createContext<AuthState>(initial);
 
 export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil {
@@ -44,11 +44,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (ativo && atual === requisicao) {
+        setState({
+          session,
+          loading: true,
+          isAdmin: false,
+          nome: session.user.email ?? "",
+          perfil: "operacional",
+          erroAcesso: false,
+        });
+      }
+
       try {
-        const [roles, { data: perfilUsuario }] = await Promise.all([
-          obterRolesUsuarioAtual(),
-          supabase.from("profiles").select("nome").eq("id", session.user.id).maybeSingle(),
-        ]);
+        let roles: Awaited<ReturnType<typeof obterRolesUsuarioAtual>> | null = null;
+        let ultimoErro: unknown;
+        for (let tentativa = 0; tentativa < 3; tentativa += 1) {
+          try {
+            roles = await obterRolesUsuarioAtual();
+            break;
+          } catch (error) {
+            ultimoErro = error;
+            if (tentativa < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (tentativa + 1)));
+          }
+        }
+        if (roles === null) throw ultimoErro ?? new Error("Não foi possível validar o acesso.");
+
+        const { data: perfilUsuario } = await supabase
+          .from("profiles")
+          .select("nome")
+          .eq("id", session.user.id)
+          .maybeSingle();
 
         if (!ativo || atual !== requisicao) return;
         const perfil = resolverPerfil(roles);
@@ -58,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           isAdmin: perfilEhAdmin(perfil),
           nome: perfilUsuario?.nome ?? session.user.email ?? "",
           perfil,
+          erroAcesso: false,
         });
       } catch (error) {
         if (!ativo || atual !== requisicao) return;
@@ -68,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           isAdmin: false,
           nome: session.user.email ?? "",
           perfil: "operacional",
+          erroAcesso: true,
         });
       }
     }
