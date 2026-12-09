@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { carregarRolesComTentativas, perfilEhAdmin, resolverPerfil } from "@/lib/auth";
+import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
+import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Crown, KeyRound, Loader2, Lock, LockOpen, Pencil, ShieldCheck, UserPlus, Users } from "lucide-react";
@@ -35,7 +36,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/usuarios")({
   beforeLoad: async () => {
-    const roles = await carregarRolesComTentativas();
+    const roles = await obterRolesUsuarioAtual();
     if (!perfilEhAdmin(resolverPerfil(roles))) throw redirect({ to: "/" });
   },
   head: () => ({
