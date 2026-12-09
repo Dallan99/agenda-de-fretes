@@ -231,7 +231,7 @@ function Financeiro() {
                   <td className="px-3 py-3"><Badge className={classePagar[c.status]}>{STATUS_PAGAR[c.status]}</Badge>{c.pago_em && <span className="ml-2 text-xs text-muted-foreground">{dataBR(c.pago_em)} · {c.forma_pagamento}</span>}</td>
                   <td className="px-3 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      {lancar && ["pendente", "aprovado"].includes(c.status) && <Button size="sm" variant="outline" onClick={() => setAjustandoData({ tipo: "pagar", id: c.id, data: c.data_prevista })}>Ajustar data</Button>}
+                      {(lancar || aprovar) && ["pendente", "aprovado"].includes(c.status) && <Button size="sm" variant="outline" onClick={() => setAjustandoData({ tipo: "pagar", id: c.id, data: c.data_prevista })}>Ajustar data</Button>}
                       {aprovar && c.status === "pendente" && <Button size="sm" variant="action" onClick={() => aprovarConta(c)}><CheckCircle2 className="h-4 w-4" /> Aprovar</Button>}
                       {lancar && c.status === "aprovado" && <Button size="sm" variant="action" onClick={() => setPagando(c)}>Registrar pagamento</Button>}
                       {c.comprovante_path && <Button size="sm" variant="ghost" onClick={() => abrirArquivo(c.comprovante_path!)}>Comprovante</Button>}
