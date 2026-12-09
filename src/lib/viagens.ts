@@ -148,7 +148,7 @@ export type ContaReceber = {
   forma_recebimento: string | null;
   status: "aberto" | "recebido" | "cancelado";
   observacoes: string | null;
-  prazo_pagamento_dias_snapshot?: number | null;
+  prazo_recebimento_dias_snapshot?: number | null;
   vencimento_manual?: boolean;
 };
 
