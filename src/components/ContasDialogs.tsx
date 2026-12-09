@@ -24,7 +24,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_cliente ?? ""));
   const [faturado, setFaturado] = useState(hojeISO());
-  const [vencimento, setVencimento] = useState(somarDias(hojeISO(), prazoDias || 30));
+  const [vencimento, setVencimento] = useState(somarDias(hojeISO(), prazoDias ?? 30));
   const [vencimentoManual, setVencimentoManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -53,7 +53,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1 sm:col-span-2"><Label>Valor *</Label><Input type="number" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} /></div>
-          <div className="space-y-1"><Label>Faturamento</Label><Input type="date" value={faturado} onChange={(e) => { const data = e.target.value; setFaturado(data); if (!vencimentoManual && data) setVencimento(somarDias(data, prazoDias || 30)); }} /></div>
+          <div className="space-y-1"><Label>Faturamento</Label><Input type="date" value={faturado} onChange={(e) => { const data = e.target.value; setFaturado(data); if (!vencimentoManual && data) setVencimento(somarDias(data, prazoDias ?? 30)); }} /></div>
           <div className="space-y-1"><Label>Vencimento *</Label><Input type="date" value={vencimento} onChange={(e) => { setVencimento(e.target.value); setVencimentoManual(true); }} /></div>
           <div className="space-y-1 sm:col-span-2"><Label>Observações</Label><Textarea value={obs} onChange={(e) => setObs(e.target.value)} /></div>
         </div>
@@ -70,7 +70,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
 export function NovaContaPagarDialog({ viagem, prazoDias = 30, onFechar }: { viagem: Viagem; prazoDias?: number; onFechar: () => void }) {
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_transportador ?? ""));
-  const [prevista, setPrevista] = useState(somarDias(hojeISO(), prazoDias || 30));
+  const [prevista, setPrevista] = useState(somarDias(hojeISO(), prazoDias ?? 30));
   const [previstaManual, setPrevistaManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
