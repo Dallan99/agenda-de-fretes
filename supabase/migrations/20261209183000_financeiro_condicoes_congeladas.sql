@@ -48,8 +48,13 @@ BEGIN
   IF TG_OP = 'INSERT' THEN
     SELECT * INTO f FROM public.fretes WHERE id = NEW.frete_id;
     IF FOUND THEN
-      NEW.prazo_recebimento_dias_snapshot := COALESCE(f.prazo_recebimento_dias_snapshot, 30);
-      NEW.condicoes_cliente_snapshot := f.condicoes_cliente_snapshot;
+      SELECT COALESCE(f.prazo_recebimento_dias_snapshot, c.prazo_pagamento_dias, 30),
+             COALESCE(f.condicoes_cliente_snapshot, c.condicoes_comerciais)
+        INTO NEW.prazo_recebimento_dias_snapshot, NEW.condicoes_cliente_snapshot
+      FROM public.clientes c
+      WHERE c.id = COALESCE(f.cliente_id, NEW.cliente_id);
+      NEW.prazo_recebimento_dias_snapshot := COALESCE(NEW.prazo_recebimento_dias_snapshot, f.prazo_recebimento_dias_snapshot, 30);
+      NEW.condicoes_cliente_snapshot := COALESCE(NEW.condicoes_cliente_snapshot, f.condicoes_cliente_snapshot);
     END IF;
     IF NEW.transportador_id IS NOT NULL THEN
       SELECT COALESCE(prazo_pagamento_dias,30), condicoes_pagamento
