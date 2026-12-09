@@ -90,13 +90,13 @@ BEGIN
       WHERE v.id = NEW.viagem_id;
       NEW.prazo_recebimento_dias_snapshot := COALESCE(prazo,30);
       IF NOT NEW.vencimento_manual THEN
-        data_base := COALESCE(NEW.faturado_em,CURRENT_DATE);
+        data_base := COALESCE(NEW.faturado_em,timezone('America/Sao_Paulo', now())::date);
         NEW.faturado_em := data_base;
         NEW.vencimento := data_base + NEW.prazo_recebimento_dias_snapshot;
       END IF;
     ELSE
       SELECT COALESCE(v.prazo_pagamento_dias_snapshot, t.prazo_pagamento_dias, 30),
-             COALESCE(v.entrega_em::date, CURRENT_DATE)
+             COALESCE(v.entrega_em::date, timezone('America/Sao_Paulo', now())::date)
         INTO prazo, data_base
       FROM public.viagens v
       LEFT JOIN public.transportadores t ON t.id = COALESCE(NEW.transportador_id, v.transportador_id)
