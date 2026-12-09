@@ -18,7 +18,18 @@ export async function carregarRolesComTentativas() {
       if (tentativa < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (tentativa + 1)));
     }
   }
-  throw ultimoErro ?? new Error("Não foi possível validar o acesso.");
+  // Alternativa autenticada: permite ao Master/Admin ler seus próprios papéis
+  // pelas políticas existentes, sem ampliar o acesso de outros perfis.
+  const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
+  if (erroUsuario || !usuarioAtual.user) {
+    throw ultimoErro ?? erroUsuario ?? new Error("Não foi possível identificar o usuário autenticado.");
+  }
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", usuarioAtual.user.id);
+  if (error) throw ultimoErro ?? error;
+  return data ?? [];
 }
 
 export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil {
