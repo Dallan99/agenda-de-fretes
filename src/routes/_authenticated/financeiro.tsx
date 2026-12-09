@@ -274,7 +274,7 @@ function Financeiro() {
       {gerar?.tipo === "receber" && (
         <NovaContaReceberDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_recebimento_dias_snapshot ?? ((gerar.viagem.cliente_id && clientesPorId.get(gerar.viagem.cliente_id)?.prazo_pagamento_dias) || 30)} onFechar={() => setGerar(null)} />
       )}
-      {gerar?.tipo === "pagar" && <NovaContaPagarDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_pagamento_dias_snapshot ?? 30} onFechar={() => setGerar(null)} />}
+      {gerar?.tipo === "pagar" && <NovaContaPagarDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_pagamento_dias_snapshot ?? transportadores.data?.find((t) => t.id === gerar.viagem.transportador_id)?.prazo_pagamento_dias ?? 30} onFechar={() => setGerar(null)} />}
       {pagando && <RegistrarPagamentoDialog conta={pagando} rotulo={rotuloViagem(pagando.viagem_id)} onFechar={() => setPagando(null)} />}
       {recebendo && <RegistrarRecebimentoDialog conta={recebendo} rotulo={rotuloViagem(recebendo.viagem_id)} onFechar={() => setRecebendo(null)} />}
     </main>
