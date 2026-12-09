@@ -8,18 +8,18 @@ type AuthState = { session: Session | null; loading: boolean; isAdmin: boolean; 
 const initial: AuthState = { session: null, loading: true, isAdmin: false, nome: "", perfil: null };
 const AuthContext = createContext<AuthState>(initial);
 
-export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil {
+export function resolverPerfil(roles: readonly { role: string }[] | null | undefined): Perfil | null {
   const papeis = (roles ?? []).map(({ role }) => role.trim().toLowerCase());
   const raw = papeis.includes("master")
     ? "master"
     : papeis.includes("admin")
       ? "admin"
-      : papeis[0] ?? "operacional";
+      : papeis.find((papel) => ["diretoria", "comercial", "operacional", "financeiro", "operador"].includes(papel));
 
   if (raw === "operador") return "operacional";
-  return (["master", "admin", "diretoria", "comercial", "operacional", "financeiro"].includes(raw)
-    ? raw
-    : "operacional") as Perfil;
+  return raw && ["master", "admin", "diretoria", "comercial", "operacional", "financeiro"].includes(raw)
+    ? (raw as Perfil)
+    : null;
 }
 
 export function perfilEhAdmin(perfil: Perfil): boolean {
@@ -48,19 +48,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       let ultimoErro: unknown;
       for (let tentativa = 1; tentativa <= 3; tentativa += 1) {
         try {
-          const [roles, { data: perfilUsuario, error: erroPerfil }] = await Promise.all([
-            obterRolesUsuarioAtual(),
-            supabase.from("profiles").select("nome").eq("id", session.user.id).maybeSingle(),
-          ]);
-          if (erroPerfil) throw erroPerfil;
+          // A permissão é a fonte principal de acesso. A consulta do nome é complementar
+          // e não pode invalidar um usuário cuja função já foi confirmada.
+          const roles = await obterRolesUsuarioAtual();
           if (!ativo || atual !== requisicao) return;
 
           const perfil = resolverPerfil(roles);
+          if (!perfil) throw new Error("Nenhuma função válida foi encontrada para o usuário autenticado.");
+
+          let nome = session.user.user_metadata?.["nome"];
+          try {
+            const { data: perfilUsuario, error: erroPerfil } = await supabase
+              .from("profiles")
+              .select("nome")
+              .eq("id", session.user.id)
+              .maybeSingle();
+            if (erroPerfil) {
+              console.warn("[Auth] Não foi possível carregar o nome do perfil; usando o e-mail da sessão.", erroPerfil);
+            } else if (perfilUsuario?.nome) {
+              nome = perfilUsuario.nome;
+            }
+          } catch (error) {
+            console.warn("[Auth] Consulta complementar do perfil falhou; mantendo o acesso confirmado.", error);
+          }
+
+          if (!ativo || atual !== requisicao) return;
           setState({
             session,
             loading: false,
             isAdmin: perfilEhAdmin(perfil),
-            nome: perfilUsuario?.nome ?? session.user.email ?? "",
+            nome: typeof nome === "string" && nome.trim() ? nome : session.user.email ?? "",
             perfil,
           });
           return;
@@ -71,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (!ativo || atual !== requisicao) return;
-      console.error("[Auth] Acesso não validado após novas tentativas:", ultimoErro);
+      console.error("[Auth] Não foi possível confirmar as permissões após novas tentativas:", ultimoErro);
       setState({
         session,
         loading: false,
@@ -85,7 +102,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTimeout(() => carregar(session), 0);
     });
 
-    supabase.auth.getSession().then(({ data }) => carregar(data.session));
+    supabase.auth.getSession().then(({ data }) => carregar(data.session)).catch((error) => {
+      console.error("[Auth] Não foi possível recuperar a sessão:", error);
+      if (ativo) setState({ ...initial, loading: false });
+    });
 
     return () => {
       ativo = false;
