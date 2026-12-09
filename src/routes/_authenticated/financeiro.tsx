@@ -55,6 +55,8 @@ function Financeiro() {
 
   const [periodo, setPeriodo] = useState<Periodo>("mes");
   const [clienteFiltro, setClienteFiltro] = useState("");
+  const [transportadorFiltro, setTransportadorFiltro] = useState("");
+  const [statusFiltro, setStatusFiltro] = useState("");
   const [gerar, setGerar] = useState<{ tipo: "receber" | "pagar"; viagem: Viagem } | null>(null);
   const [pagando, setPagando] = useState<ContaPagar | null>(null);
   const [recebendo, setRecebendo] = useState<ContaReceber | null>(null);
@@ -73,8 +75,8 @@ function Financeiro() {
   if (erro && faltaTabela(erro)) return <main className="space-y-4 p-4 md:p-6"><CabecalhoPagina titulo="Financeiro" subtitulo="Contas a receber, a pagar e resultado." /><AguardandoAtivacao /></main>;
 
   const carregando = receber.isLoading || pagar.isLoading || viagens.isLoading;
-  const contasReceber = (receber.data ?? []).filter((c) => !clienteFiltro || c.cliente_id === clienteFiltro);
-  const contasPagar = (pagar.data ?? []).filter((c) => !clienteFiltro || viagensPorId.get(c.viagem_id)?.cliente_id === clienteFiltro);
+  const contasReceber = (receber.data ?? []).filter((c) => (!clienteFiltro || c.cliente_id === clienteFiltro) && (!statusFiltro || c.status === statusFiltro));
+  const contasPagar = (pagar.data ?? []).filter((c) => (!clienteFiltro || viagensPorId.get(c.viagem_id)?.cliente_id === clienteFiltro) && (!transportadorFiltro || c.transportador_id === transportadorFiltro) && (!statusFiltro || c.status === statusFiltro));
   const viagensFiltradas = (viagens.data ?? []).filter((v) => !clienteFiltro || v.cliente_id === clienteFiltro);
   const rotuloViagem = (id: string) => {
     const v = viagensPorId.get(id);
@@ -145,6 +147,8 @@ function Financeiro() {
         <select aria-label="Filtrar por cliente" className={`${selectClasse} sm:w-56`} value={clienteFiltro} onChange={(e) => setClienteFiltro(e.target.value)}>
           <option value="">Todos os clientes</option>{clientes.map((c) => <option key={c.id} value={c.id}>{nomeCliente(c)}</option>)}
         </select>
+        {podeVerPagar && <select aria-label="Filtrar por transportador" className={`${selectClasse} sm:w-56`} value={transportadorFiltro} onChange={(e) => setTransportadorFiltro(e.target.value)}><option value="">Todos os transportadores</option>{(transportadores.data ?? []).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select>}
+        <select aria-label="Filtrar por status" className={`${selectClasse} sm:w-44`} value={statusFiltro} onChange={(e) => setStatusFiltro(e.target.value)}><option value="">Todos os status</option><option value="aberto">Em aberto</option><option value="recebido">Recebido</option><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option><option value="pago">Pago</option><option value="cancelado">Cancelado</option></select>
       </CabecalhoPagina>
 
       {!!erro && <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-4 text-sm text-destructive">Não foi possível carregar todos os dados. {mensagemErro(erro)}</div>}
@@ -214,7 +218,7 @@ function Financeiro() {
             <Tabela cabecalho={["Previsto", "Transportador", "Viagem", "Valor", "Status", ""]}>
               {contasPagar.map((c) => (
                 <tr key={c.id}>
-                  <td className="px-3 py-3">{dataBR(c.data_prevista)}</td>
+                  <td className="px-3 py-3">{dataBR(c.data_prevista)}{["pendente", "aprovado"].includes(c.status) && vencida(c.data_prevista) && <span className="ml-2 text-xs font-semibold text-destructive">Vencido</span>}</td>
                   <td className="px-3 py-3">{nomePorId(transportadores.data, c.transportador_id)}</td>
                   <td className="px-3 py-3"><Link className="hover:underline" to="/viagens/$id" params={{ id: c.viagem_id }}>{rotuloViagem(c.viagem_id)}</Link></td>
                   <td className="px-3 py-3 tabular-nums">{brl(c.valor)}</td>
@@ -268,9 +272,9 @@ function Financeiro() {
       </Tabs>
 
       {gerar?.tipo === "receber" && (
-        <NovaContaReceberDialog viagem={gerar.viagem} prazoDias={(gerar.viagem.cliente_id && clientesPorId.get(gerar.viagem.cliente_id)?.prazo_pagamento_dias) || 30} onFechar={() => setGerar(null)} />
+        <NovaContaReceberDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_recebimento_dias_snapshot ?? ((gerar.viagem.cliente_id && clientesPorId.get(gerar.viagem.cliente_id)?.prazo_pagamento_dias) || 30)} onFechar={() => setGerar(null)} />
       )}
-      {gerar?.tipo === "pagar" && <NovaContaPagarDialog viagem={gerar.viagem} onFechar={() => setGerar(null)} />}
+      {gerar?.tipo === "pagar" && <NovaContaPagarDialog viagem={gerar.viagem} prazoDias={gerar.viagem.prazo_pagamento_dias_snapshot ?? 30} onFechar={() => setGerar(null)} />}
       {pagando && <RegistrarPagamentoDialog conta={pagando} rotulo={rotuloViagem(pagando.viagem_id)} onFechar={() => setPagando(null)} />}
       {recebendo && <RegistrarRecebimentoDialog conta={recebendo} rotulo={rotuloViagem(recebendo.viagem_id)} onFechar={() => setRecebendo(null)} />}
     </main>
