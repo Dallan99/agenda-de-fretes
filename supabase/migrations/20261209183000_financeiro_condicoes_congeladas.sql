@@ -95,14 +95,15 @@ BEGIN
         NEW.vencimento := data_base + NEW.prazo_recebimento_dias_snapshot;
       END IF;
     ELSE
-      SELECT COALESCE(v.prazo_pagamento_dias_snapshot, t.prazo_pagamento_dias, 30)
-        INTO prazo
+      SELECT COALESCE(v.prazo_pagamento_dias_snapshot, t.prazo_pagamento_dias, 30),
+             COALESCE(v.entrega_em::date, CURRENT_DATE)
+        INTO prazo, data_base
       FROM public.viagens v
       LEFT JOIN public.transportadores t ON t.id = COALESCE(NEW.transportador_id, v.transportador_id)
       WHERE v.id = NEW.viagem_id;
       NEW.prazo_pagamento_dias_snapshot := COALESCE(prazo,30);
       IF NOT NEW.data_prevista_manual THEN
-        NEW.data_prevista := CURRENT_DATE + NEW.prazo_pagamento_dias_snapshot;
+        NEW.data_prevista := data_base + NEW.prazo_pagamento_dias_snapshot;
       END IF;
     END IF;
   END IF;
