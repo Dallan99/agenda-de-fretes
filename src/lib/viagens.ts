@@ -304,15 +304,15 @@ function rotuloOperacoes(ops: string[] | null | undefined) {
   return lista.length ? ` · apto ${lista.join(", ")}` : "";
 }
 
-export type Opcao = { id: string; nome: string; transportador_id?: string | null };
+export type Opcao = { id: string; nome: string; transportador_id?: string | null; prazo_pagamento_dias?: number | null };
 
 export const transportadoresOpcoesQuery = {
   queryKey: ["opcoes-transportadores"],
   queryFn: async (): Promise<Opcao[]> => {
-    const { data, error } = await db.from("transportadores").select("id,razao_social,nome_fantasia").eq("ativo", true).order("razao_social");
+    const { data, error } = await db.from("transportadores").select("id,razao_social,nome_fantasia,prazo_pagamento_dias").eq("ativo", true).order("razao_social");
     if (error) throw error;
-    return (data ?? []).map((t: { id: string; razao_social: string; nome_fantasia: string | null }) => ({
-      id: t.id, nome: t.nome_fantasia || t.razao_social,
+    return (data ?? []).map((t: { id: string; razao_social: string; nome_fantasia: string | null; prazo_pagamento_dias?: number | null }) => ({
+      id: t.id, nome: t.nome_fantasia || t.razao_social, prazo_pagamento_dias: t.prazo_pagamento_dias ?? 30,
     }));
   },
   staleTime: 60_000,
