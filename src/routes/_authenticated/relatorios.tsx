@@ -22,20 +22,20 @@ export const Route = createFileRoute("/_authenticated/relatorios")({
   component: Relatorios,
 });
 
-type Periodo = "hoje" | "ontem" | "semana" | "mes" | "mes_anterior" | "90" | "ano" | "tudo";
+type Periodo = "hoje" | "ontem" | "semana" | "quinzena" | "mes" | "mes_anterior" | "90" | "ano" | "tudo" | "personalizado";
 const PERIODOS: Record<Periodo, string> = {
-  hoje: "Hoje", ontem: "Ontem", semana: "Últimos 7 dias", mes: "Este mês", mes_anterior: "Mês anterior", "90": "Últimos 90 dias", ano: "Este ano", tudo: "Todo o período",
+  hoje: "Hoje", ontem: "Ontem", semana: "Últimos 7 dias", quinzena: "Últimos 15 dias", mes: "Este mês", mes_anterior: "Mês anterior", "90": "Últimos 90 dias", ano: "Este ano", tudo: "Todo o período", personalizado: "Período personalizado",
 };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Intervalo [início, fim] em datas ISO (inclusivo) ou null para "tudo". */
-function intervalo(p: Periodo): [string, string] | null {
+function intervalo(p: Periodo, inicio?: string, fim?: string): [string, string] | null {
   const hoje = new Date();
-  if (p === "tudo") return null;
+  if (p === "tudo") return null;\n  if (p === "personalizado") return inicio && fim && inicio <= fim ? [inicio, fim] : null;
   if (p === "hoje") return [iso(hoje), iso(hoje)];
   if (p === "ontem") { const ontem = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1); return [iso(ontem), iso(ontem)]; }
-  if (p === "semana") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6)), iso(hoje)];
+  if (p === "semana") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6)), iso(hoje)];\n  if (p === "quinzena") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 14)), iso(hoje)];
   if (p === "mes") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), iso(hoje)];
   if (p === "mes_anterior") return [iso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1)), iso(new Date(hoje.getFullYear(), hoje.getMonth(), 0))];
   if (p === "ano") return [iso(new Date(hoje.getFullYear(), 0, 1)), iso(hoje)];
@@ -463,6 +463,10 @@ function Relatorios() {
         <select aria-label="Período" className={`${selectClasse} sm:w-48`} value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
           {Object.entries(PERIODOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
+        {periodo === "personalizado" && <div className="flex flex-wrap gap-2">
+          <input aria-label="Data inicial" className={selectClasse} type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
+          <input aria-label="Data final" className={selectClasse} type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} />
+        </div>}
       </CabecalhoPagina>
 
       {grupos.map((g) => {
