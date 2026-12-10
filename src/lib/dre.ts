@@ -33,7 +33,7 @@ const arredondar = (valor: number) => Math.round((valor + Number.EPSILON) * 100)
 const numero = (valor: number) => Number(valor) || 0;
 
 export function montarDre(viagens: ViagemDre[], despesas: Despesa[]): ResultadoDre {
-  const validas = viagens.filter((viagem) => viagem.status !== "cancelada");
+  const validas = viagens.filter((viagem) => ["entregue", "finalizada"].includes(viagem.status));
   const ids = new Set(validas.map((viagem) => viagem.id));
   const porTipo = new Map<string, number>();
   let receitaBruta = 0;
