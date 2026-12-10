@@ -24,7 +24,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_cliente ?? ""));
   const [faturado, setFaturado] = useState(hojeISO());
-  const [vencimento, setVencimento] = useState(somarDias(viagem.entrega_em?.slice(0, 10) ?? hojeISO(), prazoDias ?? 30));
+  const [vencimento, setVencimento] = useState(somarDias(hojeISO(), prazoDias ?? 30));
   const [vencimentoManual, setVencimentoManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -70,7 +70,7 @@ export function NovaContaReceberDialog({ viagem, prazoDias, onFechar }: { viagem
 export function NovaContaPagarDialog({ viagem, prazoDias = 30, onFechar }: { viagem: Viagem; prazoDias?: number; onFechar: () => void }) {
   const qc = useQueryClient();
   const [valor, setValor] = useState(String(viagem.valor_transportador ?? ""));
-  const [prevista, setPrevista] = useState(somarDias(hojeISO(), prazoDias ?? 30));
+  const [prevista, setPrevista] = useState(somarDias(viagem.entrega_em?.slice(0, 10) ?? hojeISO(), prazoDias ?? 30));
   const [previstaManual, setPrevistaManual] = useState(false);
   const [obs, setObs] = useState("");
   const [salvando, setSalvando] = useState(false);
