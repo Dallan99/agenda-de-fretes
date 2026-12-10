@@ -294,17 +294,17 @@ function Relatorios() {
           const ds = (despesas.data ?? []).filter((d) => ids.has(d.viagem_id));
           const dre = montarDre(vs, ds);
           const linhas: (string | number)[][] = [
-            ["Receita bruta (com ICMS)", dre.receitaBruta],
-            ["(−) ICMS", dre.icms],
+            ["Receita bruta dos fretes", dre.receitaBruta],
+            ["(−) Impostos provisionados", dre.impostos],
             ["= Receita líquida", dre.receitaLiquida],
-            ["(−) Custo do transportador", dre.custoTransportador],
+            ["(−) Custo do terceiro", dre.custoTransportador],
             ...dre.despesasPorTipo.map((d) => [`(−) Despesas – ${d.tipo}`, d.valor] as (string | number)[]),
-            ["= Margem de contribuição", dre.margemContribuicao],
-            ["(−) Comissões (módulo em implantação)", dre.comissoes],
-            ["= Resultado operacional", dre.resultadoOperacional],
-            ["Margem %", dre.margemPct],
+            ["= Margem antes da comissão", dre.margemContribuicao],
+            ["(−) Comissão da mesa de frete", dre.comissoes],
+            ["= Resultado líquido operacional", dre.resultadoOperacional],
+            ["Margem líquida %", dre.margemPct],
             ["Viagens no período", dre.qtdViagens],
-            ["Viagens sem UF (ICMS não calculado)", dre.viagensSemUf],
+            ["Viagens com composição estimada (registros anteriores)", dre.viagensSemComposicao],
           ];
           return {
             titulo: "DRE", subtitulo: rotuloPeriodo,
@@ -334,14 +334,14 @@ function Relatorios() {
           for (const e of ocorrenciasPeriodo) ocorrenciasPorViagem.set(e.viagem_id, (ocorrenciasPorViagem.get(e.viagem_id) ?? 0) + 1);
           const linhas = viagensDoPeriodo.map((v) => {
             const receita = Number(v.valor_cliente) || 0;
-            const icms = calcularIcms(receita, v.destino_uf).icms;
+            const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);\n            const comissao = Number(v.comissao_mesa ?? 50);
             const transportador = Number(v.valor_transportador) || 0;
             const despesasViagem = despesasPorViagemPeriodo.get(v.id) ?? 0;
             return [v.numero, nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined), rota(v),
               STATUS_VIAGEM[v.status], receita, icms, transportador, despesasViagem,
               receita - transportador - despesasViagem, ocorrenciasPorViagem.get(v.id) ?? 0] as (string | number)[];
           });
-          const total = ["Total", "", "", "", ...[4, 5, 6, 7, 8, 9].map((coluna) =>
+          const total = ["Total", "", "", "", ...[4, 5, 6, 7, 8, 9, 10].map((coluna) =>
             linhas.reduce((soma, linha) => soma + Number(linha[coluna] ?? 0), 0),
           )] as (string | number)[];
           return {
