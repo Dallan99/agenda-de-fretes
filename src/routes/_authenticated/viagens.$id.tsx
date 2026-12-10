@@ -13,10 +13,9 @@ import { AguardandoAtivacao, Indicador, selectClasse } from "@/components/fase4"
 import { abrirArquivo, NovaContaPagarDialog, NovaContaReceberDialog } from "@/components/ContasDialogs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
-  atrasada, calcularResultado, TIPOS_DESPESA, tipoDaDespesa, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
+  atrasada, TIPOS_DESPESA, tipoDaDespesa, dataHoraBR, db, faltaTabela, hojeISO, mensagemErro,
   motoristasOpcoesQuery, nomePorId, PROXIMOS_STATUS, rota, STATUS_PAGAR, STATUS_RECEBER, STATUS_VIAGEM,
   STATUS_VIAGEM_CLASSE, tentarDeNovo, transportadoresOpcoesQuery, veiculosOpcoesQuery,
   type ContaPagar, type ContaReceber, type Despesa, type StatusViagem, type Viagem, type ViagemEvento,
@@ -117,8 +116,12 @@ function DetalheViagem() {
 
   const cliente = v.cliente_id ? clientes.find((c) => c.id === v.cliente_id) : undefined;
   const frete = fretes.data?.find((f) => f.id === v.frete_id);
-  const receitaIcms = podeVerReceita ? calcularIcms(Number(v.valor_cliente), v.destino_uf) : null;
-  const resultado = podeVerReceita ? calcularResultado(Number(v.valor_cliente), Number(v.valor_transportador), totalDespesas) : null;
+  const receita = Number(v.valor_cliente) || 0;
+  const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);
+  const comissaoMesa = Number(v.comissao_mesa ?? 50);
+  const custoTerceiro = Number(v.valor_transportador) || 0;
+  const resultadoLiquido = receita - impostos - comissaoMesa - custoTerceiro - totalDespesas;
+  const margemLiquidaPct = receita > 0 ? Math.round((resultadoLiquido / receita) * 1000) / 10 : 0;
   const proximos = PROXIMOS_STATUS[v.status] ?? [];
 
   async function mudarStatus(novo: StatusViagem) {
@@ -187,19 +190,18 @@ function DetalheViagem() {
         </section>
 
         <aside className="space-y-4">
-          {podeVerReceita && resultado && <section className="space-y-3 rounded-xl border bg-card p-4">
-            <h2 className="text-lg">Resultado da viagem</h2>
+          {podeVerReceita && <section className="space-y-3 rounded-xl border bg-card p-4">
+            <h2 className="text-lg">Composição financeira da viagem</h2>
             <div className="grid grid-cols-2 gap-2">
-              <Indicador rotulo="Receita sem ICMS" valor={brl(resultado.receita)} />
-              {receitaIcms?.aliquota === null ? <div className="col-span-2 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">Informe a UF de destino para calcular o ICMS</div> : <>
-                <Indicador rotulo={`ICMS (${receitaIcms?.aliquota}%)`} valor={brl(receitaIcms?.icms ?? 0)} />
-                <Indicador rotulo="Total com ICMS a cobrar" valor={brl(receitaIcms?.totalComIcms ?? 0)} />
-              </> }
-              <Indicador rotulo="Transportador" valor={brl(resultado.custo)} />
-              <Indicador rotulo="Despesas" valor={brl(resultado.despesas)} />
-              <Indicador rotulo="Resultado" valor={brl(resultado.resultado)} destaque={resultado.resultado < 0 ? "negativo" : "positivo"} />
+              <Indicador rotulo="Receita bruta" valor={brl(receita)} />
+              <Indicador rotulo="Impostos provisionados (2%)" valor={brl(impostos)} />
+              <Indicador rotulo="Comissão da mesa" valor={brl(comissaoMesa)} />
+              <Indicador rotulo="Custo do terceiro" valor={brl(custoTerceiro)} />
+              <Indicador rotulo="Outras despesas" valor={brl(totalDespesas)} />
+              <Indicador rotulo="Resultado líquido" valor={brl(resultadoLiquido)} destaque={resultadoLiquido < 0 ? "negativo" : "positivo"} />
             </div>
-            <p className="text-sm text-muted-foreground">Margem: <b className={resultado.resultado < 0 ? "text-destructive" : ""}>{resultado.margemPct}%</b></p>
+            <p className="text-sm text-muted-foreground">Margem líquida: <b className={resultadoLiquido < 0 ? "text-destructive" : ""}>{margemLiquidaPct}%</b></p>
+            {v.valor_impostos == null || v.comissao_mesa == null ? <p className="text-xs text-muted-foreground">Estimativa para viagem sem composição financeira congelada. Os valores definitivos são registrados ao concluir a viagem.</p> : null}
           </section>}
 
           <Despesas viagemId={v.id} despesas={despesas.data ?? []} podeLancar={lancarDespesa} podeApagar={financeiro} />
