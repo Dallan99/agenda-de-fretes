@@ -81,6 +81,9 @@ export type Viagem = {
   prazo_pagamento_dias_snapshot?: number | null;
   condicoes_cliente_snapshot?: string | null;
   condicoes_transportador_snapshot?: string | null;
+  aliquota_imposto_pct?: number | null;
+  valor_impostos?: number | null;
+  comissao_mesa?: number | null;
 };
 
 export type ViagemEvento = {
