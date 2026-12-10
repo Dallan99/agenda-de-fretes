@@ -320,9 +320,9 @@ function Relatorios() {
         descricao: "Viagens do dia, custos, despesas, resultado e ocorrências (use o período Hoje ou Ontem).",
         montar: () => {
           const viagensDoPeriodo = (viagens.data ?? []).filter((v) =>
-            v.status !== "cancelada" &&
+            ["entregue", "finalizada"].includes(v.status) &&
             (!clienteFiltro || v.cliente_id === clienteFiltro) &&
-            [v.programado_para, v.carregamento_em, v.entrega_em].some((data) => dentro(data, faixa)),
+            dentro(v.entrega_em, faixa),
           );
           const ids = new Set(viagensDoPeriodo.map((v) => v.id));
           const despesasPeriodo = (despesas.data ?? []).filter((d) => ids.has(d.viagem_id) && dentro(d.data, faixa));
