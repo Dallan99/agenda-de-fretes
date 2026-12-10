@@ -10,7 +10,6 @@ import { useAuth } from "@/lib/auth";
 import { clientesQuery, dataBR, fretesQueryFor, nomeCliente, STATUS_FRETE, type Frete, type StatusFrete } from "@/lib/fretes";
 import { baixarExcelRelatorio, baixarPDFRelatorio, type Relatorio } from "@/lib/relatorios";
 import { montarDre } from "@/lib/dre";
-import { calcularIcms } from "@/lib/icms";
 import {
   atrasada, calcularResultado, dataHoraBR, faltaTabela, listar, nomePorId, rota, STATUS_PAGAR, STATUS_RECEBER,
   STATUS_VIAGEM, tentarDeNovo, transportadoresOpcoesQuery, vencida, viagensQueryFor,
@@ -338,8 +337,8 @@ function Relatorios() {
             const transportador = Number(v.valor_transportador) || 0;
             const despesasViagem = despesasPorViagemPeriodo.get(v.id) ?? 0;
             return [v.numero, nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined), rota(v),
-              STATUS_VIAGEM[v.status], receita, icms, transportador, despesasViagem,
-              receita - transportador - despesasViagem, ocorrenciasPorViagem.get(v.id) ?? 0] as (string | number)[];
+              STATUS_VIAGEM[v.status], receita, impostos, comissao, transportador, despesasViagem,
+              receita - impostos - comissao - transportador - despesasViagem, ocorrenciasPorViagem.get(v.id) ?? 0] as (string | number)[];
           });
           const total = ["Total", "", "", "", ...[4, 5, 6, 7, 8, 9, 10].map((coluna) =>
             linhas.reduce((soma, linha) => soma + Number(linha[coluna] ?? 0), 0),
@@ -348,8 +347,8 @@ function Relatorios() {
             titulo: "Relatório diário", subtitulo: rotuloPeriodo,
             colunas: [
               { titulo: "Viagem" }, { titulo: "Cliente" }, { titulo: "Rota" }, { titulo: "Status" },
-              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "ICMS R$", alinhar: "right" as const },
-              { titulo: "Transportador R$", alinhar: "right" as const }, { titulo: "Despesas no período R$", alinhar: "right" as const },
+              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "Impostos R$", alinhar: "right" as const }, { titulo: "Comissão R$", alinhar: "right" as const },
+              { titulo: "Terceiro R$", alinhar: "right" as const }, { titulo: "Despesas no período R$", alinhar: "right" as const },
               { titulo: "Resultado R$", alinhar: "right" as const }, { titulo: "Ocorrências", alinhar: "right" as const },
             ],
             linhas, total,
