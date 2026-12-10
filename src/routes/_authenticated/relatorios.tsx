@@ -31,10 +31,12 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 /** Intervalo [início, fim] em datas ISO (inclusivo) ou null para "tudo". */
 function intervalo(p: Periodo, inicio?: string, fim?: string): [string, string] | null {
   const hoje = new Date();
-  if (p === "tudo") return null;\n  if (p === "personalizado") return inicio && fim && inicio <= fim ? [inicio, fim] : null;
+  if (p === "tudo") return null;
+  if (p === "personalizado") return inicio && fim && inicio <= fim ? [inicio, fim] : null;
   if (p === "hoje") return [iso(hoje), iso(hoje)];
   if (p === "ontem") { const ontem = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1); return [iso(ontem), iso(ontem)]; }
-  if (p === "semana") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6)), iso(hoje)];\n  if (p === "quinzena") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 14)), iso(hoje)];
+  if (p === "semana") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6)), iso(hoje)];
+  if (p === "quinzena") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 14)), iso(hoje)];
   if (p === "mes") return [iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), iso(hoje)];
   if (p === "mes_anterior") return [iso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1)), iso(new Date(hoje.getFullYear(), hoje.getMonth(), 0))];
   if (p === "ano") return [iso(new Date(hoje.getFullYear(), 0, 1)), iso(hoje)];
@@ -333,7 +335,8 @@ function Relatorios() {
           for (const e of ocorrenciasPeriodo) ocorrenciasPorViagem.set(e.viagem_id, (ocorrenciasPorViagem.get(e.viagem_id) ?? 0) + 1);
           const linhas = viagensDoPeriodo.map((v) => {
             const receita = Number(v.valor_cliente) || 0;
-            const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);\n            const comissao = Number(v.comissao_mesa ?? 50);
+            const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);
+            const comissao = Number(v.comissao_mesa ?? 50);
             const transportador = Number(v.valor_transportador) || 0;
             const despesasViagem = despesasPorViagemPeriodo.get(v.id) ?? 0;
             return [v.numero, nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined), rota(v),
