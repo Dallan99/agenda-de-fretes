@@ -350,7 +350,7 @@ function Relatorios() {
             titulo: "Relatório diário", subtitulo: rotuloPeriodo,
             colunas: [
               { titulo: "Viagem" }, { titulo: "Cliente" }, { titulo: "Rota" }, { titulo: "Status" },
-              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "Impostos R$", alinhar: "right" as const }, { titulo: "Comissão confirmada R$", alinhar: "right" as const },
+              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "Impostos estimados/provisionados R$", alinhar: "right" as const }, { titulo: "Comissão confirmada R$", alinhar: "right" as const },
               { titulo: "Terceiro R$", alinhar: "right" as const }, { titulo: "Despesas no período R$", alinhar: "right" as const },
               { titulo: "Resultado R$", alinhar: "right" as const }, { titulo: "Ocorrências", alinhar: "right" as const },
             ],
