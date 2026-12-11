@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { brl, calcularMargem, clientesQuery, dataBR, fretesQueryFor, nomeCliente } from "@/lib/fretes";
 import {
   db, deInputDataHora, mensagemErro, motoristasOpcoesQuery, paraInputDataHora,
-  transportadoresOpcoesQuery, veiculosOpcoesQuery, type Opcao, type Viagem,
+  transportadoresOpcoesQuery, veiculosOpcoesQuery, type Opcao, type StatusComissao, type Viagem,
 } from "@/lib/viagens";
 
 type Props = { viagem?: Viagem; freteId?: string; onFechar: (idCriado?: string) => void };
@@ -22,6 +22,7 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
   const { perfil } = useAuth();
   const podeVerReceita = perfil !== "operacional";
   const nova = !viagem;
+  const podeGerirComissao = ["master", "admin"].includes(perfil);
   const fretes = useQuery(fretesQueryFor(perfil));
   const { data: clientes = [] } = useQuery(clientesQuery);
   const transportadores = useQuery(transportadoresOpcoesQuery);
@@ -37,6 +38,8 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
     previsao_chegada: paraInputDataHora(viagem?.previsao_chegada),
     valor_cliente: podeVerReceita && viagem ? String(viagem.valor_cliente ?? 0) : "",
     valor_transportador: viagem ? String(viagem.valor_transportador) : "",
+    comissao_status: viagem?.comissao_status ?? "pendente" as StatusComissao,
+    comissao_mesa: viagem?.comissao_mesa != null ? String(viagem.comissao_mesa) : "50",
     observacoes: viagem?.observacoes ?? "",
   });
   const [salvando, setSalvando] = useState(false);
@@ -75,6 +78,8 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
   async function salvar() {
     if (!form.frete_id) return toast.error("Escolha o frete da viagem.");
     if (Number(form.valor_cliente) < 0 || Number(form.valor_transportador) < 0) return toast.error("Valores não podem ser negativos.");
+    if (podeGerirComissao && form.comissao_status === "com_comissao" && (!Number.isFinite(Number(form.comissao_mesa)) || Number(form.comissao_mesa) < 0))
+      return toast.error("Informe um valor de comissão válido.");
     if (form.programado_para && form.previsao_chegada && form.previsao_chegada < form.programado_para)
       return toast.error("A previsão de chegada não pode ser anterior ao carregamento programado.");
 
@@ -86,6 +91,10 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
       previsao_chegada: deInputDataHora(form.previsao_chegada),
       ...(podeVerReceita ? { valor_cliente: Number(form.valor_cliente) || 0 } : {}),
       valor_transportador: Number(form.valor_transportador) || 0,
+      ...(podeGerirComissao ? {
+        comissao_status: form.comissao_status,
+        comissao_mesa: form.comissao_status === "com_comissao" ? (form.comissao_mesa.trim() === "" ? 50 : Number(form.comissao_mesa)) : form.comissao_status === "sem_comissao" ? 0 : null,
+      } : {}),
       observacoes: form.observacoes.trim() || null,
     };
     setSalvando(true);
@@ -183,6 +192,43 @@ export function ViagemDialog({ viagem, freteId, onFechar }: Props) {
             <Input type="number" min={0} step="0.01" value={form.valor_transportador} onChange={(e) => set("valor_transportador", e.target.value)} />
           </div>
         </div>
+        {podeGerirComissao && (
+          <div className="grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label>Classificação da comissão</Label>
+              <select
+                className={selectClasse}
+                value={form.comissao_status}
+                onChange={(e) => {
+                  const status = e.target.value as StatusComissao;
+                  setForm((p) => ({
+                    ...p,
+                    comissao_status: status,
+                    comissao_mesa: status === "com_comissao"
+                      ? (p.comissao_status === "com_comissao" ? p.comissao_mesa : "50")
+                      : status === "sem_comissao" ? "0" : "",
+                  }));
+                }}
+              >
+                <option value="pendente">Pendente de classificação</option>
+                <option value="com_comissao">Com comissão</option>
+                <option value="sem_comissao">Sem comissão</option>
+              </select>
+            </div>
+            {form.comissao_status === "com_comissao" && (
+              <div className="space-y-1">
+                <Label>Valor da comissão (R$)</Label>
+                <Input type="number" min={0} step="0.01" value={form.comissao_mesa} onChange={(e) => set("comissao_mesa", e.target.value)} />
+                <p className="text-xs text-muted-foreground">Padrão de R$ 50,00. Você pode ajustar o valor.</p>
+              </div>
+            )}
+            {form.comissao_status !== "com_comissao" && (
+              <p className="self-center text-xs text-muted-foreground">
+                {form.comissao_status === "sem_comissao" ? "Nenhuma comissão será considerada no resultado." : "A comissão não será considerada no resultado até ser classificada."}
+              </p>
+            )}
+          </div>
+        )}
         {podeVerReceita && <p className={`text-sm ${margem.reais < 0 ? "text-destructive" : "text-muted-foreground"}`}>
           Margem prevista (antes das despesas): <b>{brl(margem.reais)}</b> ({margem.pct}%)
         </p>}

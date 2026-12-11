@@ -9,6 +9,7 @@ export type ViagemDre = {
   aliquota_imposto_pct?: number | null;
   valor_impostos?: number | null;
   comissao_mesa?: number | null;
+  comissao_status?: "com_comissao" | "sem_comissao" | "pendente" | null;
 };
 
 export type DespesaPorTipo = { tipo: string; valor: number };
@@ -26,7 +27,7 @@ export type ResultadoDre = {
   resultadoOperacional: number;
   margemPct: number;
   qtdViagens: number;
-  viagensSemComposicao: number;
+  viagensComissaoPendente: number;
 };
 
 const arredondar = (valor: number) => Math.round((valor + Number.EPSILON) * 100) / 100;
@@ -40,7 +41,7 @@ export function montarDre(viagens: ViagemDre[], despesas: Despesa[]): ResultadoD
   let impostos = 0;
   let custoTransportador = 0;
   let comissoes = 0;
-  let viagensSemComposicao = 0;
+  let viagensComissaoPendente = 0;
 
   for (const viagem of validas) {
     const receita = numero(viagem.valor_cliente);
@@ -48,12 +49,13 @@ export function montarDre(viagens: ViagemDre[], despesas: Despesa[]): ResultadoD
     const imposto = viagem.valor_impostos == null
       ? arredondar(receita * aliquota / 100)
       : numero(viagem.valor_impostos);
-    const comissao = viagem.comissao_mesa == null ? 50 : numero(viagem.comissao_mesa);
+    const comissaoStatus = viagem.comissao_status ?? "pendente";
+    const comissao = comissaoStatus === "com_comissao" ? numero(viagem.comissao_mesa) : 0;
     receitaBruta += receita;
     impostos += imposto;
     custoTransportador += numero(viagem.valor_transportador);
     comissoes += comissao;
-    if (viagem.valor_impostos == null || viagem.comissao_mesa == null) viagensSemComposicao += 1;
+    if (comissaoStatus === "pendente") viagensComissaoPendente += 1;
   }
 
   for (const despesa of despesas) {
@@ -79,6 +81,6 @@ export function montarDre(viagens: ViagemDre[], despesas: Despesa[]): ResultadoD
   return {
     receitaBruta, impostos, aliquotaImpostoPct, receitaLiquida, custoTransportador, despesasTotal,
     despesasPorTipo, margemContribuicao, comissoes, resultadoOperacional, margemPct,
-    qtdViagens: validas.length, viagensSemComposicao,
+    qtdViagens: validas.length, viagensComissaoPendente,
   };
 }

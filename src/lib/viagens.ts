@@ -23,6 +23,18 @@ export const STATUS_VIAGEM = {
 } as const;
 export type StatusViagem = keyof typeof STATUS_VIAGEM;
 
+export type StatusComissao = "com_comissao" | "sem_comissao" | "pendente";
+export const STATUS_COMISSAO_LABEL: Record<StatusComissao, string> = {
+  com_comissao: "Com comissão",
+  sem_comissao: "Sem comissão",
+  pendente: "Pendente de classificação",
+};
+export const STATUS_COMISSAO_CLASSE: Record<StatusComissao, string> = {
+  com_comissao: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  sem_comissao: "bg-muted text-muted-foreground",
+  pendente: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+};
+
 export const STATUS_VIAGEM_CLASSE: Record<StatusViagem, string> = {
   aguardando_contratacao: "bg-muted text-muted-foreground",
   aguardando_carregamento: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
@@ -84,6 +96,7 @@ export type Viagem = {
   aliquota_imposto_pct?: number | null;
   valor_impostos?: number | null;
   comissao_mesa?: number | null;
+  comissao_status?: StatusComissao | null;
 };
 
 export type ViagemEvento = {

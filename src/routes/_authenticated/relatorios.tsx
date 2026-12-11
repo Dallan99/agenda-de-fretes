@@ -305,7 +305,7 @@ function Relatorios() {
             ["= Resultado líquido operacional", dre.resultadoOperacional],
             ["Margem líquida %", dre.margemPct],
             ["Viagens no período", dre.qtdViagens],
-            ["Viagens com composição estimada (registros anteriores)", dre.viagensSemComposicao],
+            ["Viagens com comissão pendente de classificação", dre.viagensComissaoPendente],
           ];
           return {
             titulo: "DRE", subtitulo: rotuloPeriodo,
@@ -336,7 +336,7 @@ function Relatorios() {
           const linhas = viagensDoPeriodo.map((v) => {
             const receita = Number(v.valor_cliente) || 0;
             const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);
-            const comissao = Number(v.comissao_mesa ?? 50);
+            const comissao = v.comissao_status === "com_comissao" ? Number(v.comissao_mesa) || 0 : 0;
             const transportador = Number(v.valor_transportador) || 0;
             const despesasViagem = despesasPorViagemPeriodo.get(v.id) ?? 0;
             return [v.numero, nomeCliente(v.cliente_id ? clientesPorId.get(v.cliente_id) : undefined), rota(v),
@@ -350,7 +350,7 @@ function Relatorios() {
             titulo: "Relatório diário", subtitulo: rotuloPeriodo,
             colunas: [
               { titulo: "Viagem" }, { titulo: "Cliente" }, { titulo: "Rota" }, { titulo: "Status" },
-              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "Impostos R$", alinhar: "right" as const }, { titulo: "Comissão R$", alinhar: "right" as const },
+              { titulo: "Receita R$", alinhar: "right" as const }, { titulo: "Impostos R$", alinhar: "right" as const }, { titulo: "Comissão confirmada R$", alinhar: "right" as const },
               { titulo: "Terceiro R$", alinhar: "right" as const }, { titulo: "Despesas no período R$", alinhar: "right" as const },
               { titulo: "Resultado R$", alinhar: "right" as const }, { titulo: "Ocorrências", alinhar: "right" as const },
             ],

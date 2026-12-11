@@ -12,8 +12,8 @@ import { calcularIcms } from "@/lib/icms";
 import { brl, clientesQuery, nomeCliente } from "@/lib/fretes";
 import { semAcento } from "@/lib/telefone";
 import {
-  atrasada, dataHoraBR, exportarExcel, faltaTabela, nomePorId, rota, STATUS_EM_ANDAMENTO, STATUS_VIAGEM,
-  STATUS_VIAGEM_CLASSE, transportadoresOpcoesQuery, viagensQueryFor, type StatusViagem,
+  atrasada, dataHoraBR, exportarExcel, faltaTabela, nomePorId, rota, STATUS_COMISSAO_CLASSE, STATUS_COMISSAO_LABEL,
+  STATUS_EM_ANDAMENTO, STATUS_VIAGEM, STATUS_VIAGEM_CLASSE, transportadoresOpcoesQuery, viagensQueryFor, type StatusViagem,
 } from "@/lib/viagens";
 
 export const Route = createFileRoute("/_authenticated/viagens/")({
@@ -70,6 +70,10 @@ function Viagens() {
         Entrega: dataHoraBR(v.entrega_em),
         ...(podeVerReceita ? { "Valor cliente": Number(v.valor_cliente) } : {}),
         "Valor transportador": Number(v.valor_transportador),
+        ...(podeVerReceita ? {
+          "Classificação da comissão": STATUS_COMISSAO_LABEL[v.comissao_status ?? "pendente"],
+          "Comissão (R$)": v.comissao_status === "com_comissao" ? Number(v.comissao_mesa ?? 0) : 0,
+        } : {}),
       })),
       "viagens-conexvelo",
       "Viagens",
@@ -132,7 +136,7 @@ function Viagens() {
                   <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-3 py-3">Viagem / Cliente</th><th className="px-3 py-3">Rota</th><th className="px-3 py-3">Transportador</th>
-                      <th className="px-3 py-3">Programado</th><th className="px-3 py-3">Previsão chegada</th><th className="px-3 py-3">Status</th>
+                      <th className="px-3 py-3">Programado</th><th className="px-3 py-3">Previsão chegada</th><th className="px-3 py-3">Status</th>{podeVerReceita && <th className="px-3 py-3">Comissão</th>}
                       {podeVerReceita && <><th className="px-3 py-3 text-right">Receita sem ICMS</th><th className="px-3 py-3 text-right">ICMS</th><th className="px-3 py-3 text-right">Total com ICMS</th></>}<th className="px-3 py-3" />
                     </tr>
                   </thead>
@@ -149,6 +153,10 @@ function Viagens() {
                           {atrasada(v) && <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-destructive"><AlertTriangle className="h-3 w-3" /> Atrasada</span>}
                         </td>
                         <td className="px-3 py-3"><Badge className={STATUS_VIAGEM_CLASSE[v.status]}>{STATUS_VIAGEM[v.status]}</Badge></td>
+                        {podeVerReceita && (() => {
+                          const statusComissao = v.comissao_status ?? "pendente";
+                          return <td className="px-3 py-3"><Badge className={STATUS_COMISSAO_CLASSE[statusComissao]}>{STATUS_COMISSAO_LABEL[statusComissao]}</Badge></td>;
+                        })()}
                         {podeVerReceita && (() => { const imposto = calcularIcms(Number(v.valor_cliente), v.destino_uf); return <><td className="px-3 py-3 text-right tabular-nums">{brl(v.valor_cliente)}</td><td className="px-3 py-3 text-right tabular-nums">{imposto.aliquota === null ? "Informe a UF" : `${imposto.aliquota}% · ${brl(imposto.icms)}`}</td><td className="px-3 py-3 text-right tabular-nums">{imposto.aliquota === null ? "—" : brl(imposto.totalComIcms)}</td></>; })()}
                         <td className="px-3 py-3 text-right">
                           <Button size="sm" variant="outline" asChild onClick={(e) => e.stopPropagation()}>

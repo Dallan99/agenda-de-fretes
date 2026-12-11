@@ -118,7 +118,8 @@ function DetalheViagem() {
   const frete = fretes.data?.find((f) => f.id === v.frete_id);
   const receita = Number(v.valor_cliente) || 0;
   const impostos = Number(v.valor_impostos ?? Math.round(receita * 0.02 * 100) / 100);
-  const comissaoMesa = Number(v.comissao_mesa ?? 50);
+  const statusComissao = v.comissao_status ?? "pendente";
+  const comissaoMesa = statusComissao === "com_comissao" ? Number(v.comissao_mesa) || 0 : 0;
   const custoTerceiro = Number(v.valor_transportador) || 0;
   const resultadoLiquido = receita - impostos - comissaoMesa - custoTerceiro - totalDespesas;
   const margemLiquidaPct = receita > 0 ? Math.round((resultadoLiquido / receita) * 1000) / 10 : 0;
@@ -201,7 +202,9 @@ function DetalheViagem() {
               <Indicador rotulo="Resultado líquido" valor={brl(resultadoLiquido)} destaque={resultadoLiquido < 0 ? "negativo" : "positivo"} />
             </div>
             <p className="text-sm text-muted-foreground">Margem líquida: <b className={resultadoLiquido < 0 ? "text-destructive" : ""}>{margemLiquidaPct}%</b></p>
-            {v.valor_impostos == null || v.comissao_mesa == null ? <p className="text-xs text-muted-foreground">Estimativa para viagem sem composição financeira congelada. Os valores definitivos são registrados ao concluir a viagem.</p> : null}
+            {statusComissao === "pendente" && <p className="text-xs text-amber-700 dark:text-amber-300">Comissão pendente de classificação. Nenhum valor foi lançado no resultado.</p>}
+            {statusComissao === "sem_comissao" && <p className="text-xs text-muted-foreground">Viagem classificada sem comissão.</p>}
+            {v.valor_impostos == null && <p className="text-xs text-muted-foreground">Impostos apresentados como provisão estimada até a composição tributária ser registrada.</p>}
           </section>}
 
           <Despesas viagemId={v.id} despesas={despesas.data ?? []} podeLancar={lancarDespesa} podeApagar={financeiro} />
