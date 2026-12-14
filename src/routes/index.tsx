@@ -25,7 +25,14 @@ export const Route = createFileRoute("/")({
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
   },
-  head: () => ({ meta: [{ title: "Visão Geral – ConexVelo ONE123" }, { name: "description", content: "Resumo da operação ConexVelo ONE." }] }),
+  head: () => ({
+    meta: [
+      { title: "Conex Velo ONE" },
+      { property: "og:title", content: "Conex Velo ONE" },
+      { name: "twitter:title", content: "Conex Velo ONE" },
+      { name: "description", content: "Resumo da operação ConexVelo ONE." },
+    ],
+  }),
   component: () => <AppLayout><VisaoGeral /></AppLayout>,
 });
 
