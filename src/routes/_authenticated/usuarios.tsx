@@ -3,7 +3,7 @@ import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
 import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Crown, KeyRound, Loader2, Lock, LockOpen, Pencil, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { Crown, KeyRound, Loader2, Lock, LockOpen, Pencil, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -91,12 +91,15 @@ function data(iso: string | null) {
 }
 
 function Usuarios() {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, loading, session } = useAuth();
   const qc = useQueryClient();
   const consulta = useQuery({
-    queryKey: ["usuarios"],
+    queryKey: ["usuarios", session?.user.id],
     queryFn: () => listarUsuarios(),
     enabled: isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
   const [novoAberto, setNovoAberto] = useState(false);
   const [senhaDe, setSenhaDe] = useState<Usuario | null>(null);
@@ -162,9 +165,20 @@ function Usuarios() {
             Crie o login de cada pessoa da equipe e defina o que ela pode fazer no sistema.
           </p>
         </div>
-        <Button onClick={() => setNovoAberto(true)} className="bg-action text-action-foreground hover:bg-action/90">
-          <UserPlus className="mr-1.5 h-4 w-4" /> Novo usuário
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => consulta.refetch()}
+            disabled={consulta.isFetching}
+          >
+            <RefreshCw className={`mr-1.5 h-4 w-4 ${consulta.isFetching ? "animate-spin" : ""}`} />
+            Atualizar lista
+          </Button>
+          <Button onClick={() => setNovoAberto(true)} className="bg-action text-action-foreground hover:bg-action/90">
+            <UserPlus className="mr-1.5 h-4 w-4" /> Novo usuário
+          </Button>
+        </div>
       </div>
 
       <section className="grid gap-3 md:grid-cols-3">
