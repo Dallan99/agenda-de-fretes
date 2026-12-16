@@ -37,6 +37,22 @@ async function admin() {
   return supabaseAdmin;
 }
 
+async function listarTodosUsuarios(sb: Awaited<ReturnType<typeof admin>>) {
+  const usuarios: Awaited<ReturnType<typeof sb.auth.admin.listUsers>>["data"]["users"] = [];
+  let pagina = 1;
+  const porPagina = 1000;
+
+  while (true) {
+    const { data, error } = await sb.auth.admin.listUsers({ page: pagina, perPage: porPagina });
+    if (error) throw new Error("Não foi possível carregar os usuários.");
+    usuarios.push(...data.users);
+    if (!data.nextPage || data.nextPage <= pagina || data.users.length === 0) break;
+    pagina = data.nextPage;
+  }
+
+  return [...new Map(usuarios.map((usuario) => [usuario.id, usuario])).values()];
+}
+
 async function exigirAdmin(userId: string) {
   const sb = await admin();
   const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "master"]);
@@ -108,8 +124,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<ListaUsuarios> => {
     const sb = await exigirAdmin(context.userId);
     const master = await idMaster(sb);
-    const { data, error } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (error) throw new Error("Não foi possível carregar os usuários.");
+    const usuariosAuth: Awaited<ReturnType<typeof listarTodosUsuarios>> = await listarTodosUsuarios(sb);
     const [{ data: roles, error: rolesError }, { data: perfis }] = await Promise.all([
       sb.from("user_roles").select("user_id, role"),
       sb.from("profiles").select("id, nome"),
@@ -155,22 +170,46 @@ export const criarUsuario = createServerFn({ method: "POST" })
     if (data.papel === "admin" && (await idMaster(sb)) !== context.userId) {
       throw new Error("Somente o Master pode criar Administradores.");
     }
-    const { data: criado, error } = await sb.auth.admin.createUser({
-      email: data.email,
-      password: data.senha,
-      email_confirm: true,
-      user_metadata: { nome: data.nome },
-    });
-    if (error || !criado.user) {
-      const msg = error?.message ?? "";
-      if (/already|registered|exists/i.test(msg)) throw new Error("Já existe um usuário com esse e-mail.");
-      if (/password/i.test(msg)) throw new Error("Senha fraca. Use pelo menos 6 caracteres, misturando letras e números.");
-      throw new Error("Não foi possível criar o usuário.");
+    const emailNormalizado = data.email.trim().toLowerCase();
+    const existente = (await listarTodosUsuarios(sb)).find(
+      (usuario) => usuario.email?.trim().toLowerCase() === emailNormalizado,
+    );
+
+    let id = existente?.id;
+    if (!id) {
+      const { data: criado, error } = await sb.auth.admin.createUser({
+        email: emailNormalizado,
+        password: data.senha,
+        email_confirm: true,
+        user_metadata: { nome: data.nome },
+      });
+      if (error || !criado.user) {
+        const msg = error?.message ?? "";
+        if (/password/i.test(msg)) throw new Error("Senha fraca. Use pelo menos 6 caracteres, misturando letras e números.");
+        throw new Error("Não foi possível criar o usuário.");
+      }
+      id = criado.user.id;
     }
-    const id = criado.user.id;
-    await sb.from("profiles").upsert({ id, nome: data.nome, email: data.email });
-    await definirPapel(sb, id, data.papel);
-    return { id };
+
+    const { error: perfilError } = await sb.from("profiles").upsert({
+      id,
+      nome: existente?.user_metadata?.["nome"] ? undefined : data.nome,
+      email: emailNormalizado,
+    });
+    if (perfilError) throw new Error("A conta existe, mas não foi possível completar o perfil. Tente novamente.");
+
+    const { data: papeisAtuais, error: papeisError } = await sb
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", id);
+    if (papeisError) throw new Error("A conta existe, mas não foi possível conferir suas permissões. Tente novamente.");
+
+    if (!papeisAtuais?.length) {
+      const { error: papelError } = await sb.from("user_roles").insert({ user_id: id, role: data.papel });
+      if (papelError) throw new Error("O perfil foi localizado, mas não foi possível configurar o acesso. Tente novamente.");
+    }
+
+    return { id, existente: !!existente };
   });
 
 export const alterarPapel = createServerFn({ method: "POST" })
