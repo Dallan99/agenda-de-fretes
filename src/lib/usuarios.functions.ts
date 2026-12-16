@@ -136,7 +136,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
       if (papel === "admin" || !papelDe.has(r.user_id)) papelDe.set(r.user_id, papel);
     }
     const nomeDe = new Map((perfis ?? []).map((p) => [p.id, p.nome ?? ""]));
-    const usuarios = data.users
+    const usuarios = usuariosAuth
       .map((u): Usuario => ({
         id: u.id,
         nome: nomeDe.get(u.id) || (u.user_metadata?.["nome"] as string | undefined) || u.email?.split("@")[0] || "—",
