@@ -38,16 +38,18 @@ async function admin() {
 }
 
 async function listarTodosUsuarios(sb: Awaited<ReturnType<typeof admin>>) {
-  const usuarios: Awaited<ReturnType<typeof sb.auth.admin.listUsers>>["data"]["users"] = [];
-  let pagina = 1;
   const porPagina = 1000;
+  const primeiraPagina = await sb.auth.admin.listUsers({ page: 1, perPage: porPagina });
+  if (primeiraPagina.error) throw new Error("Não foi possível carregar os usuários.");
 
-  while (true) {
-    const { data, error } = await sb.auth.admin.listUsers({ page: pagina, perPage: porPagina });
+  const usuarios = [...primeiraPagina.data.users];
+  let proximaPagina = primeiraPagina.data.nextPage;
+
+  while (proximaPagina) {
+    const { data, error } = await sb.auth.admin.listUsers({ page: proximaPagina, perPage: porPagina });
     if (error) throw new Error("Não foi possível carregar os usuários.");
     usuarios.push(...data.users);
-    if (!data.nextPage || data.nextPage <= pagina || data.users.length === 0) break;
-    pagina = data.nextPage;
+    proximaPagina = data.nextPage;
   }
 
   return [...new Map(usuarios.map((usuario) => [usuario.id, usuario])).values()];
