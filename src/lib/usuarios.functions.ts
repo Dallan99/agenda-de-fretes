@@ -191,11 +191,21 @@ export const criarUsuario = createServerFn({ method: "POST" })
       id = criado.user.id;
     }
 
-    const { error: perfilError } = await sb.from("profiles").upsert({
-      id,
-      nome: existente?.user_metadata?.["nome"] ? undefined : data.nome,
-      email: emailNormalizado,
-    });
+    const { data: perfilAtual, error: perfilConsultaError } = await sb
+      .from("profiles")
+      .select("id")
+      .eq("id", id)
+      .maybeSingle();
+    if (perfilConsultaError) throw new Error("Não foi possível conferir o perfil do usuário.");
+
+    const dadosPerfil = perfilAtual
+      ? { id, email: emailNormalizado }
+      : {
+          id,
+          nome: (existente?.user_metadata?.["nome"] as string | undefined) || data.nome,
+          email: emailNormalizado,
+        };
+    const { error: perfilError } = await sb.from("profiles").upsert(dadosPerfil);
     if (perfilError) throw new Error("A conta existe, mas não foi possível completar o perfil. Tente novamente.");
 
     const { data: papeisAtuais, error: papeisError } = await sb
