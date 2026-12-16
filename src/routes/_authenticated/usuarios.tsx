@@ -324,7 +324,7 @@ function NovoUsuario({
   const [senha, setSenha] = useState(gerarSenha);
   const [papel, setPapel] = useState<Papel>("operacional");
   const [salvando, setSalvando] = useState(false);
-  const [criado, setCriado] = useState<{ email: string; senha: string } | null>(null);
+  const [criado, setCriado] = useState<{ email: string; senha: string | null; existente: boolean } | null>(null);
 
   function fechar() {
     setNome("");
@@ -339,8 +339,15 @@ function NovoUsuario({
     e.preventDefault();
     setSalvando(true);
     try {
-      await criarUsuario({ data: { nome, email, senha, papel } });
-      setCriado({ email: email.trim().toLowerCase(), senha });
+      const resultado = await criarUsuario({ data: { nome, email, senha, papel } });
+      setCriado({
+        email: email.trim().toLowerCase(),
+        senha: resultado.existente ? null : senha,
+        existente: resultado.existente,
+      });
+      if (resultado.existente) {
+        toast.success("Conta existente localizada e cadastro conferido.");
+      }
       onCriado();
     } catch (err) {
       toast.error(erroMsg(err));
@@ -366,17 +373,29 @@ function NovoUsuario({
         {criado ? (
           <>
             <DialogHeader>
-              <DialogTitle>Usuário criado</DialogTitle>
-              <DialogDescription>Envie estes dados para a pessoa. Ela já pode entrar.</DialogDescription>
+              <DialogTitle>{criado.existente ? "Usuário já cadastrado" : "Usuário criado"}</DialogTitle>
+              <DialogDescription>
+                {criado.existente
+                  ? "A conta existente foi localizada. A senha e as permissões atuais foram preservadas."
+                  : "Envie estes dados para a pessoa. Ela já pode entrar."}
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-1 rounded-lg border bg-muted/40 p-3 font-mono text-sm">
               <div>E-mail: {criado.email}</div>
-              <div>Senha: {criado.senha}</div>
+              {criado.senha ? (
+                <div>Senha: {criado.senha}</div>
+              ) : (
+                <div className="font-sans text-muted-foreground">
+                  A senha atual foi mantida. Se necessário, use a opção Senha na lista de usuários.
+                </div>
+              )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={copiar}>
-                Copiar dados
-              </Button>
+              {criado.senha && (
+                <Button variant="outline" onClick={copiar}>
+                  Copiar dados
+                </Button>
+              )}
               <Button onClick={fechar}>Concluir</Button>
             </DialogFooter>
           </>
