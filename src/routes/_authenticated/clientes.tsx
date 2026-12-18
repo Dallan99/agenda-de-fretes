@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { Building2, Download, FileUp, Pencil, Plus } from "lucide-react";
+import { Building2, Download, FileUp, Pencil, Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ function Clientes() {
   const [ordem, setOrdem] = useState<"az" | "za" | "recentes">("az");
   const [limite, setLimite] = useState(25);
   const [editando, setEditando] = useState<Partial<Cliente> | null>(null);
+  const [importacaoLoteAberta, setImportacaoLoteAberta] = useState(false);
 
   const stats = useMemo(() => {
     const m: Record<string, { n: number; fat: number; margem: number }> = {};
@@ -72,6 +73,7 @@ function Clientes() {
         <div><h1 className="text-3xl">CLIENTES</h1><p className="mt-1 text-sm text-muted-foreground">Embarcadores, condições comerciais e contatos.</p></div>
         <div className="flex-1"/>
         <Button variant="outline" onClick={exportar}><Download className="h-4 w-4"/> Exportar Excel</Button>
+        <Button variant="outline" onClick={() => setImportacaoLoteAberta(true)}><FileUp className="h-4 w-4"/> Importar clientes em lote</Button>
         <Button variant="action" onClick={() => setEditando({ prazo_pagamento_dias: 30, ativo: true })}><Plus className="h-4 w-4"/> Novo cliente</Button>
       </div>
       <section className="flex flex-col gap-3 rounded-xl border bg-card p-3 md:flex-row">
@@ -88,6 +90,7 @@ function Clientes() {
         {exibidos.length<lista.length&&<div className="border-t p-3 text-center"><Button variant="outline" onClick={()=>setLimite(n=>n+25)}>Carregar mais</Button></div>}
       </section>}
             {editando && <ClienteDialog cliente={editando} clientes={clientes} onFechar={() => setEditando(null)} />}
+      {importacaoLoteAberta && <ClienteImportacaoLoteDialog clientes={clientes} onFechar={() => setImportacaoLoteAberta(false)} />}
     </main>
   );
 }
@@ -130,22 +133,9 @@ function validarCnpjImportado(valor: string) {
 
 function baixarModeloImportacao() {
   const cabecalhos = CAMPOS_IMPORTACAO.map((campo) => campo.rotulo);
-  const exemplo = [
-    "EXEMPLO - NÃO IMPORTAR",
-    "Empresa Exemplo",
-    "12.345.678/0001-95",
-    "João da Silva",
-    "11999999999",
-    "contato@exemplo.com.br",
-    "Rua Exemplo, 100",
-    "Barueri",
-    "SP",
-    "30",
-    "Pagamento em 30 dias",
-  ];
-  const clientes = XLSX.utils.aoa_to_sheet([cabecalhos, exemplo]);
+  const clientes = XLSX.utils.aoa_to_sheet([cabecalhos]);
   clientes["!cols"] = [28, 24, 22, 22, 18, 30, 32, 20, 8, 22, 34].map((wch) => ({ wch }));
-  clientes["!autofilter"] = { ref: "A1:K2" };
+  clientes["!autofilter"] = { ref: "A1:K1" };
   clientes["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
 
   const instrucoes = XLSX.utils.aoa_to_sheet([
@@ -155,16 +145,183 @@ function baixarModeloImportacao() {
     ["3. Evite espaços em branco desnecessários."],
     ["4. Informe um CNPJ válido para cada empresa."],
     ["5. Mantenha CNPJ e telefone como texto para preservar zeros à esquerda."],
-    ["6. A primeira linha de dados é um exemplo e está marcada EXEMPLO - NÃO IMPORTAR."],
-    ["7. Apague ou mantenha a linha de exemplo; ela será ignorada pelo importador."],
-    ["8. Salve o arquivo no formato XLSX antes de importar."],
-    ["9. A importação atual preenche um cliente por vez. Para vários clientes, importe cada linha individualmente."],
+    ["6. Salve o arquivo no formato XLSX antes de importar."],
+    ["7. A importação em lote permite revisar e cadastrar vários clientes de uma só vez."],
   ]);
   instrucoes["!cols"] = [{ wch: 112 }];
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, clientes, "Clientes");
   XLSX.utils.book_append_sheet(workbook, instrucoes, "Instruções");
   XLSX.writeFile(workbook, "modelo_importacao_clientes_conexvelo.xlsx");
+}
+
+
+type LinhaLote = { id: number; numero: number; original: string[]; dados: Record<CampoImportacao,string> };
+type ValidadaLote = LinhaLote & { erros: string[]; status: "valido"|"sistema"|"planilha"|"cnpj"|"incompleto" };
+
+function cnpjValidoLote(valor: string) {
+  const c = valor.replace(/\D/g,"");
+  if(c.length!==14 || /^(\d)\1{13}$/.test(c)) return false;
+  const calc=(base:string,pesos:number[])=>{const soma=base.split("").reduce((t,d,i)=>t+Number(d)*pesos[i],0);const r=soma%11;return r<2?0:11-r;};
+  const a=calc(c.slice(0,12),[5,4,3,2,9,8,7,6,5,4,3,2]);
+  const b=calc(c.slice(0,12)+a,[6,5,4,3,2,9,8,7,6,5,4,3,2]);
+  return c.endsWith(String(a)+String(b));
+}
+
+function validarLote(linha:LinhaLote, sistema:Set<string>, usados:Set<string>):ValidadaLote {
+  const d=linha.dados, cnpj=d.cnpj.replace(/\D/g,""), erros:string[]=[];
+  let status:ValidadaLote["status"]="valido";
+  if(!d.razao_social.trim()) erros.push("Razão social obrigatória.");
+  if(!cnpj) erros.push("CNPJ obrigatório.");
+  else if(!cnpjValidoLote(cnpj)){erros.push("CNPJ inválido.");status="cnpj";}
+  if(cnpj && cnpjValidoLote(cnpj)){
+    if(sistema.has(cnpj)){erros.push("CNPJ já cadastrado no sistema.");status="sistema";}
+    else if(usados.has(cnpj)){erros.push("CNPJ repetido nesta planilha.");status="planilha";}
+    else usados.add(cnpj);
+  }
+  if(d.uf.trim()&&!UFS.includes(d.uf.trim().toUpperCase() as (typeof UFS)[number]))erros.push("UF inválida.");
+  if(d.prazo_pagamento_dias.trim()&&(!Number.isFinite(Number(d.prazo_pagamento_dias))||Number(d.prazo_pagamento_dias)<0))erros.push("Prazo de pagamento inválido.");
+  if(d.email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()))erros.push("E-mail inválido.");
+  if(status==="valido"&&erros.length)status="incompleto";
+  return {...linha,erros,status};
+}
+
+function ClienteImportacaoLoteDialog({clientes,onFechar}:{clientes:Cliente[];onFechar:()=>void}) {
+  const qc=useQueryClient(), arquivoRef=useRef<HTMLInputElement>(null);
+  const [arquivo,setArquivo]=useState(""),[cab,setCab]=useState<string[]>([]);
+  const [mapa,setMapa]=useState<Record<CampoImportacao,number>|null>(null);
+  const [linhas,setLinhas]=useState<LinhaLote[]>([]),[ignoradas,setIgnoradas]=useState(0);
+  const [salvando,setSalvando]=useState(false),[progresso,setProgresso]=useState(0);
+  const [resultado,setResultado]=useState<{ok:number;falhas:{linha:LinhaLote;motivo:string}[]}|null>(null);
+  const sistema=useMemo(()=>new Set(clientes.map(c=>(c.cnpj??"").replace(/\D/g,"")).filter(c=>c.length===14)),[clientes]);
+  const validadas=useMemo(()=>{const usados=new Set<string>();return linhas.map(l=>validarLote(l,sistema,usados));},[linhas,sistema]);
+  const resumo=useMemo(()=>({
+    total:validadas.length,validos:validadas.filter(l=>l.status==="valido").length,
+    sistema:validadas.filter(l=>l.status==="sistema").length,planilha:validadas.filter(l=>l.status==="planilha").length,
+    cnpj:validadas.filter(l=>l.status==="cnpj").length,incompletos:validadas.filter(l=>l.status==="incompleto").length
+  }),[validadas]);
+
+  async function ler(arquivoSelecionado:File){
+    if(!/\.(xlsx|xls|csv)$/i.test(arquivoSelecionado.name))return toast.error("Formato inválido. Selecione XLSX, XLS ou CSV.");
+    if(arquivoSelecionado.size>10*1024*1024)return toast.error("A planilha deve ter no máximo 10 MB.");
+    try{
+      const wb=XLSX.read(await arquivoSelecionado.arrayBuffer(),{type:"array",cellFormula:false});
+      const ws=wb.Sheets[wb.SheetNames[0]??""];if(!ws)return toast.error("A primeira aba não contém dados.");
+      const brutos=XLSX.utils.sheet_to_json<unknown[]>(ws,{header:1,defval:"",raw:false});
+      const candidatos=brutos.slice(0,10).map((r,i)=>{
+        const h=r.map(v=>String(v??"").trim()),n=h.map(normalizarCabecalho);
+        return {i,h,p:CAMPOS_IMPORTACAO.reduce((t,c)=>t+(n.some(v=>c.aliases.some(a=>v===normalizarCabecalho(a)))?1:0),0)};
+      }).sort((a,b)=>b.p-a.p);
+      const escolhido=candidatos[0];if(!escolhido||escolhido.p<2)return toast.error("Não foi possível identificar os cabeçalhos.");
+      const novoMapa={} as Record<CampoImportacao,number>;
+      for(const campo of CAMPOS_IMPORTACAO)novoMapa[campo.chave]=escolhido.h.findIndex(h=>campo.aliases.some(a=>normalizarCabecalho(h)===normalizarCabecalho(a)));
+      let vazias=0,exemplos=0;const novas:LinhaLote[]=[];
+      brutos.slice(escolhido.i+1).forEach((r,i)=>{
+        if(!r.some(v=>String(v??"").trim())){vazias++;return;}
+        if(normalizarCabecalho(String(r[0]??"")).startsWith("exemplo nao importar")){exemplos++;return;}
+        const original=r.map(v=>String(v??"").trim()),dados={} as Record<CampoImportacao,string>;
+        for(const campo of CAMPOS_IMPORTACAO){const col=novoMapa[campo.chave];dados[campo.chave]=col>=0?original[col]??"":"";}
+        novas.push({id:i+1,numero:escolhido.i+i+2,original,dados});
+      });
+      if(!novas.length)return toast.error("A planilha não contém clientes após o cabeçalho.");
+      setArquivo(arquivoSelecionado.name);setCab(escolhido.h);setMapa(novoMapa);setLinhas(novas);setIgnoradas(vazias+exemplos);setResultado(null);
+    }catch{return toast.error("Não foi possível ler a planilha. Verifique se não está protegida ou danificada.");}
+  }
+
+  function alterar(id:number,campo:CampoImportacao,valor:string){setLinhas(ls=>ls.map(l=>l.id===id?{...l,dados:{...l.dados,[campo]:valor}}:l));}
+  function remapear(campo:CampoImportacao,coluna:number){
+    setMapa(m=>m?{...m,[campo]:coluna}:m);
+    setLinhas(ls=>ls.map(l=>({...l,dados:{...l.dados,[campo]:coluna>=0?l.original[coluna]??"":""}})));
+  }
+  function baixarFalhas(){
+    if(!resultado?.falhas.length)return;
+    const rows=resultado.falhas.map(({linha,motivo})=>({"Linha":linha.numero,...Object.fromEntries(CAMPOS_IMPORTACAO.map(c=>[c.rotulo,linha.dados[c.chave]])),Motivo:motivo}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Não cadastrados");
+    XLSX.writeFile(wb,"conexvelo-clientes-nao-cadastrados.xlsx");
+  }
+  async function importar(){
+    if(salvando||!resumo.validos)return;
+    setSalvando(true);setProgresso(0);
+    const aprovados=validadas.filter(l=>l.status==="valido");
+    const falhas=validadas.filter(l=>l.status!=="valido").map(l=>({linha:l,motivo:l.erros.join(" ")}));
+    let ok=0;
+    for(let i=0;i<aprovados.length;i++){
+      const l=aprovados[i],d=l.dados;
+      const payload={
+        razao_social:d.razao_social.trim(),nome_fantasia:d.nome_fantasia||null,cnpj:d.cnpj.replace(/\D/g,""),
+        contato_nome:d.contato_nome||null,telefone:d.telefone||null,email:d.email||null,endereco:d.endereco||null,
+        cidade:d.cidade||null,uf:d.uf?d.uf.toUpperCase():null,condicoes_comerciais:d.condicoes_comerciais||null,
+        prazo_pagamento_dias:d.prazo_pagamento_dias?Number(d.prazo_pagamento_dias):0
+      };
+      try{
+        const {error}=await supabase.from("clientes").insert(payload);
+        if(error){
+          falhas.push({linha:l,motivo:error.code==="23505"?"CNPJ já cadastrado durante a importação.":"Não foi possível cadastrar este cliente. Verifique os dados e suas permissões."});
+          if(error.code==="42501"||error.code==="PGRST301"){
+            for(const restante of aprovados.slice(i+1))falhas.push({linha:restante,motivo:"Importação interrompida: usuário sem permissão para cadastrar."});
+            break;
+          }
+        }else ok++;
+      }catch{
+        falhas.push({linha:l,motivo:"Falha de comunicação durante o cadastro."});
+        for(const restante of aprovados.slice(i+1))falhas.push({linha:restante,motivo:"Não processado devido à falha de comunicação."});
+        break;
+      }
+      setProgresso(Math.round(((i+1)/aprovados.length)*100));
+    }
+    setSalvando(false);setResultado({ok,falhas});
+    if(ok){await qc.invalidateQueries({queryKey:["clientes"]});toast.success(ok+" cliente(s) cadastrado(s).");}
+    if(falhas.length)toast.error(falhas.length+" registro(s) não foram cadastrados.");
+  }
+
+  const labels:Record<ValidadaLote["status"],string>={valido:"Válido",sistema:"Já cadastrado",planilha:"Duplicado na planilha",cnpj:"CNPJ inválido",incompleto:"Corrigir dados"};
+  return <Dialog open onOpenChange={o=>!o&&!salvando&&onFechar()}>
+    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
+      <DialogHeader><DialogTitle>Importar clientes em lote</DialogTitle><p className="text-sm text-muted-foreground">Baixe o modelo, envie ao cliente e revise a planilha preenchida antes de cadastrar.</p></DialogHeader>
+      {!resultado&&<>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
+          <div><p className="text-sm font-medium">1. Modelo Excel</p><p className="text-xs text-muted-foreground">Uma linha por empresa. Não altere os títulos das colunas.</p></div>
+          <Button type="button" variant="outline" onClick={baixarModeloImportacao}><Download className="h-4 w-4"/> Baixar modelo Excel</Button>
+        </div>
+        <div className="space-y-2 rounded-lg border p-3"><p className="text-sm font-medium">2. Selecione a planilha preenchida</p>
+          <p className="text-xs text-muted-foreground">XLSX, XLS ou CSV. Limite de 10 MB. Arquivo: {arquivo||"nenhum selecionado"}</p>
+          <input ref={arquivoRef} type="file" accept=".xlsx,.xls,.csv" className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2" onChange={e=>{const f=e.target.files?.[0];if(f)void ler(f);e.currentTarget.value="";}}/>
+        </div>
+      </>}
+      {linhas.length>0&&!resultado&&<>
+        {mapa&&<details className="rounded-lg border p-3"><summary className="cursor-pointer text-sm font-medium">Ajustar identificação das colunas</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{CAMPOS_IMPORTACAO.map(c=><label key={c.chave} className="space-y-1 text-xs"><span className="block font-medium">{c.rotulo}</span>
+            <select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={mapa[c.chave]} onChange={e=>remapear(c.chave,Number(e.target.value))}><option value={-1}>Não importar</option>{cab.map((h,i)=><option key={i} value={i}>{h||"Coluna "+(i+1)}</option>)}</select>
+          </label>)}</div>
+        </details>}
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[["Total",resumo.total],["Válidos",resumo.validos],["Já cadastrados",resumo.sistema],["Duplicados na planilha",resumo.planilha],["CNPJ inválido",resumo.cnpj],["Incompletos",resumo.incompletos]].map(([t,v])=><div key={String(t)} className="rounded-lg border bg-card p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-xl font-semibold tabular-nums">{v}</p></div>)}
+        </section>
+        <p className="text-xs text-muted-foreground">{ignoradas} linha(s) vazia(s) ou de exemplo ignorada(s).</p>
+        <div><p className="mb-2 text-sm font-medium">3. Confira e corrija os dados</p><p className="mb-3 text-xs text-muted-foreground">Edite os campos ou retire uma linha. A validação é atualizada automaticamente.</p>
+          <div className="overflow-x-auto rounded-lg border"><table className="w-full min-w-[1500px] text-xs">
+            <thead className="bg-muted text-left"><tr><th className="p-2">Linha</th>{CAMPOS_IMPORTACAO.map(c=><th key={c.chave} className="p-2">{c.rotulo}</th>)}<th className="p-2">Validação</th><th className="p-2">Ação</th></tr></thead>
+            <tbody className="divide-y">{validadas.map(l=><tr key={l.id} className="align-top"><td className="p-2">{l.numero}</td>
+              {CAMPOS_IMPORTACAO.map(c=><td key={c.chave} className="min-w-36 p-1"><Input aria-label={c.rotulo+", linha "+l.numero} className="h-8 min-w-32 text-xs" value={l.dados[c.chave]} onChange={e=>alterar(l.id,c.chave,e.target.value)}/></td>)}
+              <td className="max-w-64 p-2"><span className={l.status==="valido"?"font-medium text-emerald-700 dark:text-emerald-300":"font-medium text-destructive"}>{labels[l.status]}</span>{l.erros.length>0&&<p className="mt-1 whitespace-normal text-muted-foreground">{l.erros.join(" ")}</p>}</td>
+              <td className="p-2"><Button type="button" size="icon" variant="ghost" aria-label={"Remover linha "+l.numero} onClick={()=>setLinhas(ls=>ls.filter(x=>x.id!==l.id))}><Trash2 className="h-4 w-4"/></Button></td>
+            </tr>)}</tbody>
+          </table></div>
+        </div>
+        {salvando&&<div className="space-y-2" aria-live="polite"><div className="flex justify-between text-xs"><span>Importando clientes...</span><span>{progresso}%</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{width:progresso+"%"}}/></div></div>}
+      </>}
+      {resultado&&<section className="space-y-4"><div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-600"/><p className="font-medium">Processamento concluído</p></div>
+        <div className="grid grid-cols-2 gap-3"><div className="rounded-lg border p-3"><p className="text-sm text-muted-foreground">Cadastrados</p><p className="text-2xl font-semibold">{resultado.ok}</p></div><div className="rounded-lg border p-3"><p className="text-sm text-muted-foreground">Não cadastrados</p><p className="text-2xl font-semibold">{resultado.falhas.length}</p></div></div>
+        {resultado.falhas.length>0&&<div className="space-y-2"><div className="flex items-center gap-2 text-sm"><AlertCircle className="h-4 w-4 text-destructive"/> Motivos dos registros não cadastrados</div>
+          <div className="max-h-56 overflow-auto rounded-lg border p-3 text-xs">{resultado.falhas.map((f,i)=><p key={f.linha.id+"-"+i} className="border-b py-2 last:border-0">Linha {f.linha.numero}: {f.linha.dados.razao_social||"Sem razão social"} — {f.motivo}</p>)}</div>
+          <Button type="button" variant="outline" onClick={baixarFalhas}><Download className="h-4 w-4"/> Baixar registros não cadastrados</Button>
+        </div>}
+      </section>}
+      <DialogFooter><Button type="button" variant="outline" onClick={onFechar} disabled={salvando}>{resultado?"Fechar":"Cancelar"}</Button>
+        {!resultado&&<Button type="button" variant="action" onClick={importar} disabled={!resumo.validos||salvando||!linhas.length}>{salvando?"Importando...":"Importar "+resumo.validos+" cliente(s) válido(s)"}</Button>}
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>;
 }
 
 function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Cliente>; clientes: Cliente[]; onFechar: () => void }) {
