@@ -110,14 +110,14 @@ type CampoImportacao = (typeof CAMPOS_IMPORTACAO)[number]["chave"];
 type DadosImportacao = { nomeArquivo: string; cabecalhos: string[]; linha: unknown[]; mapa: Record<CampoImportacao, number>; outrasLinhas: number };
 
 function normalizarCabecalho(valor: string) {
-  return valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function validarCnpjImportado(valor: string) {
-  const cnpj = valor.replace(/\\D/g, "");
+  const cnpj = valor.replace(/\D/g, "");
   if (!cnpj) return true;
   if (cnpj.length === 11) return true;
-  if (cnpj.length !== 14 || /^([0-9])\\1{13}$/.test(cnpj)) return false;
+  if (cnpj.length !== 14 || /^([0-9])\1{13}$/.test(cnpj)) return false;
   const calcular = (base: string, pesos: number[]) => {
     const soma = base.split("").reduce((total, digito, i) => total + Number(digito) * pesos[i], 0);
     const resto = soma % 11;
@@ -138,7 +138,7 @@ function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Clien
   const set = (k: keyof Cliente, v: string | number | null) => setF((p) => ({ ...p, [k]: v }));
 
   async function lerPlanilha(arquivo: File) {
-    const extensaoValida = /\\.(xlsx|xls|csv)$/i.test(arquivo.name);
+    const extensaoValida = /\.(xlsx|xls|csv)$/i.test(arquivo.name);
     if (!extensaoValida) return toast.error("Formato inválido. Selecione XLSX, XLS ou CSV.");
     if (arquivo.size > 10 * 1024 * 1024) return toast.error("A planilha deve ter no máximo 10 MB.");
     try {
@@ -178,7 +178,7 @@ function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Clien
 
   function confirmarImportacao() {
     if (!importacao) return;
-    const cnpj = valorImportado("cnpj").replace(/\\D/g, "");
+    const cnpj = valorImportado("cnpj").replace(/\D/g, "");
     if (cnpj && !validarCnpjImportado(cnpj)) return toast.error("O CNPJ/CPF informado na planilha é inválido.");
     if (cnpj && clientes.some((c) => (c.cnpj ?? "").replace(/\\D/g, "") === cnpj && c.id !== f.id)) {
       return toast.error("Já existe um cliente cadastrado com este CNPJ/CPF. A importação foi bloqueada.");
