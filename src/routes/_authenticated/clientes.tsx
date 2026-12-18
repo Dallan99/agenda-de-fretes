@@ -73,6 +73,7 @@ function Clientes() {
         <div><h1 className="text-3xl">CLIENTES</h1><p className="mt-1 text-sm text-muted-foreground">Embarcadores, condições comerciais e contatos.</p></div>
         <div className="flex-1"/>
         <Button variant="outline" onClick={exportar}><Download className="h-4 w-4"/> Exportar Excel</Button>
+        <Button variant="outline" onClick={baixarModeloImportacao}><Download className="h-4 w-4"/> Baixar modelo Excel</Button>
         <Button variant="outline" onClick={() => setImportacaoLoteAberta(true)}><FileUp className="h-4 w-4"/> Importar clientes em lote</Button>
         <Button variant="action" onClick={() => setEditando({ prazo_pagamento_dias: 30, ativo: true })}><Plus className="h-4 w-4"/> Novo cliente</Button>
       </div>
