@@ -180,7 +180,7 @@ function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Clien
     if (!importacao) return;
     const cnpj = valorImportado("cnpj").replace(/\D/g, "");
     if (cnpj && !validarCnpjImportado(cnpj)) return toast.error("O CNPJ/CPF informado na planilha é inválido.");
-    if (cnpj && clientes.some((c) => (c.cnpj ?? "").replace(/\\D/g, "") === cnpj && c.id !== f.id)) {
+    if (cnpj && clientes.some((c) => (c.cnpj ?? "").replace(/\D/g, "") === cnpj && c.id !== f.id)) {
       return toast.error("Já existe um cliente cadastrado com este CNPJ/CPF. A importação foi bloqueada.");
     }
     const preenchidos: Partial<Cliente> = {};
