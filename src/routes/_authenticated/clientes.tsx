@@ -128,6 +128,45 @@ function validarCnpjImportado(valor: string) {
   return cnpj.endsWith(`${primeiro}${segundo}`);
 }
 
+function baixarModeloImportacao() {
+  const cabecalhos = CAMPOS_IMPORTACAO.map((campo) => campo.rotulo);
+  const exemplo = [
+    "EXEMPLO - NÃO IMPORTAR",
+    "Empresa Exemplo",
+    "12.345.678/0001-95",
+    "João da Silva",
+    "11999999999",
+    "contato@exemplo.com.br",
+    "Rua Exemplo, 100",
+    "Barueri",
+    "SP",
+    "30",
+    "Pagamento em 30 dias",
+  ];
+  const clientes = XLSX.utils.aoa_to_sheet([cabecalhos, exemplo]);
+  clientes["!cols"] = [28, 24, 22, 22, 18, 30, 32, 20, 8, 22, 34].map((wch) => ({ wch }));
+  clientes["!autofilter"] = { ref: "A1:K2" };
+  clientes["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+
+  const instrucoes = XLSX.utils.aoa_to_sheet([
+    ["INSTRUÇÕES PARA IMPORTAÇÃO DE CLIENTES"],
+    ["1. Preencha uma linha para cada cliente, abaixo do cabeçalho."],
+    ["2. Não altere os nomes das colunas da primeira linha."],
+    ["3. Evite espaços em branco desnecessários."],
+    ["4. Informe um CNPJ válido para cada empresa."],
+    ["5. Mantenha CNPJ e telefone como texto para preservar zeros à esquerda."],
+    ["6. A primeira linha de dados é um exemplo e está marcada EXEMPLO - NÃO IMPORTAR."],
+    ["7. Apague ou mantenha a linha de exemplo; ela será ignorada pelo importador."],
+    ["8. Salve o arquivo no formato XLSX antes de importar."],
+    ["9. A importação atual preenche um cliente por vez. Para vários clientes, importe cada linha individualmente."],
+  ]);
+  instrucoes["!cols"] = [{ wch: 112 }];
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, clientes, "Clientes");
+  XLSX.utils.book_append_sheet(workbook, instrucoes, "Instruções");
+  XLSX.writeFile(workbook, "modelo_importacao_clientes_conexvelo.xlsx");
+}
+
 function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Cliente>; clientes: Cliente[]; onFechar: () => void }) {
   const qc = useQueryClient();
   const [f, setF] = useState<Partial<Cliente>>(cliente);
@@ -156,7 +195,11 @@ function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Clien
       });
       const escolhida = candidatas.sort((a, b) => b.pontos - a.pontos)[0];
       if (!escolhida || !escolhida.cabecalhos.some(Boolean)) return toast.error("Não foi possível identificar os cabeçalhos da planilha.");
-      const dados = linhas.slice(escolhida.indice + 1).filter((linha) => linha.some((celula) => String(celula ?? "").trim()));
+      const dados = linhas.slice(escolhida.indice + 1).filter((linha) => {
+        if (!linha.some((celula) => String(celula ?? "").trim())) return false;
+        const primeiraCelula = normalizarCabecalho(String(linha[0] ?? ""));
+        return !primeiraCelula.startsWith("exemplo nao importar");
+      });
       if (!dados.length) return toast.error("A planilha não contém uma linha de cliente após o cabeçalho.");
       const mapa = {} as Record<CampoImportacao, number>;
       for (const campo of CAMPOS_IMPORTACAO) {
@@ -255,9 +298,14 @@ function ClienteDialog({ cliente, clientes, onFechar }: { cliente: Partial<Clien
                 <p className="text-sm font-medium">Importar dados da planilha</p>
                 <p className="text-xs text-muted-foreground">Excel ou CSV. O arquivo é lido neste navegador.</p>
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={() => inputArquivoRef.current?.click()}>
-                <FileUp className="h-4 w-4" /> Selecionar planilha
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={baixarModeloImportacao}>
+                  <Download className="h-4 w-4" /> Baixar modelo Excel
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => inputArquivoRef.current?.click()}>
+                  <FileUp className="h-4 w-4" /> Importar planilha
+                </Button>
+              </div>
               <input ref={inputArquivoRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => {
                 const arquivo = e.target.files?.[0];
                 if (arquivo) void lerPlanilha(arquivo);
