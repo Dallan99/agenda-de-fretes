@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +35,36 @@ function converter(linhas: unknown[][], clientes: Cliente[]): Linha[] {
     else if (!cliente) r.erro = "Cliente não encontrado na tabela de Clientes";
     return r;
   });
+}
+
+async function baixarModeloFretes() {
+  const XLSX = await import("xlsx");
+  const cabecalhos = ["Data", "Hora", "LT", "Origem", "Destino", "Perfil", "Frete", "Tipo", "UF Destino", "Cliente"];
+  const dados = XLSX.utils.aoa_to_sheet([cabecalhos]);
+  dados["!cols"] = [14, 12, 20, 26, 26, 18, 16, 14, 14, 28].map((wch) => ({ wch }));
+  dados["!autofilter"] = { ref: "A1:J1" };
+  dados["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+  const instrucoes = XLSX.utils.aoa_to_sheet([
+    ["INSTRUÇÕES PARA IMPORTAÇÃO DE FRETES"],
+    ["Preencha uma linha para cada frete."],
+    ["Não altere os nomes das colunas da primeira linha."],
+    ["Data: use DD/MM/AAAA. Para frete Spot, a data é obrigatória."],
+    ["Hora: informe no formato HH:MM quando aplicável."],
+    ["LT: código do frete. Pode ficar em branco para geração automática."],
+    ["Origem e Destino: informe os locais de origem e destino."],
+    ["Perfil: informe o tipo de veículo, por exemplo Carreta."],
+    ["Frete: informe o valor numérico. Exemplo: 1350,00."],
+    ["Tipo: informe Spot ou Diário. Se ficar em branco, o sistema considera Spot."],
+    ["UF Destino: informe a sigla de duas letras. Campo obrigatório."],
+    ["Cliente: informe o nome fantasia ou a razão social já cadastrada no sistema. Campo obrigatório."],
+    ["O sistema também permite colar linhas com as mesmas dez colunas, separadas por ponto e vírgula ou tabulação."],
+    ["Não inclua linhas de exemplo ou dados fictícios."],
+  ]);
+  instrucoes["!cols"] = [{ wch: 115 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, dados, "Fretes");
+  XLSX.utils.book_append_sheet(wb, instrucoes, "Instruções");
+  XLSX.writeFile(wb, "modelo_importacao_fretes_conexvelo.xlsx");
 }
 
 export function ImportarFretes({ onFechar }: { onFechar: () => void }) {
@@ -73,7 +104,10 @@ export function ImportarFretes({ onFechar }: { onFechar: () => void }) {
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader><DialogTitle>Importar fretes</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Planilha Excel/CSV ou linhas coladas com as colunas: <b>Data, Hora, LT, Origem, Destino, Perfil, Frete, Tipo, UF Destino e Cliente</b>. UF de destino e cliente são obrigatórios.</p>
-        <input type="file" accept=".xlsx,.xls,.csv" aria-label="Arquivo de fretes" onChange={(e) => e.target.files?.[0] && arquivo(e.target.files[0])} className="text-sm" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => void baixarModeloFretes()}><Download className="h-4 w-4" /> Baixar modelo Excel</Button>
+          <input type="file" accept=".xlsx,.xls,.csv" aria-label="Arquivo de fretes" onChange={(e) => e.target.files?.[0] && arquivo(e.target.files[0])} className="text-sm" />
+        </div>
         <Textarea rows={4} placeholder={"Data;Hora;LT;Origem;Destino;Perfil;Frete;Tipo;UF Destino;Cliente\n13/11/2026;12:00;LT0QBD02LLFQ1;FBS_SP_Guarulhos;BRFSP1;Carreta;1350,00;Spot;SP;Cliente Exemplo"} value={texto} onChange={(e) => setTexto(e.target.value)} />
         <Button variant="outline" size="sm" className="w-fit" onClick={colar} disabled={!texto.trim()}>Pré-visualizar texto colado</Button>
         {linhas.length > 0 && (
