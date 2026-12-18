@@ -3,7 +3,7 @@ import { obterRolesUsuarioAtual } from "@/lib/usuarios.functions";
 import { perfilEhAdmin, resolverPerfil } from "@/lib/auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { FileUp, Loader2 } from "lucide-react";
+import { Download, FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -30,6 +30,32 @@ export const Route = createFileRoute("/_authenticated/importar")({
   }),
   component: Importar,
 });
+
+async function baixarModeloContatos() {
+  const XLSX = await import("xlsx");
+  const cabecalhos = ["Nome", "Telefone / WhatsApp", "Empresa / Transportadora", "UF", "Região", "Tipo de veículo", "Observação"];
+  const contatos = XLSX.utils.aoa_to_sheet([cabecalhos]);
+  contatos["!cols"] = [28, 22, 32, 10, 24, 22, 36].map((wch) => ({ wch }));
+  contatos["!autofilter"] = { ref: "A1:G1" };
+  contatos["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+  const instrucoes = XLSX.utils.aoa_to_sheet([
+    ["INSTRUÇÕES PARA IMPORTAÇÃO DE CONTATOS"],
+    ["Preencha uma linha para cada contato."],
+    ["Nome e Telefone / WhatsApp são obrigatórios."],
+    ["Mantenha telefone como texto para preservar o código de área e zeros."],
+    ["Empresa / Transportadora: nome da empresa vinculada ao contato, quando houver."],
+    ["UF: informe a sigla do estado com duas letras. Se ficar em branco, o sistema poderá tentar identificar pela região do telefone."],
+    ["Região: informe cidade ou região de atuação."],
+    ["Tipo de veículo: informe um ou mais tipos separados por vírgula."],
+    ["Observação: campo livre e opcional."],
+    ["Não altere os títulos das colunas e não inclua linhas de exemplo."],
+  ]);
+  instrucoes["!cols"] = [{ wch: 110 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, contatos, "Contatos");
+  XLSX.utils.book_append_sheet(wb, instrucoes, "Instruções");
+  XLSX.writeFile(wb, "modelo_importacao_contatos_conexvelo.xlsx");
+}
 
 const CAMPOS = [
   { chave: "nome", rotulo: "Nome", dicas: ["nome", "contato", "motorista"] },
@@ -182,9 +208,12 @@ function Importar() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-5 px-4 py-5">
-      <div>
-        <h1 className="text-2xl font-semibold">Importar planilha</h1>
-        <p className="text-sm text-muted-foreground">Arquivos .xlsx ou .csv. A primeira linha deve conter os nomes das colunas.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Importar planilha</h1>
+          <p className="text-sm text-muted-foreground">Arquivos .xlsx ou .csv. A primeira linha deve conter os nomes das colunas.</p>
+        </div>
+        <Button type="button" variant="outline" onClick={() => void baixarModeloContatos()}><Download className="h-4 w-4" /> Baixar modelo Excel</Button>
       </div>
 
       <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed bg-card p-8 text-center hover:border-action">
