@@ -102,7 +102,7 @@ const CAMPOS_IMPORTACAO = [
   { chave: "endereco", rotulo: "Endereço", aliases: ["endereco", "logradouro", "rua", "endereco completo"] },
   { chave: "cidade", rotulo: "Cidade", aliases: ["cidade", "municipio"] },
   { chave: "uf", rotulo: "UF", aliases: ["uf", "estado"] },
-  { chave: "prazo_pagamento_dias", rotulo: "Prazo de pagamento", aliases: ["prazo", "prazo pagamento", "prazo de pagamento", "dias para pagamento"] },
+  { chave: "prazo_pagamento_dias", rotulo: "Prazo de pagamento", aliases: ["prazo", "prazo pagamento", "prazo de pagamento", "prazo de pagamento dias", "dias para pagamento"] },
   { chave: "condicoes_comerciais", rotulo: "Condições comerciais", aliases: ["condicoes comerciais", "condicoes de pagamento", "observacoes comerciais"] },
 ] as const;
 
