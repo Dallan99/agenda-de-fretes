@@ -187,7 +187,7 @@ function validarLote(linha:LinhaLote, sistema:Set<string>, usados:Set<string>):V
 }
 
 function ClienteImportacaoLoteDialog({clientes,onFechar}:{clientes:Cliente[];onFechar:()=>void}) {
-  const qc=useQueryClient(), arquivoRef=useRef<HTMLInputElement>(null);
+  const qc=useQueryClient(), arquivoRef=useRef<HTMLInputElement>(null), importacaoEmAndamento=useRef(false);
   const [arquivo,setArquivo]=useState(""),[cab,setCab]=useState<string[]>([]);
   const [mapa,setMapa]=useState<Record<CampoImportacao,number>|null>(null);
   const [linhas,setLinhas]=useState<LinhaLote[]>([]),[ignoradas,setIgnoradas]=useState(0);
@@ -240,7 +240,8 @@ function ClienteImportacaoLoteDialog({clientes,onFechar}:{clientes:Cliente[];onF
     XLSX.writeFile(wb,"conexvelo-clientes-nao-cadastrados.xlsx");
   }
   async function importar(){
-    if(salvando||!resumo.validos)return;
+    if(importacaoEmAndamento.current||!resumo.validos)return;
+    importacaoEmAndamento.current=true;
     setSalvando(true);setProgresso(0);
     const aprovados=validadas.filter(l=>l.status==="valido");
     const falhas=validadas.filter(l=>l.status!=="valido").map(l=>({linha:l,motivo:l.erros.join(" ")}));
@@ -269,6 +270,7 @@ function ClienteImportacaoLoteDialog({clientes,onFechar}:{clientes:Cliente[];onF
       }
       setProgresso(Math.round(((i+1)/aprovados.length)*100));
     }
+    importacaoEmAndamento.current=false;
     setSalvando(false);setResultado({ok,falhas});
     if(ok){await qc.invalidateQueries({queryKey:["clientes"]});toast.success(ok+" cliente(s) cadastrado(s).");}
     if(falhas.length)toast.error(falhas.length+" registro(s) não foram cadastrados.");
